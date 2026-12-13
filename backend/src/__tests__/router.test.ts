@@ -1,0 +1,265 @@
+import { describe, expect, it, vi } from "vitest";
+import type { AwsDependencies } from "../awsClients.js";
+import { handleApiRequest } from "../router.js";
+import { MAX_IMAGE_BYTES, MAX_OCR_CHARS, MAX_SPEAK_CHARS } from "../schemas.js";
+
+const SMALL_PNG_B64 = Buffer.from("fake-png-bytes").toString("base64");
+
+function makeValidPlan(language: "es" | "en" = "es") {
+  return {
+    id: "raw-id",
+    sourceType: "upload",
+    language,
+    title: language === "es" ? "Turno médico de prueba" : "Sample Medical Appointment",
+    summary: language === "es" ? "Guía simple para confirmar tu turno." : "Simple guide to confirm your appointment.",
+    checklistRequirements: [language === "es" ? "Documento de prueba" : "Sample ID"],
+    steps: [
+      {
+        id: "step-1",
+        kind: "info",
+        title: language === "es" ? "Qué es este papel" : "What this document is",
+        plainExplanation: language === "es" ? "Es una citación médica." : "This is a medical appointment notice."
+      },
+      {
+        id: "step-2",
+        kind: "input",
+        title: language === "es" ? "Tu nombre de prueba" : "Your sample name",
+        plainExplanation: language === "es" ? "Escribe un nombre ficticio." : "Enter a fictional name.",
+        field: {
+          name: "fullName",
+          label: language === "es" ? "Nombre completo" : "Full name",
+          inputType: "text",
+          required: true,
+          validationHint: language === "es" ? "Falta escribir el nombre." : "Please enter a name."
+        }
+      }
+    ]
+  };
+}
+
+function createMockDeps(overrides: Partial<AwsDependencies> = {}): AwsDependencies {
+  return {
+    extractTextFromImage: vi.fn(async () => "Turno medico\nNombre completo"),
+    invokeConverseTool: vi.fn(async () => makeValidPlan("es")),
+    synthesizeSpeech: vi.fn(async () => "bXAzLWRhdGE="),
+    ...overrides
+  };
+}
+
+describe("handleApiRequest", () => {
+  it("returns health status", async () => {
+    const res = await handleApiRequest({ method: "GET", path: "/api/health", body: null }, createMockDeps());
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body)).toEqual({ status: "ok", service: "clara-api" });
+  });
+
+  it("rejects unsupported MIME types with localized human error", async () => {
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "application/pdf",
+          language: "en"
+        })
+      },
+      createMockDeps()
+    );
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body)).toEqual({
+      error: {
+        code: "UNSUPPORTED_IMAGE",
+        message: "Only JPG or PNG images are supported."
+      }
+    });
+  });
+
+  it("rejects images larger than 3 MB", async () => {
+    const oversized = Buffer.alloc(MAX_IMAGE_BYTES + 16, 1).toString("base64");
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: oversized,
+          mimeType: "image/jpeg",
+          language: "es"
+        })
+      },
+      createMockDeps()
+    );
+    expect(res.statusCode).toBe(413);
+    expect(JSON.parse(res.body).error.code).toBe("IMAGE_TOO_LARGE");
+  });
+
+  it("truncates OCR text at 8,000 characters before sending to Bedrock (RNF-16)", async () => {
+    const longOcr = "A".repeat(MAX_OCR_CHARS + 500);
+    const invokeConverseTool = vi.fn<AwsDependencies["invokeConverseTool"]>(async () => makeValidPlan("es"));
+    const deps = createMockDeps({
+      extractTextFromImage: vi.fn(async () => longOcr),
+      invokeConverseTool
+    });
+
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "es"
+        })
+      },
+      deps
+    );
+
+    expect(res.statusCode).toBe(200);
+    const call = invokeConverseTool.mock.calls[0]?.[0];
+    const promptText = call?.messages[0]?.content?.[0]?.text ?? "";
+    expect(promptText).toContain("A".repeat(MAX_OCR_CHARS));
+    expect(promptText).not.toContain("A".repeat(MAX_OCR_CHARS + 1));
+  });
+
+  it("retries once when Bedrock returns invalid GuidePlan JSON and succeeds on retry (D-04)", async () => {
+    const invokeConverseTool = vi
+      .fn()
+      .mockResolvedValueOnce({ title: "Broken", steps: [] })
+      .mockResolvedValueOnce(makeValidPlan("es"));
+
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "es"
+        })
+      },
+      createMockDeps({ invokeConverseTool })
+    );
+
+    expect(res.statusCode).toBe(200);
+    expect(invokeConverseTool).toHaveBeenCalledTimes(2);
+    const body = JSON.parse(res.body);
+    expect(body.sourceType).toBe("upload");
+    expect(body.steps.length).toBe(2);
+  });
+
+  it("returns AI_INVALID_OUTPUT when Bedrock fails schema validation on retry as well", async () => {
+    const invokeConverseTool = vi.fn(async () => ({ invalid: true }));
+
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "en"
+        })
+      },
+      createMockDeps({ invokeConverseTool })
+    );
+
+    expect(res.statusCode).toBe(502);
+    expect(invokeConverseTool).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(res.body).error.code).toBe("AI_INVALID_OUTPUT");
+  });
+
+  it("handles POST /api/explain-step with optional question in ES and EN", async () => {
+    const invokeConverseTool = vi.fn<AwsDependencies["invokeConverseTool"]>(async () => ({
+      explanation: "It means the date shown on your paper.",
+      example: "For example: 03/12/2026"
+    }));
+    const deps = createMockDeps({ invokeConverseTool });
+
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/explain-step",
+        body: JSON.stringify({
+          planTitle: "Sample Form",
+          language: "en",
+          question: "Where do I find this?",
+          step: makeValidPlan("en").steps[1]
+        })
+      },
+      deps
+    );
+
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body)).toEqual({
+      explanation: "It means the date shown on your paper.",
+      example: "For example: 03/12/2026"
+    });
+    const prompt = invokeConverseTool.mock.calls[0]?.[0]?.messages[0]?.content?.[0]?.text ?? "";
+    expect(prompt).toContain("Where do I find this?");
+  });
+
+  it("truncates speak text to 1,500 chars, XML-escapes SSML, and picks Lupe/Joanna (RNF-17)", async () => {
+    const synthesizeSpeech = vi.fn<AwsDependencies["synthesizeSpeech"]>(async () => "bXAz");
+    const deps = createMockDeps({ synthesizeSpeech });
+    const rawText = `Hola <Rosa> & "amigos" ` + "x".repeat(MAX_SPEAK_CHARS + 200);
+
+    const esRes = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/speak",
+        body: JSON.stringify({ text: rawText, language: "es", rate: 0.8 })
+      },
+      deps
+    );
+    expect(esRes.statusCode).toBe(200);
+    expect(synthesizeSpeech).toHaveBeenCalledWith({
+      ssml: expect.stringMatching(/^<speak><prosody rate="80%">Hola &lt;Rosa&gt; &amp; &quot;amigos&quot; x+<\/prosody><\/speak>$/),
+      voiceId: "Lupe",
+      languageCode: "es-US"
+    });
+    const firstSsml = synthesizeSpeech.mock.calls[0]?.[0]?.ssml ?? "";
+    expect(firstSsml).not.toContain("x".repeat(MAX_SPEAK_CHARS));
+
+    const enRes = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/speak",
+        body: JSON.stringify({ text: "Hello Clara", language: "en", rate: 1.25 })
+      },
+      deps
+    );
+    expect(enRes.statusCode).toBe(200);
+    expect(synthesizeSpeech).toHaveBeenLastCalledWith({
+      ssml: '<speak><prosody rate="125%">Hello Clara</prosody></speak>',
+      voiceId: "Joanna",
+      languageCode: "en-US"
+    });
+  });
+
+  it("never logs document text, user questions, or image payloads (RNF-11)", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const sensitiveMarker = "SECRET_DOC_TEXT_98765";
+    const deps = createMockDeps({
+      extractTextFromImage: vi.fn(async () => sensitiveMarker)
+    });
+
+    await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "es"
+        })
+      },
+      deps
+    );
+
+    const logged = logSpy.mock.calls.map((c) => c.join(" ")).join("\n");
+    logSpy.mockRestore();
+    expect(logged).toContain("api_request");
+    expect(logged).not.toContain(sensitiveMarker);
+    expect(logged).not.toContain(SMALL_PNG_B64);
+  });
+});

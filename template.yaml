@@ -1,0 +1,216 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Clara - Accessible step-by-step assistant for documents and procedures (Reto 3 Impacto Social)
+
+Parameters:
+  CorsOrigin:
+    Type: String
+    Default: '*'
+    Description: Allowed CORS origin (lock to CloudFront URL before final submission)
+  BedrockModelId:
+    Type: String
+    Default: amazon.nova-lite-v1:0
+    Description: Amazon Bedrock foundation model ID
+  PollyEngine:
+    Type: String
+    Default: standard
+    AllowedValues:
+      - standard
+      - neural
+    Description: Amazon Polly synthesis engine (standard required in us-east-2)
+  ReservedConcurrency:
+    Type: Number
+    Default: -1
+    Description: Optional Lambda reserved concurrency (>0 enables ReservedConcurrentExecutions)
+
+Conditions:
+  UseReservedConcurrency: !Not [!Equals [!Ref ReservedConcurrency, -1]]
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Architectures:
+      - x86_64
+    Timeout: 29
+    MemorySize: 512
+
+Resources:
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  CloudFrontOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-frontend-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  FrontendDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: S3Origin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt CloudFrontOAC.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: S3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+          CachedMethods:
+            - GET
+            - HEAD
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 60
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 60
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontServicePrincipalReadOnly
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${FrontendBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}'
+
+  ClaraHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref CorsOrigin
+        AllowMethods:
+          - POST
+          - GET
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+
+  ClaraApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/dist
+      Handler: handler.handler
+      ReservedConcurrentExecutions: !If
+        - UseReservedConcurrency
+        - !Ref ReservedConcurrency
+        - !Ref AWS::NoValue
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          POLLY_ENGINE: !Ref PollyEngine
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Sid: TextractDetectText
+              Effect: Allow
+              Action:
+                - textract:DetectDocumentText
+              Resource: '*'
+            - Sid: BedrockInvokeNovaLite
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}'
+            - Sid: PollySynthesize
+              Effect: Allow
+              Action:
+                - polly:SynthesizeSpeech
+              Resource: '*'
+      Events:
+        HealthRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClaraHttpApi
+            Path: /api/health
+            Method: GET
+        AnalyzeDocumentRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClaraHttpApi
+            Path: /api/analyze-document
+            Method: POST
+        ExplainStepRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClaraHttpApi
+            Path: /api/explain-step
+            Method: POST
+        SpeakRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClaraHttpApi
+            Path: /api/speak
+            Method: POST
+
+  ClaraLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ClaraApiFunction}'
+      RetentionInDays: 7
+
+  ClaraErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Alert when Clara Lambda function records 3 or more errors in 5 minutes
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ClaraApiFunction
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  ApiUrl:
+    Description: Public HTTPS base URL for Clara HTTP API
+    Value: !Sub 'https://${ClaraHttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+  CloudFrontUrl:
+    Description: Public HTTPS URL for Clara web application
+    Value: !Sub 'https://${FrontendDistribution.DomainName}'
+  CloudFrontDistributionId:
+    Description: CloudFront distribution ID for cache invalidation
+    Value: !Ref FrontendDistribution
+  FrontendBucketName:
+    Description: S3 bucket name for static frontend assets
+    Value: !Ref FrontendBucket

@@ -1,0 +1,20 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+coverage/
+
+# AWS SAM / CLI artifacts
+.aws-sam/
+samconfig.toml
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Logs and OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

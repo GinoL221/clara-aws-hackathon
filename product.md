@@ -1,0 +1,352 @@
+# Clara — Especificación de producto
+
+> **Fuente de la verdad del proyecto.** Todo cambio de alcance, prioridad o decisión se registra **primero acá** y después se implementa. Si el código y este documento no coinciden, manda este documento (o se corrige con una entrada en el [registro de decisiones](#12-registro-de-decisiones)).
+
+| Campo | Valor |
+|-------|-------|
+| **Versión** | 1.2 — 13/12/2026 |
+| **Estado** | Requisitos cerrados · Plan de ejecución: [plan.md](plan.md) |
+| **Nombre** | Clara *(cerrado — ver [D-12](#12-registro-de-decisiones))* |
+| **Reto** | Impacto social — *"Construir una solución que beneficie a tu comunidad"* |
+| **Modalidad** | Individual |
+
+### Cómo leer este documento
+
+- **IDs estables:** `RF` = requisito funcional, `RNF` = no funcional, `E` = entregable, `D` = decisión, `P` = pendiente. Un ID nunca se reutiliza; si un requisito se descarta, se marca ~~tachado~~ con la decisión que lo descartó.
+- **Prioridad:**
+  - **Debe:** sin esto no hay entrega válida o se pierde puntaje central. Entra en el Definition of Done.
+  - **Debería:** suma puntaje o calidad; se hace después de todos los *Debe*.
+  - **Podría:** solo si sobra tiempo.
+- **Aporta a:** criterio de evaluación que mejora (ver [§2.3](#23-criterios-de-evaluación)): `AWS` · `IMP` (impacto) · `INN` (innovación) · `FUN` (funcional y entregables).
+
+---
+
+## 1. Resumen del producto
+
+**Clara** es una aplicación web accesible que transforma un documento, instructivo o trámite complejo en una guía de **un paso por pantalla**, con **lectura en voz alta** y **ayuda contextual en lenguaje simple**. Así, cualquier persona, sin importar sus barreras visuales, cognitivas, motrices, lingüísticas o de brecha digital, puede **iniciar, comprender y terminar** una tarea digital sin ayuda de terceros.
+
+> **Pitch:** *"Sacá una foto al papel que no entendés y Clara te lo explica y te acompaña, un paso a la vez, en voz alta."*
+
+---
+
+## 2. Contexto del hackathon (bases oficiales)
+
+Fuentes: *Hackathon AWS desde Cero — diciembre 2026* (PDF de Código Facilito) y *Reglamento de Participación* (`reglas.aws.cero.docx`).
+
+### 2.1 Fechas
+
+| Hito | Fecha |
+|------|-------|
+| Hackathon | 11 al 14 de diciembre de 2026 (inicio: 11/12 17:00 UTC-6) |
+| **Cierre oficial de entrega** | **14 de diciembre de 2026, 23:59 hrs (UTC-6 / CDMX)** — 15/12 02:59 Argentina (UTC-3) |
+| Anuncio de ganadores | 17 de diciembre de 2026 |
+
+**Hora límite oficial confirmada** ([D-13](#12-registro-de-decisiones)): `14/12 23:59 UTC-6` (`15/12 02:59 Argentina`, Reglamento §3). **Corte propio de trabajo** (decisión [D-11](#12-registro-de-decisiones)): la entrega queda cargada el **14/12 antes de las 18:00 CDMX (21:00 Argentina)**, dejando ~6 horas de margen de seguridad.
+
+### 2.2 Entregables obligatorios
+
+| ID | Entregable | Condición de aceptación |
+|----|------------|-------------------------|
+| **E-01** | Título | **Clara** ([D-12](#12-registro-de-decisiones)) |
+| **E-02** | Breve descripción | Pitch + resumen de [§1](#1-resumen-del-producto) |
+| **E-03** | Reto que resuelve | "Impacto social" |
+| **E-04** | Repositorio público en GitHub + README | Público, sin secretos. El README incluye qué es, reto, URL de la demo, diagrama de arquitectura y casos de uso (suma a Innovación 25%, Reglamento §9.b), servicios de AWS usados y cómo desplegar |
+| **E-05** | Demo en línea | URL HTTPS pública y funcional, **activa al menos hasta el 17/12** |
+| **E-06** | **Video de presentación (excluyente)** | **≤ 5:00 (si se pasa, queda descalificado).** Muestra objetivos, componentes principales, demo funcional y **cómo se usaron los servicios de AWS**. Se puede mostrar código sin datos sensibles. Un único video final |
+
+### 2.3 Criterios de evaluación
+
+| Criterio | Peso | Cómo lo cubre Clara |
+|----------|------|----------------------|
+| **Uso de servicios de AWS** (`AWS`) | **35%** | Cada servicio cumple un rol concreto y se ve **funcionando** en la demo: S3 + CloudFront, API Gateway + Lambda, Textract, Bedrock, Polly, CloudWatch, SAM/CloudFormation y Budgets |
+| **Impacto tecnológico** (`IMP`) | 25% | Necesidad real: trámites y documentos inaccesibles para personas mayores, con baja visión o con baja alfabetización digital |
+| **Innovación** (`INN`) | 25% | Un lector de pantalla lee pero no explica; un traductor de fotos traduce pero no guía; un chat genérico responde pero no acompaña. Clara **convierte cualquier documento en una guía de un paso por pantalla con voz y ayuda**. Al ser serverless, cuesta cero en reposo y escala solo |
+| **Software funcional y entregables** (`FUN`) | 15% | Todos los requisitos *Debe* funcionando en la URL pública + E-01 a E-06 |
+
+> Recordatorio de las bases: *"el hackathon evaluará las realidades y el producto ya existente"*. Lo que no funcione en la demo no suma.
+
+---
+
+## 3. Problema y usuarios
+
+Turnos médicos, becas, boletas de servicios y prospectos de medicamentos dependen de documentos extensos escritos en jerga técnica o burocrática.
+
+| Barrera | Cómo se manifiesta | Respuesta de Clara | Requisitos |
+|---------|--------------------|------------------------|------------|
+| Visual / baja visión | Letra chica, bajo contraste, sin audio | Alto contraste, `A-`/`A+`, voz | RF-10, RNF-02, RNF-03 |
+| Cognitiva / comprensión | Muchos campos a la vez, texto denso, errores técnicos | Un paso por pantalla, lenguaje simple, "No entiendo esto" | RF-07, RF-08, RF-09 |
+| Brecha digital / etaria | Interfaces sobrecargadas, no saber qué sigue | Progreso visible, resumen y checklist previos | RF-06, RF-07 |
+| Lingüística | Términos legales/médicos u otro idioma | Español simple / inglés simple | RF-09, RF-14 |
+| Motriz | Controles chicos, foco invisible, solo mouse | Objetivos ≥ 48 px, 100% teclado | RNF-04, RNF-05 |
+
+**Persona principal:** Rosa, 68 años, baja visión leve. Recibió una notificación para renovar un turno médico y hoy depende de que su nieto se la lea y la complete. **Con Clara lo hace sola.**
+
+---
+
+## 4. Objetivos y métricas de éxito
+
+| ID | Objetivo | Métrica verificable |
+|----|----------|---------------------|
+| O-01 | Autonomía | Una persona de prueba completa un caso precargado sin ayuda en **< 5 min** |
+| O-02 | Accesibilidad real | **Lighthouse Accessibility ≥ 95** y **0 errores críticos en axe DevTools** en inicio, paso y comprobante |
+| O-03 | Comprensión de documentos reales | Una foto de prueba legible genera una guía válida en **≤ 20 s** |
+| O-04 | Costo controlado | **< USD 0,01** por documento analizado y **< USD 5** de gasto total del hackathon |
+| O-05 | Escalabilidad del impacto | Agregar un trámite = sumar un JSON o subir una foto, **sin escribir código** |
+
+---
+
+## 5. Requisitos funcionales
+
+| ID | Requisito | Prioridad | Criterio de aceptación | Aporta a |
+|----|-----------|-----------|------------------------|----------|
+| **RF-01** | Pantalla de inicio | Debe | Muestra los 3 casos precargados y la opción "Subir foto", cada uno con título y descripción de una línea | FUN |
+| **RF-02** | Casos precargados | Debe | Hay 3 `GuidePlan` estáticos (*Turno médico*, *Solicitud de beca*, *Boleta de servicio*) con datos ficticios, que **funcionan de punta a punta sin llamar a la API** | FUN, IMP |
+| **RF-03** | Subir foto de documento | Debe | Acepta JPG/PNG, lo redimensiona en el navegador a ≤ 1600 px y ≤ 3 MB y muestra el aviso de no subir datos reales antes de enviar. Si el archivo no es válido, muestra un mensaje humano | AWS, INN |
+| **RF-04** | Analizar documento | Debe | `POST /api/analyze-document` extrae el texto con **Textract** y **Bedrock** devuelve un `GuidePlan` que valida contra el esquema (≤ 12 pasos, al menos 1 `info` y 1 `input`). Si falla, muestra un error humano y sugiere los casos precargados | AWS, INN |
+| **RF-05** | Respaldo de lectura | Podría | Si Textract falla o devuelve < 20 palabras, la imagen se envía a Bedrock multimodal para obtener el texto | AWS |
+| **RF-06** | Resumen previo | Debe | Antes del paso 1 se muestran un resumen de 2-3 líneas y el checklist de lo que se va a necesitar, ambos con botón "Escuchar" | IMP |
+| **RF-07** | Un paso por pantalla | Debe | Un único paso visible, progreso "Paso N de M", botones "Atrás" y "Siguiente". No se puede avanzar de un paso `input` obligatorio sin completarlo | IMP, FUN |
+| **RF-08** | Pasos de dato (`input`) | Debe | Un solo campo con etiqueta, ejemplo concreto y validación con mensaje humano (*"Falta elegir una fecha para continuar"*) | IMP |
+| **RF-09** | "No entiendo esto" | Debe | En cualquier paso, `POST /api/explain-step` devuelve vía **Bedrock** una explicación en lenguaje simple + un ejemplo, en el idioma activo. Acepta una pregunta libre opcional | AWS, INN |
+| **RF-10** | "Escuchar" | Debe | Reproduce el paso actual con **Polly** (voz neural del idioma activo), con reproducir y pausar. Si Polly falla, usa automáticamente la Web Speech API del navegador sin mostrar un error técnico | AWS, IMP |
+| **RF-11** | Velocidad de voz | Debería | Selector 0.8× / 1× / 1.25×, persistido | IMP |
+| **RF-12** | Comprobante final | Debe | Muestra los datos cargados y los próximos pasos sugeridos, con botones "Imprimir / Guardar PDF" (`window.print()`) y "Copiar". Indica que es un **comprobante de prueba** | FUN |
+| **RF-13** | Retomar progreso | Debería | Al recargar, ofrece continuar desde el último paso (guardado en `localStorage`) | IMP |
+| **RF-14** | Idioma: español simple / inglés simple | Debe | Un selector cambia los textos de la interfaz, los 3 casos precargados, las respuestas de Bedrock (RF-04, RF-09) y la voz de Polly (RF-10). La elección persiste | IMP, INN |
+| **RF-15** | Aviso de uso | Debe | Visible en inicio y al subir una foto: *"Clara orienta, no reemplaza el asesoramiento legal o médico. No subas documentos con datos personales reales."* (y su versión en inglés) | IMP |
+
+---
+
+## 6. Requisitos no funcionales
+
+### 6.1 Accesibilidad
+
+| ID | Requisito | Prioridad | Criterio de aceptación |
+|----|-----------|-----------|------------------------|
+| **RNF-01** | Contraste | Debe | Tema estándar con contraste **WCAG 2.2 AA** (≥ 4,5:1 en texto normal) |
+| **RNF-02** | Modo alto contraste | Debe | Conmutador negro/amarillo, persistido en `localStorage` |
+| **RNF-03** | Tamaño de texto | Debe | `A-` / `A+` con 3 niveles basados en `rem`; en el nivel máximo, sin scroll horizontal a 360 px de ancho |
+| **RNF-04** | Objetivos táctiles | Debe | Controles interactivos ≥ 48 × 48 px, con texto visible además del ícono |
+| **RNF-05** | 100% teclado | Debe | El flujo completo (inicio → comprobante) se opera solo con `Tab`, `Shift+Tab`, `Enter` y `Espacio`, con foco siempre visible |
+| **RNF-06** | Lector de pantalla | Debe | HTML semántico, `<label>` en cada campo, foco en el título al cambiar de paso, `aria-live="polite"` para ayudas y errores |
+| **RNF-07** | Movimiento reducido | Debe | Respeta `prefers-reduced-motion` |
+| **RNF-08** | Atajos de teclado | Podría | Atajos para Escuchar / Siguiente / Atrás, documentados en pantalla |
+| **RNF-09** | Auditoría | Debe | Lighthouse Accessibility ≥ 95 y 0 errores críticos en axe (O-02) |
+
+### 6.2 Privacidad y seguridad
+
+| ID | Requisito | Prioridad | Criterio de aceptación |
+|----|-----------|-----------|------------------------|
+| **RNF-10** | Sin datos personales | Debe | Solo datos públicos, sintéticos o de prueba. Ningún dato de usuario se persiste en la nube |
+| **RNF-11** | Imágenes efímeras | Debe | La foto se procesa en memoria en Lambda y se descarta; no se guarda en S3 ni en los logs |
+| **RNF-12** | Sin secretos | Debe | Cero credenciales en el repo; la Lambda usa su rol IAM |
+| **RNF-13** | Mínimo privilegio | Debe | El rol IAM solo permite `textract:DetectDocumentText`, `bedrock:InvokeModel` (ARN del modelo) y `polly:SynthesizeSpeech` |
+| **RNF-14** | CORS acotado | Debe | La API solo acepta el origen de CloudFront (y `localhost` en desarrollo) |
+
+### 6.3 Costo y protección ante abuso
+
+| ID | Requisito | Prioridad | Criterio de aceptación |
+|----|-----------|-----------|------------------------|
+| **RNF-15** | Presupuesto | Debe | AWS Budgets de USD 10 con alertas por email al 50% y 80% |
+| **RNF-16** | Límites de IA | Debe | Texto de OCR a Bedrock ≤ 8.000 caracteres; `maxTokens` de 1.500 (plan) y 400 (explicación) |
+| **RNF-17** | Límites de voz | Debe | ≤ 1.500 caracteres por llamada a Polly |
+| **RNF-18** | Throttling | Debe | API Gateway con 5 req/s y ráfaga de 10; Lambda con concurrencia reservada de 5 |
+
+### 6.4 Rendimiento, operación y disponibilidad
+
+| ID | Requisito | Prioridad | Criterio de aceptación |
+|----|-----------|-----------|------------------------|
+| **RNF-19** | Latencia | Debería | Analizar documento ≤ 20 s; explicar ≤ 6 s; voz ≤ 3 s (p50, medido en la demo) |
+| **RNF-20** | Infra como código | Debe | El backend se despliega con **AWS SAM** (`sam deploy`) de forma reproducible |
+| **RNF-21** | Observabilidad | Debería | Logs estructurados en **CloudWatch** (sin contenido del documento) y una alarma de errores de Lambda |
+| **RNF-22** | Disponibilidad | Debe | La URL pública y la API siguen activas al menos hasta el **17/12/2026** |
+| **RNF-23** | Navegadores | Debe | Funciona en Chrome, Firefox y Edge actuales, en escritorio y en móvil |
+
+---
+
+## 7. Restricciones
+
+- **Individual:** todo el diseño prioriza pocas piezas que desplegar y depurar.
+- **Tiempo:** la entrega es el 14/12 ([§2.1](#21-fechas)).
+- **Datos:** solo datos de prueba ([RNF-10](#62-privacidad-y-seguridad)).
+- **Región:** `us-east-2` (ver [D-14](#12-registro-de-decisiones)), donde operan Bedrock, Textract y las voces estándar de Polly permitidas por la cuenta.
+- **Video:** ≤ 5:00, excluyente ([E-06](#22-entregables-obligatorios)).
+
+## 8. Fuera de alcance
+
+- Autenticación (Cognito) o perfiles de usuario.
+- Base de datos en la nube (DynamoDB/RDS).
+- Integración con portales reales del Estado, bancos o sistemas de salud.
+- PDF multipágina o archivos pesados.
+- Almacenar imágenes o datos personales.
+- Modo offline o app móvil nativa.
+- Idiomas distintos de español e inglés.
+
+---
+
+## 9. Solución técnica de referencia
+
+> Describe **cómo** se cumplen los requisitos. Si un detalle técnico cambia sin alterar un requisito, se actualiza acá y se registra como decisión.
+
+### 9.1 Modelo de datos: un solo motor de pasos
+
+Tanto los casos precargados como las fotos subidas producen el mismo `GuidePlan`. Hay dos tipos de paso:
+
+- **`info`:** explica un punto clave (qué es el documento, alertas, requisitos).
+- **`input`:** pide un solo dato.
+
+```typescript
+export type StepKind = "info" | "input";
+export type Language = "es" | "en";
+
+export interface GuideStep {
+  id: string;
+  kind: StepKind;
+  title: string;                 // Título corto y directo
+  plainExplanation: string;      // Explicación en lenguaje cotidiano
+  alertText?: string;            // Advertencia o dato crítico opcional
+  field?: {                      // Obligatorio si kind === "input"
+    name: string;
+    label: string;
+    inputType: "text" | "date" | "select" | "checkbox";
+    placeholder?: string;
+    example?: string;            // "Ej.: 12/03/1958"
+    options?: string[];          // Obligatorio si inputType === "select"
+    required: boolean;
+    validationHint?: string;     // Mensaje humano si falta o es inválido
+  };
+}
+
+export interface GuidePlan {
+  id: string;
+  sourceType: "preset" | "upload";
+  language: Language;
+  title: string;
+  summary: string;               // 2-3 líneas
+  checklistRequirements: string[];
+  steps: GuideStep[];            // 1 a 12 pasos
+}
+```
+
+### 9.2 Arquitectura
+
+```text
+Navegador ──HTTPS──► CloudFront ──► S3 (React + Vite + TS, SPA)
+    │
+    └──HTTPS──► API Gateway (HTTP API, throttling + CORS)
+                    └──► Lambda (Node.js 20, una función)
+                            ├──► Textract  DetectDocumentText   (OCR)
+                            ├──► Bedrock   Converse API         (GuidePlan + explicaciones)
+                            └──► Polly     SynthesizeSpeech     (voz estándar)
+        CloudWatch (logs + alarma) · Budgets (alertas) · SAM/CloudFormation (infra)
+```
+
+| Servicio | Rol | Requisitos |
+|----------|-----|------------|
+| **S3** | Hosting estático del frontend | E-05 |
+| **CloudFront** (OAC → S3) | URL HTTPS pública y fallback SPA | E-05, RNF-22 |
+| **API Gateway HTTP API** | 3 rutas, CORS y throttling | RNF-14, RNF-18 |
+| **Lambda** (Node.js 20) | Valida entradas y orquesta los servicios | RF-04, RF-09, RF-10 |
+| **Textract** | OCR de la foto | RF-04 |
+| **Bedrock** — Amazon Nova Lite | Texto → `GuidePlan`; explicaciones; respaldo multimodal | RF-04, RF-05, RF-09, RF-14 |
+| **Polly** (standard: `Lupe` es-US, `Joanna` en-US) | Voz; velocidad con SSML `<prosody rate>` | RF-10, RF-11, RF-14 |
+| **CloudWatch** | Logs y alarma de errores | RNF-21 |
+| **SAM / CloudFormation** | Infra como código | RNF-20 |
+| **Budgets** | Alertas de gasto | RNF-15 |
+
+### 9.3 Contrato de API
+
+| Endpoint | Entrada | Salida |
+|----------|---------|--------|
+| `POST /api/analyze-document` | `{ imageBase64, mimeType, language }` | `GuidePlan` |
+| `POST /api/explain-step` | `{ step, planTitle, question?, language }` | `{ explanation, example }` |
+| `POST /api/speak` | `{ text, language, rate }` | `{ audioBase64, mimeType: "audio/mpeg" }` |
+
+Errores: `{ error: { code, message } }`, donde `message` está en lenguaje humano, en el idioma pedido y listo para mostrar.
+
+### 9.4 Estructura del repositorio
+
+```text
+clara/
+├── frontend/              # React + Vite + TS
+│   └── src/presets/       # 3 GuidePlan × 2 idiomas (JSON)
+├── backend/               # Lambda Node.js 20 (handlers + esquemas zod)
+├── template.yaml          # SAM
+├── product.md             # Este documento
+├── plan.md                # Plan de ejecución por fases
+└── README.md
+```
+
+---
+
+## 10. Entrega
+
+### 10.1 Guion del video (objetivo 4:30, límite duro 5:00)
+
+No se explica código: se muestra **qué hace** el producto y **con qué servicio de AWS** se logró cada cosa.
+
+| Tiempo | Bloque | Contenido | Cubre |
+|--------|--------|-----------|-------|
+| 0:00–0:30 | Problema | Rosa y el papel que no entiende; una frase por barrera | IMP |
+| 0:30–0:50 | Objetivo | Qué es Clara en una línea; abrir la URL pública | FUN |
+| 0:50–1:20 | Accesibilidad | Alto contraste + texto grande; navegación con teclado; cambio a inglés | IMP |
+| 1:20–2:20 | Foto → guía | Subir una foto de prueba: **Textract** lee y **Bedrock** arma el resumen, el checklist y los pasos | AWS, INN |
+| 2:20–3:20 | Recorrido | Paso `info` con **Polly**; paso `input` con "No entiendo esto" (**Bedrock**); error humano; comprobante | AWS, IMP |
+| 3:20–4:10 | Arquitectura AWS | Diagrama + consola real: Lambda, API Gateway, CloudWatch, SAM, Budgets (sin datos sensibles) | AWS |
+| 4:10–4:30 | Cierre | Costo por uso, cero datos personales, impacto en la comunidad | INN, IMP |
+
+- **Plan B:** grabar por tomas. Si Bedrock falla al grabar, el recorrido se hace con un caso precargado.
+- **Control final:** medir la duración del archivo exportado antes de subirlo; si pasa de 4:50, recortar.
+
+### 10.2 Definition of Done (entrega válida)
+
+La entrega está lista cuando **todo** lo siguiente es verdadero:
+
+- [ ] Todos los **RF** con prioridad *Debe* cumplen su criterio de aceptación en la URL pública.
+- [ ] Todos los **RNF** con prioridad *Debe* cumplen su criterio de aceptación.
+- [ ] **E-01 a E-06** completos y cargados antes del corte propio (D-11).
+- [ ] Duración del video verificada ≤ 5:00.
+- [ ] El repositorio público no contiene secretos (revisado antes de hacerlo público).
+
+---
+
+## 11. Riesgos
+
+| Riesgo | Impacto | Mitigación |
+|--------|---------|------------|
+| Demora en el acceso al modelo de Bedrock | Bloquea RF-04, RF-09 | Habilitar Nova Lite **antes** de escribir código |
+| Bedrock devuelve JSON inválido | Rompe RF-04 | Converse API con tool + JSON Schema forzado, validación `zod`, 1 reintento, error humano (D-04) |
+| Foto ilegible u OCR pobre | Rompe RF-04 en la demo | Fotos de prueba preparadas y probadas; RF-05 como respaldo |
+| Falla de red o de un servicio en vivo | Demo incompleta | Casos precargados sin API (D-06); voz con fallback (RF-10); video grabado por tomas |
+| Abuso del endpoint público | Costo | RNF-15 a RNF-18 |
+| Video > 5:00 | **Descalificación** | Guion de 4:30 y control final de duración |
+
+---
+
+## 12. Registro de decisiones
+
+| ID | Fecha | Decisión | Motivo |
+|----|-------|----------|--------|
+| D-01 | 13/12 | Arquitectura 100% serverless (S3, CloudFront, API Gateway, Lambda) | Costo cero en reposo y pocas piezas para una sola persona |
+| D-02 | 13/12 | Respaldo de OCR con Bedrock multimodal, **no Rekognition** | `DetectText` lee como máximo 100 palabras por imagen, insuficiente para documentos |
+| D-03 | 13/12 | Modelo: Amazon Nova Lite | Bajo costo, multimodal y disponible en `us-east-1` |
+| D-04 | 13/12 | JSON con la Converse API + tool forzada + `zod` + 1 reintento | Salida estructurada confiable |
+| D-05 | 13/12 | Sin base de datos; estado en `localStorage` | Cero datos personales en la nube; menos piezas |
+| D-06 | 13/12 | Casos precargados como JSON estático en el frontend | La demo funciona sin IA ni red |
+| D-07 | 13/12 | Una sola Lambda para las 3 rutas | Simplicidad de despliegue y depuración |
+| D-08 | 13/12 | **Subir foto (RF-03/RF-04) es *Debe*** — decisión del usuario | Es la innovación central y suma Textract + Bedrock al criterio AWS (35%) |
+| D-09 | 13/12 | **Español + inglés simples (RF-14) es *Debe*** — decisión del usuario | Cubre la barrera lingüística |
+| D-10 | 13/12 | Región `us-east-1` | Disponibilidad de los servicios necesarios |
+| D-11 | 13/12 | Corte propio: entrega cargada el 14/12 antes de las 18:00 CDMX (21:00 Argentina) | Mantiene ~6 h de margen antes del cierre oficial ([D-13](#12-registro-de-decisiones)) |
+| D-12 | 13/12 | Nombre definitivo: **Clara** | Corto, cercano, accesible y 100% bilingüe ES/EN (cierra [P-01](#13-pendientes-abiertos)) |
+| D-13 | 13/12 | Cierre oficial confirmado: 14/12 23:59 UTC-6 (15/12 02:59 ARG) | Verificado en `reglas.aws.cero.docx` §3; se mantiene corte propio D-11 (cierra [P-02](#13-pendientes-abiertos)) |
+| D-14 | 13/12 | Región operativa: `us-east-2` (Ohio) y Polly motor `standard` (`Lupe` es-US, `Joanna` en-US) | Los proyectos AWS en LatAm aplican SCP restringida a `us-east-2`; verificado en Fase 0 que Textract y Bedrock Nova Lite (texto, `toolChoice` y multimodal) funcionan en `us-east-2`, donde Polly opera con motor `standard` (reemplaza D-10) |
+
+---
+
+## 13. Pendientes abiertos
+
+| ID | Pendiente | Estado | Resolución |
+|----|-----------|--------|------------|
+| P-01 | Nombre definitivo del producto | **Cerrado** | **Clara** ([D-12](#12-registro-de-decisiones)) |
+| P-02 | Hora límite oficial de entrega | **Cerrado** | 14/12 23:59 UTC-6 / 15/12 02:59 ARG (`reglas.aws.cero.docx` §3, [D-13](#12-registro-de-decisiones)) |
