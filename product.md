@@ -29,7 +29,7 @@ web
 
 ## Stack
 
-React + Vite + TypeScript frontend (S3 + CloudFront); Node.js 20 + TypeScript + Zod backend on AWS Lambda + API Gateway HTTP API + AWS SAM (`us-east-2`).
+Svelte 5 + Vite + TypeScript frontend (S3 + CloudFront); Node.js 20 + TypeScript + Zod backend on AWS Lambda + API Gateway HTTP API + AWS SAM (`us-east-2`).
 
 ## Users
 
@@ -308,7 +308,7 @@ export interface GuidePlan {
 ### 9.2 Arquitectura
 
 ```text
-Navegador ──HTTPS──► CloudFront ──► S3 (React + Vite + TS, SPA)
+Navegador ──HTTPS──► CloudFront ──► S3 (Svelte 5 + Vite + TS, SPA)
     │
     └──HTTPS──► API Gateway (HTTP API, throttling + CORS)
                     └──► Lambda (Node.js 20, una función)
@@ -345,7 +345,7 @@ Errores: `{ error: { code, message } }`, donde `message` está en lenguaje human
 
 ```text
 clara/
-├── frontend/              # React + Vite + TS
+├── frontend/              # Svelte 5 + Vite + TS
 │   └── src/presets/       # 3 GuidePlan × 2 idiomas (JSON)
 ├── backend/               # Lambda Node.js 20 (handlers + esquemas zod)
 ├── template.yaml          # SAM
@@ -421,6 +421,7 @@ La entrega está lista cuando **todo** lo siguiente es verdadero:
 | D-15 | 13/12 | Enfoque híbrido de Clara: entender trámites + detectar señales de estafa antes de actuar | Reutiliza el mismo motor de pasos (`info` + `input`) sumando reglas deterministas en backend (`scamRules.ts`) + análisis Bedrock + semáforo de riesgo y plan de acción compartible; diferencia a Clara de un chat genérico y cubre los huecos de Norton Genie, Scamio, GOV.UK y Seeing AI |
 
 | D-16 | 13/12 | Identidad visual Warm Linen Reading Desk con violeta y logo Mensaje resaltado | Dirección comp-led aprobada; conserva alto contraste negro/amarillo de RNF-02 (ver Identidad visual aprobada) |
+| D-17 | 13/12 | Frontend migrado a Svelte 5 + Vite + TypeScript (reemplaza React) | Menor bundle JS para dispositivos modestos, compilación directa al DOM real y control limpio de foco/accesibilidad manteniendo los mismos estilos D-16 y tests E2E Playwright + axe-core |
 
 ---
 

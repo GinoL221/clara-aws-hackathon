@@ -73,7 +73,7 @@
 
 **Objetivo:** cubrir el 100% de los requisitos *Debe* funcionales y de accesibilidad y publicar la web en CloudFront.
 
-1. **Base accesible (`frontend/`, React + Vite + TS):**
+1. **Base accesible (`frontend/`, Svelte 5 + Vite + TS):**
    - Barra de accesibilidad fija y simple: selector de **Idioma (`ES` / `EN`)** (`RF-14`), conmutador de **Alto contraste (negro/amarillo)** (`RNF-02`) y botones **`A-` / `A+`** (3 niveles en `rem`, sin scroll horizontal en 360 px — `RNF-03`).
    - Contraste WCAG 2.2 AA en tema estándar (`RNF-01`), controles `>= 48 x 48 px` con texto visible (`RNF-04`), foco visible de alto contraste (`RNF-05`), respeto de `prefers-reduced-motion` (`RNF-07`).
    - HTML semántico, `<label>` asociado a cada campo, foco automático al título `<h1>` al cambiar de paso y región `aria-live="polite"` para ayudas y errores (`RNF-06`).

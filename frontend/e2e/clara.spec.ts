@@ -59,7 +59,7 @@ test.describe("Clara accessible E2E flows", () => {
 
     await page.getByRole("button", { name: "Siguiente: qué hacer ahora" }).click();
     await expect(
-      page.getByText("Elige una opción para preparar tu plan de acción.")
+      page.getByText("Elige una opción para preparar tu plan de acción.", { exact: true })
     ).toBeVisible();
 
     await page

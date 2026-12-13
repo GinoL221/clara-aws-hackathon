@@ -1,24 +1,24 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
-import App from "../App";
+import App from "../App.svelte";
 
 async function expectNoAxeViolations(container: HTMLElement) {
   const results = await axe.run(container, {
     rules: {
       // jsdom does not compute visual layout colors reliably for color-contrast;
-      // color-contrast is verified in real Chromium via Playwright + axe-core.
+      // color-contrast is verified in Chromium and Firefox via Playwright + @axe-core/playwright.
       "color-contrast": { enabled: false }
     }
   });
   expect(results.violations).toEqual([]);
 }
 
-describe("Clara accessible end-to-end flows", () => {
+describe("Clara accessible end-to-end flows (Svelte 5)", () => {
   it("completes SMS de cuenta bloqueada respecting Comp Correction #1 (Step 2 -> Step 3)", async () => {
     const user = userEvent.setup();
-    const { container } = render(<App />);
+    const { container } = render(App);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       /Sube una foto o pega un mensaje/i
@@ -34,7 +34,6 @@ describe("Clara accessible end-to-end flows", () => {
     const nextToExplanation = screen.getByRole("button", { name: "Siguiente: explicación" });
     await user.click(nextToExplanation);
 
-    // Must be on Step 3 (Explanation), NOT Step 4
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Qué significa este mensaje"
     );
@@ -78,7 +77,7 @@ describe("Clara accessible end-to-end flows", () => {
 
   it("completes Aviso de paquete retenido end-to-end", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    render(App);
 
     await user.click(screen.getByRole("button", { name: /Aviso de paquete retenido/i }));
     expect(screen.getByText("Revisar con cuidado")).toBeInTheDocument();
@@ -96,7 +95,7 @@ describe("Clara accessible end-to-end flows", () => {
 
   it("completes Turno médico de prueba with Comp Correction #2 nuance and bilingual EN toggle", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    render(App);
 
     await user.click(screen.getByRole("button", { name: /Turno médico de prueba/i }));
 
@@ -140,7 +139,7 @@ describe("Clara accessible end-to-end flows", () => {
 
   it("toggles and persists high contrast and 3-level A-/A+ font scaling", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    render(App);
 
     const hcBtn = screen.getByRole("button", { name: /Alto contraste/i });
     const decBtn = screen.getByRole("button", { name: /A−/i });
@@ -163,7 +162,7 @@ describe("Clara accessible end-to-end flows", () => {
 
   it("analyzes pasted text locally and flows to action plan", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    render(App);
 
     await user.click(screen.getByRole("button", { name: "Pegar texto" }));
     const textarea = screen.getByLabelText(/Pega aquí el texto/i);
