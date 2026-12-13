@@ -1,0 +1,57 @@
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    font-size: 12pt !important;
+  }
+
+  .skip-link,
+  .site-header,
+  .progress-nav,
+  .stage-footer,
+  .print-card .btn,
+  .print-mini,
+  .hc-status-pill,
+  .no-print {
+    display: none !important;
+  }
+
+  .container,
+  .sheet,
+  .sheet-split--plan {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .risk-badge {
+    border: 2px solid #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .action-item,
+  .answers-summary,
+  .print-card {
+    border: 1px solid #444444 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    break-inside: avoid;
+    margin-top: 0.5rem;
+  }
+
+  .action-num-box {
+    border-color: #000000 !important;
+    color: #000000 !important;
+  }
+}

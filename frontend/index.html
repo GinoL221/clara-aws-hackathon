@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es" data-font-scale="0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clara — Entiende antes de actuar</title>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#6D28D9" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700;800&family=Noto+Serif:ital,wght@0,700;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var hc = window.localStorage.getItem("clara:highContrast");
+          if (hc === "true") {
+            root.setAttribute("data-theme", "high-contrast");
+          }
+          var scale = window.localStorage.getItem("clara:fontScale");
+          if (scale === "0" || scale === "1" || scale === "2") {
+            root.setAttribute("data-font-scale", scale);
+          }
+          var lang = window.localStorage.getItem("clara:language");
+          if (lang === "es" || lang === "en") {
+            root.lang = lang;
+          }
+        } catch (e) {
+          // Ignore storage access failures in restricted browsing contexts
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

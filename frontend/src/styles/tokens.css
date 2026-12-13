@@ -1,0 +1,162 @@
+:root {
+  color-scheme: light;
+
+  /* Warm Linen Reading Desk palette (D-16) */
+  --color-brand: #6d28d9;
+  --color-brand-strong: #4c1d95;
+  --color-on-brand: #ffffff;
+  --color-lavender: #efe9fb;
+
+  --color-ink: #1c1917;
+  --color-body: #292524;
+  --color-stone: #57534e;
+  --color-linen: #f8f5ee;
+  --color-paper: #fffdf8;
+  --color-surface: #ffffff;
+  --color-bubble: #f2eee6;
+  --color-border: #78716c;
+  --color-hairline: #e2dacb;
+  --color-rule: #d6cfc1;
+  --color-divider-lavender: #ddd3f5;
+
+  /* Signal tokens (never used for brand or actions) */
+  --color-high: #9a3412;
+  --color-high-ink: #7c2d12;
+  --color-high-soft: #fff1ea;
+  --color-high-mark: #ffe2d3;
+  --color-high-on-badge: #ffffff;
+
+  --color-medium: #92400e;
+  --color-medium-bg: #fef3c7;
+  --color-medium-on-badge: #92400e;
+
+  --color-low: #3f6212;
+  --color-low-soft: #f2f7ea;
+  --color-low-on-badge: #ffffff;
+
+  /* Brand logo tokens */
+  --logo-ink: #1c1917;
+  --logo-highlight: #6d28d9;
+  --logo-cutout: #ffffff;
+
+  /* Focus ring */
+  --focus-color: #4c1d95;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+
+  /* Typography */
+  --font-sans: "Noto Sans", "Liberation Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif", "DejaVu Serif", Georgia, serif;
+
+  /* Shadows & textures */
+  --linen-texture: repeating-linear-gradient(
+      0deg,
+      rgba(120, 100, 70, 0.035) 0 1px,
+      transparent 1px 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 100, 70, 0.03) 0 1px,
+      transparent 1px 5px
+    );
+  --sheet-shadow: 0 1px 0 #e7e0d2, 0 18px 40px -20px rgba(80, 60, 30, 0.35);
+  --card-shadow: 0 8px 18px -14px rgba(80, 60, 30, 0.4);
+  --slip-shadow: 0 10px 24px -18px rgba(60, 40, 20, 0.5);
+
+  /* Progress rail */
+  --progress-pending: #e2dacb;
+  --progress-done: #3f6212;
+  --progress-current: #6d28d9;
+}
+
+/* 3-level rem scale (RNF-03): 18px / 20px / 22px root size */
+html,
+html[data-font-scale="0"] {
+  font-size: 112.5%;
+}
+
+html[data-font-scale="1"] {
+  font-size: 125%;
+}
+
+html[data-font-scale="2"] {
+  font-size: 137.5%;
+}
+
+/* Black/Yellow High Contrast Theme (RNF-02) */
+html[data-theme="high-contrast"] {
+  color-scheme: dark;
+
+  --color-brand: #facc15;
+  --color-brand-strong: #fde047;
+  --color-on-brand: #000000;
+  --color-lavender: #000000;
+
+  --color-ink: #ffffff;
+  --color-body: #ffffff;
+  --color-stone: #ffffff;
+  --color-linen: #000000;
+  --color-paper: #000000;
+  --color-surface: #000000;
+  --color-bubble: #000000;
+  --color-border: #ffffff;
+  --color-hairline: #ffffff;
+  --color-rule: #ffffff;
+  --color-divider-lavender: #ffffff;
+
+  --color-high: #fca5a5;
+  --color-high-ink: #fca5a5;
+  --color-high-soft: #000000;
+  --color-high-mark: #000000;
+  --color-high-on-badge: #000000;
+
+  --color-medium: #fde68a;
+  --color-medium-bg: #000000;
+  --color-medium-on-badge: #fde68a;
+
+  --color-low: #86efac;
+  --color-low-soft: #000000;
+  --color-low-on-badge: #000000;
+
+  --logo-ink: #ffffff;
+  --logo-highlight: #c4b5fd;
+  --logo-cutout: #000000;
+
+  --focus-color: #facc15;
+  --focus-width: 4px;
+  --focus-offset: 4px;
+
+  --linen-texture: none;
+  --sheet-shadow: none;
+  --card-shadow: none;
+  --slip-shadow: none;
+
+  --progress-pending: #ffffff;
+  --progress-done: #86efac;
+  --progress-current: #facc15;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --focus-color: Highlight;
+    --linen-texture: none;
+    --sheet-shadow: none;
+    --card-shadow: none;
+    --slip-shadow: none;
+  }
+
+  .btn-primary,
+  .btn-secondary,
+  .tool-btn,
+  .sheet,
+  .practice-card,
+  .signal-item,
+  .qa-card,
+  .help-panel,
+  .slip-card,
+  .action-item,
+  .print-card {
+    border: 2px solid ButtonText;
+    forced-color-adjust: auto;
+  }
+}
