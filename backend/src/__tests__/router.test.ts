@@ -12,6 +12,11 @@ function makeValidPlan(language: "es" | "en" = "es") {
     language,
     title: language === "es" ? "Turno médico de prueba" : "Sample Medical Appointment",
     summary: language === "es" ? "Guía simple para confirmar tu turno." : "Simple guide to confirm your appointment.",
+    riskLevel: "low",
+    riskSummary: language === "es" ? "No se detectaron señales de estafa." : "No scam warning signs detected.",
+    redFlags: [],
+    detectedDomains: [],
+    recommendedActions: [language === "es" ? "Confirmar el turno en el centro médico." : "Confirm your appointment at the clinic."],
     checklistRequirements: [language === "es" ? "Documento de prueba" : "Sample ID"],
     steps: [
       {
@@ -261,5 +266,34 @@ describe("handleApiRequest", () => {
     expect(logged).toContain("api_request");
     expect(logged).not.toContain(sensitiveMarker);
     expect(logged).not.toContain(SMALL_PNG_B64);
+  });
+
+  it("enforces deterministic scam baseline even if Bedrock returns riskLevel low (D-15)", async () => {
+    const deps = createMockDeps({
+      extractTextFromImage: vi.fn(
+        async () => "Cuenta bloqueada en 2 horas. Ingrese su clave y PIN en https://bit.ly/fake-bank"
+      ),
+      invokeConverseTool: vi.fn<AwsDependencies["invokeConverseTool"]>(async () => makeValidPlan("es"))
+    });
+
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "es"
+        })
+      },
+      deps
+    );
+
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.riskLevel).toBe("high");
+    expect(body.detectedDomains).toContain("bit.ly");
+    expect(body.redFlags.length).toBeGreaterThanOrEqual(2);
+    expect(body.riskSummary).not.toContain("No se detectaron");
   });
 });

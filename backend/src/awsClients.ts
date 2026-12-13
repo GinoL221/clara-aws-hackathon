@@ -7,6 +7,7 @@ import { PollyClient, SynthesizeSpeechCommand } from "@aws-sdk/client-polly";
 import { DetectDocumentTextCommand, TextractClient } from "@aws-sdk/client-textract";
 import { randomUUID } from "node:crypto";
 import { AppError } from "./errors.js";
+import { analyzeScamSignals, formatSignalLabels, maxRiskLevel } from "./scamRules.js";
 import {
   AnalyzedGuidePlanSchema,
   EXPLAIN_MAX_TOKENS,
@@ -49,6 +50,11 @@ const GUIDE_PLAN_TOOL_SCHEMA: Record<string, unknown> = {
     language: { type: "string", enum: ["es", "en"] },
     title: { type: "string" },
     summary: { type: "string" },
+    riskLevel: { type: "string", enum: ["low", "medium", "high"] },
+    riskSummary: { type: "string" },
+    redFlags: { type: "array", items: { type: "string" } },
+    detectedDomains: { type: "array", items: { type: "string" } },
+    recommendedActions: { type: "array", minItems: 1, items: { type: "string" } },
     checklistRequirements: {
       type: "array",
       items: { type: "string" }
@@ -84,7 +90,20 @@ const GUIDE_PLAN_TOOL_SCHEMA: Record<string, unknown> = {
       }
     }
   },
-  required: ["id", "sourceType", "language", "title", "summary", "checklistRequirements", "steps"]
+  required: [
+    "id",
+    "sourceType",
+    "language",
+    "title",
+    "summary",
+    "riskLevel",
+    "riskSummary",
+    "redFlags",
+    "detectedDomains",
+    "recommendedActions",
+    "checklistRequirements",
+    "steps"
+  ]
 };
 
 const EXPLAIN_STEP_TOOL_SCHEMA: Record<string, unknown> = {
@@ -204,8 +223,22 @@ export function buildPollyPayload(
     : { ssml, voiceId: "Joanna", languageCode: "en-US" };
 }
 
+function mergeUniqueStrings(priority: string[], secondary: string[], maxItems: number): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of [...priority, ...secondary]) {
+    const trimmed = item.trim();
+    const key = trimmed.toLowerCase();
+    if (!trimmed || seen.has(key)) continue;
+    seen.add(key);
+    out.push(trimmed);
+    if (out.length >= maxItems) break;
+  }
+  return out;
+}
+
 /**
- * Converts OCR text into a validated GuidePlan using Bedrock Converse + 1 schema-repair retry (D-04).
+ * Converts OCR text into a validated GuidePlan using deterministic scam rules + Bedrock Converse (D-04, D-15).
  */
 export async function generateGuidePlanFromOcr(
   ocrText: string,
@@ -213,18 +246,29 @@ export async function generateGuidePlanFromOcr(
   deps: AwsDependencies
 ): Promise<GuidePlan> {
   const boundedOcr = ocrText.trim().slice(0, MAX_OCR_CHARS);
+  const deterministic = analyzeScamSignals(boundedOcr);
+  const deterministicLabels = formatSignalLabels(deterministic.signals, language);
   const langLabel = language === "es" ? "simple everyday Spanish" : "simple everyday English";
 
   const systemText = [
-    "You are Clara, an accessible step-by-step guide builder for older adults and people with reading, visual, or digital barriers.",
-    `Respond strictly in ${langLabel}. Avoid bureaucratic or legal jargon.`,
-    "Produce a GuidePlan with 3 to 10 clear steps (max 12).",
-    "Include at least one 'info' step (explaining what the document is, deadlines, or warnings) and at least one 'input' step (requesting one single field at a time with a concrete example and friendly validationHint).",
+    "You are Clara, an accessible step-by-step assistant that helps older adults check messages or documents for scam signals and resolve everyday procedures safely.",
+    `Respond strictly in ${langLabel}. Avoid bureaucratic, technical, or legal jargon.`,
+    "Assess scam risk honestly (low, medium, high) using both the document text and the pre-detected deterministic signals.",
+    "Never lower riskLevel below the deterministic baselineRisk.",
+    "Produce a GuidePlan with 3 to 10 clear steps (max 12), including at least one 'info' step (explaining what this is or why it looks safe/risky) and at least one 'input' step (simple verification question or preparation item, one field at a time, with a concrete example and friendly validationHint).",
+    "Provide clear, practical recommendedActions telling the person exactly what to do next (e.g. do not open the link, call the official number, or bring required documents).",
     "For 'select' fields, always include non-empty options. Never invent real personal data in examples."
   ].join(" ");
 
-  const basePrompt = `Convert the following extracted document text into a GuidePlan in ${langLabel}:\n\n${boundedOcr}`;
-  const messages: Message[] = [{ role: "user", content: [{ text: basePrompt }] }];
+  const promptParts = [
+    `Analyze this extracted document/message text and build a GuidePlan in ${langLabel}.`,
+    `Deterministic pre-check baselineRisk: ${deterministic.baselineRisk}`,
+    `Detected domains: ${deterministic.detectedDomains.join(", ") || "none"}`,
+    `Detected red flags: ${deterministicLabels.join(" | ") || "none"}`,
+    `Extracted text:\n${boundedOcr}`
+  ];
+
+  const messages: Message[] = [{ role: "user", content: [{ text: promptParts.join("\n") }] }];
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let rawToolOutput: unknown;
@@ -233,7 +277,7 @@ export async function generateGuidePlanFromOcr(
         systemText,
         messages,
         toolName: "emit_guide_plan",
-        toolDescription: "Emit a valid accessible GuidePlan JSON object",
+        toolDescription: "Emit a valid accessible GuidePlan JSON object with scam risk assessment",
         inputSchema: GUIDE_PLAN_TOOL_SCHEMA,
         maxTokens: PLAN_MAX_TOKENS,
         temperature: 0.2
@@ -254,7 +298,26 @@ export async function generateGuidePlanFromOcr(
 
     const parsed = AnalyzedGuidePlanSchema.safeParse(normalizedCandidate);
     if (parsed.success) {
-      return parsed.data;
+      const plan = parsed.data;
+      const enforcedRisk = maxRiskLevel(plan.riskLevel, deterministic.baselineRisk);
+      const mergedFlags = mergeUniqueStrings(deterministicLabels, plan.redFlags, 8);
+      const mergedDomains = mergeUniqueStrings(deterministic.detectedDomains, plan.detectedDomains, 8);
+
+      const fallbackElevatedSummary =
+        language === "es"
+          ? "Detectamos señales importantes de alerta. No hagas pagos ni entres a enlaces sin verificar por un canal oficial."
+          : "We detected warning signs in this message. Do not pay or open links before checking an official channel.";
+
+      return {
+        ...plan,
+        riskLevel: enforcedRisk,
+        riskSummary:
+          enforcedRisk !== plan.riskLevel && plan.riskLevel === "low"
+            ? fallbackElevatedSummary
+            : plan.riskSummary,
+        redFlags: mergedFlags,
+        detectedDomains: mergedDomains
+      };
     }
 
     if (attempt === 0) {

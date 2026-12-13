@@ -4,7 +4,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Versión** | 1.2 — 13/12/2026 |
+| **Versión** | 1.3 — 13/12/2026 |
 | **Estado** | Requisitos cerrados · Plan de ejecución: [plan.md](plan.md) |
 | **Nombre** | Clara *(cerrado — ver [D-12](#12-registro-de-decisiones))* |
 | **Reto** | Impacto social — *"Construir una solución que beneficie a tu comunidad"* |
@@ -23,9 +23,9 @@
 
 ## 1. Resumen del producto
 
-**Clara** es una aplicación web accesible que transforma un documento, instructivo o trámite complejo en una guía de **un paso por pantalla**, con **lectura en voz alta** y **ayuda contextual en lenguaje simple**. Así, cualquier persona, sin importar sus barreras visuales, cognitivas, motrices, lingüísticas o de brecha digital, puede **iniciar, comprender y terminar** una tarea digital sin ayuda de terceros.
+**Clara** es una aplicación web accesible que analiza cualquier mensaje, boleta, aviso o trámite complejo, **detecta señales de posible estafa** antes de que la persona actúe y transforma el contenido en una guía de **un paso por pantalla**, con **lectura en voz alta** y **ayuda contextual en lenguaje simple**. Así, cualquier persona —sin importar sus barreras visuales, cognitivas, motrices, lingüísticas o de brecha digital— puede **verificar, comprender y resolver** lo que recibió sin caer en engaños ni depender de terceros.
 
-> **Pitch:** *"Sacá una foto al papel que no entendés y Clara te lo explica y te acompaña, un paso a la vez, en voz alta."*
+> **Pitch:** *"Saca una foto al mensaje o papel que no entiendes: Clara detecta señales de estafa y te acompaña paso a paso, en voz alta, hasta saber exactamente qué hacer."*
 
 ---
 
@@ -60,7 +60,7 @@ Fuentes: *Hackathon AWS desde Cero — diciembre 2026* (PDF de Código Facilito)
 |----------|------|----------------------|
 | **Uso de servicios de AWS** (`AWS`) | **35%** | Cada servicio cumple un rol concreto y se ve **funcionando** en la demo: S3 + CloudFront, API Gateway + Lambda, Textract, Bedrock, Polly, CloudWatch, SAM/CloudFormation y Budgets |
 | **Impacto tecnológico** (`IMP`) | 25% | Necesidad real: trámites y documentos inaccesibles para personas mayores, con baja visión o con baja alfabetización digital |
-| **Innovación** (`INN`) | 25% | Un lector de pantalla lee pero no explica; un traductor de fotos traduce pero no guía; un chat genérico responde pero no acompaña. Clara **convierte cualquier documento en una guía de un paso por pantalla con voz y ayuda**. Al ser serverless, cuesta cero en reposo y escala solo |
+| **Innovación** (`INN`) | 25% | Norton Genie y Bitdefender Scamio detectan estafas pero no guían trámites ni ofrecen accesibilidad integral; GOV.UK guía un paso por pantalla pero no analiza fotos o mensajes reales; Seeing AI narra texto pero no evalúa fraude ni guía acciones. Clara **une detección híbrida de señales de estafa (reglas deterministas + Bedrock) con un motor accesible de un paso por pantalla, voz y plan de acción compartible** |
 | **Software funcional y entregables** (`FUN`) | 15% | Todos los requisitos *Debe* funcionando en la URL pública + E-01 a E-06 |
 
 > Recordatorio de las bases: *"el hackathon evaluará las realidades y el producto ya existente"*. Lo que no funcione en la demo no suma.
@@ -100,20 +100,20 @@ Turnos médicos, becas, boletas de servicios y prospectos de medicamentos depend
 | ID | Requisito | Prioridad | Criterio de aceptación | Aporta a |
 |----|-----------|-----------|------------------------|----------|
 | **RF-01** | Pantalla de inicio | Debe | Muestra los 3 casos precargados y la opción "Subir foto", cada uno con título y descripción de una línea | FUN |
-| **RF-02** | Casos precargados | Debe | Hay 3 `GuidePlan` estáticos (*Turno médico*, *Solicitud de beca*, *Boleta de servicio*) con datos ficticios, que **funcionan de punta a punta sin llamar a la API** | FUN, IMP |
+| **RF-02** | Casos precargados | Debe | Hay 3 `GuidePlan` estáticos con datos ficticios (*SMS falso de bloqueo bancario* [alto riesgo], *Aviso de paquete retenido con enlace sospechoso* [precaución/alto riesgo] y *Turno médico legítimo de prueba* [sin señales de alerta]) que **funcionan de punta a punta sin llamar a la API** | FUN, IMP |
 | **RF-03** | Subir foto de documento | Debe | Acepta JPG/PNG, lo redimensiona en el navegador a ≤ 1600 px y ≤ 3 MB y muestra el aviso de no subir datos reales antes de enviar. Si el archivo no es válido, muestra un mensaje humano | AWS, INN |
-| **RF-04** | Analizar documento | Debe | `POST /api/analyze-document` extrae el texto con **Textract** y **Bedrock** devuelve un `GuidePlan` que valida contra el esquema (≤ 12 pasos, al menos 1 `info` y 1 `input`). Si falla, muestra un error humano y sugiere los casos precargados | AWS, INN |
+| **RF-04** | Analizar documento | Debe | `POST /api/analyze-document` extrae el texto con **Textract**, aplica reglas deterministas de señales de estafa (`scamRules`) y **Bedrock** devuelve un `GuidePlan` con `riskLevel`, `redFlags`, `detectedDomains` y `recommendedActions` validado contra el esquema (≤ 12 pasos, al menos 1 `info` y 1 `input`, respetando el piso mínimo de riesgo determinista). Si falla, muestra un error humano y sugiere los casos precargados | AWS, INN |
 | **RF-05** | Respaldo de lectura | Podría | Si Textract falla o devuelve < 20 palabras, la imagen se envía a Bedrock multimodal para obtener el texto | AWS |
 | **RF-06** | Resumen previo | Debe | Antes del paso 1 se muestran un resumen de 2-3 líneas y el checklist de lo que se va a necesitar, ambos con botón "Escuchar" | IMP |
 | **RF-07** | Un paso por pantalla | Debe | Un único paso visible, progreso "Paso N de M", botones "Atrás" y "Siguiente". No se puede avanzar de un paso `input` obligatorio sin completarlo | IMP, FUN |
 | **RF-08** | Pasos de dato (`input`) | Debe | Un solo campo con etiqueta, ejemplo concreto y validación con mensaje humano (*"Falta elegir una fecha para continuar"*) | IMP |
 | **RF-09** | "No entiendo esto" | Debe | En cualquier paso, `POST /api/explain-step` devuelve vía **Bedrock** una explicación en lenguaje simple + un ejemplo, en el idioma activo. Acepta una pregunta libre opcional | AWS, INN |
-| **RF-10** | "Escuchar" | Debe | Reproduce el paso actual con **Polly** (voz neural del idioma activo), con reproducir y pausar. Si Polly falla, usa automáticamente la Web Speech API del navegador sin mostrar un error técnico | AWS, IMP |
+| **RF-10** | "Escuchar" | Debe | Reproduce el paso actual con **Polly** (voz estándar en `us-east-2` para el idioma activo), con reproducir y pausar. Si Polly falla, usa automáticamente la Web Speech API del navegador sin mostrar un error técnico | AWS, IMP |
 | **RF-11** | Velocidad de voz | Debería | Selector 0.8× / 1× / 1.25×, persistido | IMP |
-| **RF-12** | Comprobante final | Debe | Muestra los datos cargados y los próximos pasos sugeridos, con botones "Imprimir / Guardar PDF" (`window.print()`) y "Copiar". Indica que es un **comprobante de prueba** | FUN |
+| **RF-12** | Plan de acción final | Debe | Muestra el semáforo final de riesgo, los datos completados y **"Qué hacer ahora"** (`recommendedActions`), con botones **"Imprimir / Guardar PDF"** (`window.print()`) y **"Copiar mensaje para avisar a un familiar"**. Indica que es una **guía de prueba** | FUN, IMP |
 | **RF-13** | Retomar progreso | Debería | Al recargar, ofrece continuar desde el último paso (guardado en `localStorage`) | IMP |
 | **RF-14** | Idioma: español simple / inglés simple | Debe | Un selector cambia los textos de la interfaz, los 3 casos precargados, las respuestas de Bedrock (RF-04, RF-09) y la voz de Polly (RF-10). La elección persiste | IMP, INN |
-| **RF-15** | Aviso de uso | Debe | Visible en inicio y al subir una foto: *"Clara orienta, no reemplaza el asesoramiento legal o médico. No subas documentos con datos personales reales."* (y su versión en inglés) | IMP |
+| **RF-15** | Aviso de uso | Debe | Visible en inicio y al subir una foto: *"Clara detecta señales de alerta y orienta; no reemplaza el canal oficial de tu banco u organismo ni el asesoramiento legal o médico. No subas documentos con datos personales reales."* (y su versión en inglés) | IMP |
 
 ---
 
@@ -198,6 +198,7 @@ Tanto los casos precargados como las fotos subidas producen el mismo `GuidePlan`
 ```typescript
 export type StepKind = "info" | "input";
 export type Language = "es" | "en";
+export type RiskLevel = "low" | "medium" | "high";
 
 export interface GuideStep {
   id: string;
@@ -223,6 +224,11 @@ export interface GuidePlan {
   language: Language;
   title: string;
   summary: string;               // 2-3 líneas
+  riskLevel: RiskLevel;
+  riskSummary: string;           // Diagnóstico claro del semáforo de riesgo
+  redFlags: string[];            // Señales de alerta detectadas (vacío si es seguro)
+  detectedDomains: string[];     // Dominios/enlaces extraídos del texto
+  recommendedActions: string[];  // Qué hacer ahora al terminar la guía
   checklistRequirements: string[];
   steps: GuideStep[];            // 1 a 12 pasos
 }
@@ -341,6 +347,7 @@ La entrega está lista cuando **todo** lo siguiente es verdadero:
 | D-12 | 13/12 | Nombre definitivo: **Clara** | Corto, cercano, accesible y 100% bilingüe ES/EN (cierra [P-01](#13-pendientes-abiertos)) |
 | D-13 | 13/12 | Cierre oficial confirmado: 14/12 23:59 UTC-6 (15/12 02:59 ARG) | Verificado en `reglas.aws.cero.docx` §3; se mantiene corte propio D-11 (cierra [P-02](#13-pendientes-abiertos)) |
 | D-14 | 13/12 | Región operativa: `us-east-2` (Ohio) y Polly motor `standard` (`Lupe` es-US, `Joanna` en-US) | Los proyectos AWS en LatAm aplican SCP restringida a `us-east-2`; verificado en Fase 0 que Textract y Bedrock Nova Lite (texto, `toolChoice` y multimodal) funcionan en `us-east-2`, donde Polly opera con motor `standard` (reemplaza D-10) |
+| D-15 | 13/12 | Enfoque híbrido de Clara: entender trámites + detectar señales de estafa antes de actuar | Reutiliza el mismo motor de pasos (`info` + `input`) sumando reglas deterministas en backend (`scamRules.ts`) + análisis Bedrock + semáforo de riesgo y plan de acción compartible; diferencia a Clara de un chat genérico y cubre los huecos de Norton Genie, Scamio, GOV.UK y Seeing AI |
 
 ---
 

@@ -35,6 +35,11 @@ describe("GuideStep & AnalyzedGuidePlan schemas", () => {
       language: "es",
       title: "Boleta",
       summary: "Resumen simple.",
+      riskLevel: "low",
+      riskSummary: "Sin señales de alerta evidentes.",
+      redFlags: [],
+      detectedDomains: [],
+      recommendedActions: ["Revisar vencimiento"],
       checklistRequirements: ["DNI"],
       steps: [
         {
@@ -72,6 +77,11 @@ describe("GuideStep & AnalyzedGuidePlan schemas", () => {
       language: "es",
       title: "Trámite largo",
       summary: "Resumen",
+      riskLevel: "low",
+      riskSummary: "Sin señales.",
+      redFlags: [],
+      detectedDomains: [],
+      recommendedActions: ["Continuar"],
       checklistRequirements: [],
       steps
     });

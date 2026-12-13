@@ -9,6 +9,9 @@ export const EXPLAIN_MAX_TOKENS = 400;
 export const LanguageSchema = z.enum(["es", "en"]);
 export type Language = z.infer<typeof LanguageSchema>;
 
+export const RiskLevelSchema = z.enum(["low", "medium", "high"]);
+export type RiskLevel = z.infer<typeof RiskLevelSchema>;
+
 export const StepKindSchema = z.enum(["info", "input"]);
 export type StepKind = z.infer<typeof StepKindSchema>;
 
@@ -63,6 +66,11 @@ export const GuidePlanSchema = z.object({
   language: LanguageSchema,
   title: z.string().trim().min(1).max(160),
   summary: z.string().trim().min(1).max(600),
+  riskLevel: RiskLevelSchema,
+  riskSummary: z.string().trim().min(1).max(400),
+  redFlags: z.array(z.string().trim().min(1).max(240)).max(8),
+  detectedDomains: z.array(z.string().trim().min(1).max(160)).max(8),
+  recommendedActions: z.array(z.string().trim().min(1).max(240)).min(1).max(8),
   checklistRequirements: z.array(z.string().trim().min(1).max(200)).max(12),
   steps: z.array(GuideStepSchema).min(1).max(12)
 });

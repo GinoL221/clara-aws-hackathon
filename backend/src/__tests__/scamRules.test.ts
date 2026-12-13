@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { analyzeScamSignals, formatSignalLabels, maxRiskLevel } from "../scamRules.js";
+
+describe("scamRules deterministic detection", () => {
+  it("marks legitimate medical appointment notices as low risk with zero signals", () => {
+    const result = analyzeScamSignals(
+      "Hospital Central: Turno médico confirmado para el lunes 14 a las 10:00 hs. Traer orden médica y credencial."
+    );
+    expect(result.baselineRisk).toBe("low");
+    expect(result.signals).toEqual([]);
+    expect(result.detectedDomains).toEqual([]);
+  });
+
+  it("detects URL shorteners, artificial urgency, and sensitive data requests in fake bank SMS", () => {
+    const result = analyzeScamSignals(
+      "AVISO: Su cuenta bloqueada en 2 horas. Ingrese su clave y token SMS en https://bit.ly/banco-ok"
+    );
+    expect(result.baselineRisk).toBe("high");
+    expect(result.detectedDomains).toContain("bit.ly");
+    expect(result.signals.map((s) => s.code)).toEqual(
+      expect.arrayContaining(["URL_SHORTENER", "SENSITIVE_DATA_REQUEST", "ARTIFICIAL_URGENCY"])
+    );
+    const esLabels = formatSignalLabels(result.signals, "es");
+    expect(esLabels.some((label) => label.includes("bit.ly"))).toBe(true);
+  });
+
+  it("detects high-risk TLDs and raw HTTP links", () => {
+    const result = analyzeScamSignals("Valida tu envio en http://correo-aviso.xyz/pago");
+    expect(result.baselineRisk).toBe("high");
+    expect(result.detectedDomains).toContain("correo-aviso.xyz");
+    expect(result.signals.some((s) => s.code === "SUSPICIOUS_URL")).toBe(true);
+  });
+
+  it("flags single artificial urgency phrase as at least medium risk", () => {
+    const result = analyzeScamSignals("Último aviso de vencimiento de factura. Evite recargos.");
+    expect(result.baselineRisk).toBe("medium");
+    expect(result.signals.map((s) => s.code)).toEqual(["ARTIFICIAL_URGENCY"]);
+  });
+
+  it("never downgrades risk level via maxRiskLevel", () => {
+    expect(maxRiskLevel("low", "high")).toBe("high");
+    expect(maxRiskLevel("medium", "low")).toBe("medium");
+    expect(maxRiskLevel("high", "medium")).toBe("high");
+  });
+});
