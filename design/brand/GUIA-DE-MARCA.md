@@ -42,9 +42,17 @@ A message bubble with one line marked like a highlighter: Clara reads the messag
 
 Noto Serif for headings (logo: italic 700) and Noto Sans for body, buttons and labels, with an 18 px base. Controls are at least 48 px.
 
-## High-contrast theme ("Alto contraste")
+## High-contrast theme ("Alto contraste", RNF-02)
 
-Targets AAA (7:1 or more) for text. The theme uses a white background, black text, 2–3 px black borders and no textures or shadows. Primary actions use `#4C1D95` (10.9:1). Signal colours darken to `#7C2D12` (riesgo alto), `#78350F` on `#FEF3C7` (revisar) and `#365314` (habitual). Buttons are underlined, the focus ring is a 4 px black outline with a 4 px offset, pending steps use a dashed line, and the logo stays unchanged. Mockups live locally in `.impeccable/mocks/decision/v5-hc-*.png` (not versioned).
+The theme uses yellow on black, as `product.md` specifies, for users who are dazzled by bright screens: background `#000000`, text `#FFFFFF`, and 2–3 px white borders, with no textures or shadows.
+
+- **Buttons:** primary buttons are `#FACC15` with black text; secondary buttons are black with a white border; all button labels are underlined.
+- **Focus:** a 4 px yellow outline with a 5 px offset.
+- **Signals:** light tones over black, still icon + word: Riesgo alto `#FCA5A5`, Revisar `#FDE68A`, Habitual `#86EFAC`.
+- **Steps:** completed steps are green, the current step yellow and underlined, and pending steps a dashed white line.
+- **Logo:** reversed version (white bubble and lines, `#C4B5FD` highlighted line).
+
+Violet is not used for actions in this mode, because it lacks contrast on black. Mockups live locally in `.impeccable/mocks/decision/v5-hc-*.png` (not versioned).
 
 ## Open items
 

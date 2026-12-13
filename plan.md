@@ -1,6 +1,6 @@
 # Clara — Plan de ejecución
 
-> **Documento operativo vinculado a [product.md](product.md) (v1.1).** Toda decisión de alcance o cambio técnico se contrasta primero contra los requisitos *Debe* definidos en `product.md`.
+> **Documento operativo vinculado a [product.md](product.md) (v1.3).** Toda decisión de alcance o cambio técnico se contrasta primero contra los requisitos *Debe* definidos en `product.md`.
 
 | Campo | Valor |
 |-------|-------|
@@ -78,7 +78,7 @@
    - Contraste WCAG 2.2 AA en tema estándar (`RNF-01`), controles `>= 48 x 48 px` con texto visible (`RNF-04`), foco visible de alto contraste (`RNF-05`), respeto de `prefers-reduced-motion` (`RNF-07`).
    - HTML semántico, `<label>` asociado a cada campo, foco automático al título `<h1>` al cambiar de paso y región `aria-live="polite"` para ayudas y errores (`RNF-06`).
 2. **Casos precargados y pantalla de inicio (`RF-01`, `RF-02`, `RF-15`):**
-   - Crear los 3 `GuidePlan` estáticos en **español simple e inglés simple** (`frontend/src/presets/`): *Turno médico*, *Solicitud de beca* y *Boleta de servicio* (con pasos `info` e `input` y datos ficticios). Funcionan de punta a punta sin API (`D-06`).
+   - Crear los 3 `GuidePlan` estáticos en **español simple e inglés simple** (`frontend/src/presets/`): *SMS de cuenta bloqueada*, *Aviso de paquete retenido* y *Turno médico de prueba* (con pasos `info` e `input` y datos ficticios). Funcionan de punta a punta sin API (`D-06`).
    - Aviso de uso y no-PII visible en inicio y antes de subir imagen (`RF-15`).
 3. **Carga de documento (`RF-03`, `RF-04`):**
    - Selector/arrastre de JPG/PNG con redimensionado en navegador (`canvas`) a `<= 1600 px` y `<= 3 MB`, feedback claro de progreso y error humano con sugerencia de usar los casos precargados si falla.

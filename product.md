@@ -1,5 +1,7 @@
 # Clara — Especificación de producto
 
+<!-- impeccable:product-schema 1 -->
+
 > **Fuente de la verdad del proyecto.** Todo cambio de alcance, prioridad o decisión se registra **primero acá** y después se implementa. Si el código y este documento no coinciden, manda este documento (o se corrige con una entrada en el [registro de decisiones](#12-registro-de-decisiones)).
 
 | Campo | Valor |
@@ -18,6 +20,75 @@
   - **Debería:** suma puntaje o calidad; se hace después de todos los *Debe*.
   - **Podría:** solo si sobra tiempo.
 - **Aporta a:** criterio de evaluación que mejora (ver [§2.3](#23-criterios-de-evaluación)): `AWS` · `IMP` (impacto) · `INN` (innovación) · `FUN` (funcional y entregables).
+
+---
+
+## Platform
+
+web
+
+## Stack
+
+React + Vite + TypeScript frontend (S3 + CloudFront); Node.js 20 + TypeScript + Zod backend on AWS Lambda + API Gateway HTTP API + AWS SAM (`us-east-2`).
+
+## Users
+
+Older adults, people with mild low vision or reading/cognitive barriers, and non-technical family members facing confusing messages, utility bills, medical appointments, or suspected digital scams. Primary persona: Rosa, 68, mild low vision, who receives an urgent message or paper notice and wants to verify whether it is safe and handle it independently without waiting for a relative.
+
+## Product Purpose
+
+Help anyone independently verify whether a suspicious message, bill, or notice shows scam signals and understand and complete everyday procedures one calm step at a time, with read-aloud audio and plain-language help.
+
+## Positioning
+
+Unlike scam-only checkers (Norton Genie, Bitdefender Scamio) that lack step-by-step guidance or accessibility controls, civic forms (GOV.UK) that only cover pre-built portals, or screen readers (Seeing AI) that do not assess fraud or guide action, Clara combines deterministic scam-signal heuristics (`scamRules.ts`) + Amazon Bedrock analysis with a zero-prompt, one-step-per-screen accessible interface, Amazon Polly voice playback, and a printable/shareable action plan.
+
+## Operating Context
+
+Used on desktop or mobile browsers (Chrome, Firefox, Edge, Brave), often under anxiety after receiving an urgent SMS/WhatsApp screenshot, utility bill, or clinic notice. Tested and demonstrated exclusively with synthetic/fictional sample data (`RF-15`, `RNF-10`).
+
+## Capabilities and Constraints
+
+- 3 static bilingual (`es` / `en`) sample guides working offline without API calls (`RF-02`).
+- Photo/screenshot upload (JPG/PNG resized <= 1600 px / <= 3 MB) analyzed via Textract + deterministic `scamRules` + Bedrock Nova Lite (`RF-03`, `RF-04`).
+- One-step-per-screen `info` + `input` engine with "No entiendo esto" contextual help (`RF-09`) and Polly read-aloud + Web Speech fallback (`RF-10`).
+- Shareable/printable final action plan (`RF-12`).
+- Constraints: no real PII stored in cloud, `us-east-2` region (`D-14`), USD 10 AWS budget (`RNF-15`), single-developer scope for Dec 14 hackathon deadline.
+
+## Brand Commitments
+
+- **Name:** Clara (`D-12`).
+- **Voice:** Warm, calm, respectful, plain everyday Spanish and English — never patronizing, never alarmist, zero technical or legal jargon.
+- **Explicit anti-reference:** MUST NOT look like an antivirus, antimalware, or corporate cybersecurity shield/padlock app. Clara is a warm, trustworthy human guide, not security software.
+
+### Identidad visual aprobada (D-16)
+
+- Dirección comp-led **Warm Linen Reading Desk** con acento violeta. Referencias locales no versionadas: `clara/.impeccable/mocks/decision/v4-1-home-violeta.png`, `v4-2-paso-violeta.png`, `v4-3-explicacion-violeta.png`, `v4-4-que-hacer-violeta.png`, tablero `v4-0-identidad.png` y pantallas `v5-hc-1..4` (en proceso de nuevo render). Kit versionado: `clara/design/brand/`, `GUIA-DE-MARCA.md` (commit `3a4d6fb`).
+- Logo **Mensaje resaltado**: burbuja de mensaje con una línea resaltada en violeta. Lema: **Entiende antes de actuar.** / **Understand before you act.**
+- Paleta: `#6D28D9` solo marca y acciones primarias; `#4C1D95` hover/foco/presionado; `#EFE9FB` fondo lavanda suave; `#1C1917` texto tinta; `#F8F5EE` fondo lino; `#FFFDF8` tarjetas papel; `#57534E` texto secundario; `#78716C` solo bordes de controles (4.4:1, nunca texto pequeño).
+- Señales siempre con ícono y palabra: **Riesgo alto** `#9A3412` (triángulo), **Revisar con cuidado** `#92400E` sobre `#FEF3C7` (lupa), **Trámite habitual** `#3F6212` (check). Violeta nunca para alertas; colores de señal nunca para acciones.
+- Noto Serif para títulos (wordmark cursiva 700), Noto Sans para texto y botones; base 18 px y controles ≥ 48 px.
+- Alto contraste RNF-02 permanece negro/amarillo: fondo `#000000`, texto `#FFFFFF`, botones primarios `#FACC15` con texto negro, anillo de foco amarillo grueso, señales en tonos claros con ícono y palabra y logo en versión invertida.
+- Recorrido visual en cuatro etapas: 1 **Sube o pega**, 2 **Señales de alerta**, 3 **Explicación** (panel simplificado «No entiendo esto»), 4 **Qué hacer ahora** (plan imprimible y «Escuchar el plan»).
+
+## Evidence on Hand
+
+- Product spec (`product.md` v1.3), execution roadmap (`plan.md`), SAM infrastructure (`template.yaml`), and verified backend (`backend/src/`, 20/20 unit tests passing, live Bedrock Nova Lite `us-east-2` verified).
+- No frontend code or production screenshots exist yet; AWS S3/Lambda/CloudFormation/Polly deployment awaits new-account activation.
+
+## Product Principles
+
+1. **One thing at a time:** Never dump walls of text or multi-field forms; show one calm focal step per screen.
+2. **Verify before acting:** Always run deterministic + AI risk checks transparently before guiding action, without causing panic.
+3. **Zero prompt required:** Users never write AI prompts; contextual help ("No entiendo esto") already knows the current document and step.
+4. **Structural accessibility:** High contrast, `A-/A+`, `>= 48px` controls, full keyboard navigation, and audio are primary architecture, not an afterthought.
+5. **Honest utility:** Never store real personal data; finish with a real-world action plan (print, copy for a relative, or verify official channels).
+
+## Accessibility & Inclusion
+
+- WCAG 2.2 AA standard theme (`RNF-01`) + persisted black/yellow high-contrast mode (`RNF-02`).
+- 3-level `A-`/`A+` `rem` typography scaling without horizontal scroll at `360px` (`RNF-03`).
+- `>= 48x48px` targets with visible text (`RNF-04`), 100% keyboard operation (`RNF-05`), `aria-live="polite"` (`RNF-06`), `prefers-reduced-motion` (`RNF-07`), and Lighthouse Accessibility >= 95 / axe 0 critical errors (`RNF-09`).
 
 ---
 
@@ -348,6 +419,8 @@ La entrega está lista cuando **todo** lo siguiente es verdadero:
 | D-13 | 13/12 | Cierre oficial confirmado: 14/12 23:59 UTC-6 (15/12 02:59 ARG) | Verificado en `reglas.aws.cero.docx` §3; se mantiene corte propio D-11 (cierra [P-02](#13-pendientes-abiertos)) |
 | D-14 | 13/12 | Región operativa: `us-east-2` (Ohio) y Polly motor `standard` (`Lupe` es-US, `Joanna` en-US) | Los proyectos AWS en LatAm aplican SCP restringida a `us-east-2`; verificado en Fase 0 que Textract y Bedrock Nova Lite (texto, `toolChoice` y multimodal) funcionan en `us-east-2`, donde Polly opera con motor `standard` (reemplaza D-10) |
 | D-15 | 13/12 | Enfoque híbrido de Clara: entender trámites + detectar señales de estafa antes de actuar | Reutiliza el mismo motor de pasos (`info` + `input`) sumando reglas deterministas en backend (`scamRules.ts`) + análisis Bedrock + semáforo de riesgo y plan de acción compartible; diferencia a Clara de un chat genérico y cubre los huecos de Norton Genie, Scamio, GOV.UK y Seeing AI |
+
+| D-16 | 13/12 | Identidad visual Warm Linen Reading Desk con violeta y logo Mensaje resaltado | Dirección comp-led aprobada; conserva alto contraste negro/amarillo de RNF-02 (ver Identidad visual aprobada) |
 
 ---
 
