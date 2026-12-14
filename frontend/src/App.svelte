@@ -4,7 +4,8 @@
   import ExplanationStage from "./components/ExplanationStage.svelte";
   import Header from "./components/Header.svelte";
   import HomeStage from "./components/HomeStage.svelte";
-  import ProgressBar from "./components/ProgressBar.svelte";
+  import PrintGuide from "./components/PrintGuide.svelte";
+  import { createGuideExport } from "./lib/guideExport";
   import SignalsStage from "./components/SignalsStage.svelte";
   import { COPY } from "./i18n/copy";
   import { analyzeDocumentApi, explainStepApi } from "./lib/api";
@@ -31,6 +32,9 @@
   let prefs = $state<UserPreferences>(loadPreferences());
   let stage = $state<AppStage>("home");
   let activePlan = $state<GuidePlan | null>(null);
+  let isPhotoResult = $state(false);
+  let resultDate = $state<Date | null>(null);
+  const exportData = $derived(activePlan && resultDate ? createGuideExport(activePlan.riskLevel, prefs.language, resultDate.toLocaleDateString(prefs.language === "es" ? "es-AR" : "en-US")) : null);
   let stepIndex = $state(0);
   let answers = $state<Record<string, string | boolean>>({});
   let openHelpOnStep = $state(false);
@@ -56,6 +60,8 @@
   $effect(() => {
     if (stage === "home" || !activePlan) {
       document.title = copy.home.pageTitle;
+    } else if (isPhotoResult) {
+      document.title = `${prefs.language === "es" ? "Resultado de la foto" : "Photo result"} — Clara`;
     } else if (stage === "signals") {
       document.title = copy.signals.pageTitle(activePlan.title);
     } else if (stage === "explanation") {
@@ -143,6 +149,8 @@
     stopSpeech();
     uploadError = null;
     activePlan = plan;
+    resultDate = new Date();
+    isPhotoResult = false;
     stepIndex = 0;
     answers = {};
     openHelpOnStep = false;
@@ -164,6 +172,7 @@
   }
 
   async function handleSelectImageFile(file: File) {
+    if (isUploading) return;
     stopSpeech();
     uploadError = null;
 
@@ -181,6 +190,7 @@
         language: prefs.language
       });
       startGuideWithPlan(plan);
+      isPhotoResult = true;
     } catch (err) {
       const code = err instanceof Error ? err.message : "";
       if (code === "UNSUPPORTED_IMAGE") {
@@ -234,8 +244,8 @@
   }
 </script>
 
-<div class="app-shell">
-  <div class="visually-hidden" aria-live="polite" aria-atomic="true">
+<div class="app-shell interactive-app">
+  <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
     {announcement}
   </div>
 
@@ -254,8 +264,6 @@
   />
 
   <main class="container">
-    <ProgressBar {copy} {stage} />
-
     {#if stage === "home" || !activePlan}
       <HomeStage
         {copy}
@@ -264,22 +272,20 @@
         {uploadError}
         onSelectPreset={startGuideWithPlan}
         onSelectImageFile={handleSelectImageFile}
+        onClearUploadError={() => { uploadError = null; }}
         onSubmitPastedText={handleSubmitPastedText}
       />
     {:else if stage === "signals"}
       <SignalsStage
         {copy}
         plan={activePlan}
+        language={prefs.language}
+        {isPhotoResult}
+        {exportData}
         {isSpeaking}
         onListen={handleToggleListen}
+        onAnnounce={announce}
         onBack={handleGoHome}
-        onGoToExplanation={(openHelp) => {
-          stopSpeech();
-          openHelpOnStep = openHelp;
-          stepIndex = 0;
-          stage = "explanation";
-          focusMainHeading();
-        }}
       />
     {:else if stage === "explanation"}
       <ExplanationStage
@@ -349,3 +355,4 @@
     </div>
   {/if}
 </div>
+{#if exportData && stage === "signals"}<PrintGuide data={exportData} />{/if}

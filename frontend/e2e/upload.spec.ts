@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 const IS_LIVE_API =
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
@@ -8,46 +8,45 @@ function fixturePath(name: string): string {
   return decodeURIComponent(new URL(`./fixtures/${name}`, import.meta.url).pathname);
 }
 
-async function walkDynamicStepsToPlan(page: Page) {
-  for (let guard = 0; guard < 12; guard += 1) {
-    const heading = (await page.locator("#main-heading").textContent())?.trim();
-    if (heading === "Qué hacer ahora") {
-      return;
-    }
-
-    const select = page.locator("select.field-control");
-    if ((await select.count()) > 0) {
-      await select.selectOption({ index: 1 });
-    } else {
-      const dateInput = page.locator('input.field-control[type="date"]');
-      if ((await dateInput.count()) > 0) {
-        await dateInput.fill("2026-12-22");
-      } else {
-        const textInput = page.locator('input.field-control[type="text"]');
-        if ((await textInput.count()) > 0) {
-          await textInput.fill("Dato de prueba");
-        } else {
-          const checkbox = page.locator('.checkbox-row input[type="checkbox"]');
-          if ((await checkbox.count()) > 0) {
-            await checkbox.check();
-          }
-        }
-      }
-    }
-
-    const toPlanBtn = page.getByRole("button", { name: "Siguiente: qué hacer ahora" });
-    if ((await toPlanBtn.count()) > 0) {
-      await toPlanBtn.click();
-    } else {
-      await page.getByRole("button", { name: "Siguiente paso" }).click();
-    }
-  }
-
-  throw new Error("Exceeded max step transitions while walking to action plan");
-}
-
 test.describe("Clara photo upload and OCR pipeline", () => {
-  test("resizes PNG upload and completes full 4-stage flow (mocked API)", async ({ page }) => {
+  test("asks for confirmation before sending a photo and allows cancellation", async ({ page }) => {
+    let requests = 0;
+    await page.addInitScript(() => {
+      const revoke = URL.revokeObjectURL.bind(URL);
+      URL.revokeObjectURL = (url) => {
+        document.documentElement.dataset.revokedPreviews = String(Number(document.documentElement.dataset.revokedPreviews || 0) + 1);
+        revoke(url);
+      };
+    });
+    await page.route("**/api/analyze-document", async (route) => {
+      requests += 1;
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+        id: "synthetic", sourceType: "upload", language: "es", title: "Mensaje de prueba",
+        summary: "Prueba", riskLevel: "high", riskSummary: "Prueba", redFlags: [],
+        detectedDomains: [], recommendedActions: [], checklistRequirements: [], steps: []
+      }) });
+    });
+
+    await page.goto("/");
+    await page.locator('input[type="file"]').setInputFiles(fixturePath("sms-estafa-sintetico.png"));
+    await expect(page.getByRole("img", { name: /vista previa/i })).toBeVisible();
+    await expect(page.getByText(/Amazon Bedrock/i)).toBeVisible();
+    await expect(page.getByText(/tapa.*datos/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /enviar foto/i })).toBeFocused();
+    expect(requests).toBe(0);
+    await page.getByRole("button", { name: /cancelar/i }).click();
+    await expect(page.getByRole("img", { name: /vista previa/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Elegir foto" })).toBeFocused();
+    await expect(page.locator("html")).toHaveAttribute("data-revoked-previews", "1");
+    expect(requests).toBe(0);
+    await page.locator('input[type="file"]').setInputFiles(fixturePath("sms-estafa-sintetico.png"));
+    await page.getByRole("button", { name: /enviar foto/i }).click();
+    await expect(page.locator("#main-heading")).toHaveText("Resultado de la foto");
+    await expect.poll(() => requests).toBe(1);
+    await expect(page.locator("html")).toHaveAttribute("data-revoked-previews", "2");
+  });
+
+  test("resizes PNG upload and shows the result (mocked API)", async ({ page }) => {
     let capturedBody: { imageBase64?: string; mimeType?: string; language?: string } = {};
 
     await page.route("**/api/analyze-document", async (route) => {
@@ -103,21 +102,20 @@ test.describe("Clara photo upload and OCR pipeline", () => {
     await page.goto("/");
     const fileInput = page.locator('input[type="file"]');
     await fileInput.setInputFiles(fixturePath("sms-estafa-sintetico.png"));
+    await page.getByRole("button", { name: /enviar foto/i }).click();
 
-    await expect(page.locator("#main-heading")).toHaveText("SMS bancario sospechoso");
+    await expect(page.locator("#main-heading")).toHaveText("Resultado de la foto");
     expect(capturedBody.language).toBe("es");
     expect(["image/png", "image/jpeg"]).toContain(capturedBody.mimeType);
     expect((capturedBody.imageBase64 ?? "").length).toBeGreaterThan(100);
     const decodedBytes = Math.floor(((capturedBody.imageBase64 ?? "").length * 3) / 4);
     expect(decodedBytes).toBeLessThanOrEqual(3 * 1024 * 1024);
 
-    await expect(page.getByText("Riesgo alto")).toBeVisible();
-    await expect(page.getByText("bit.ly", { exact: true })).toBeVisible();
-
-    await page.getByRole("button", { name: "Siguiente: explicación" }).click();
-    await expect(page.locator("#main-heading")).toHaveText("Por qué frenar antes de actuar");
-    await walkDynamicStepsToPlan(page);
-    await expect(page.locator("#main-heading")).toHaveText("Qué hacer ahora");
+    await expect(page.locator(".interactive-app").getByText("Peligro", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Qué hacer ahora" })).toBeVisible();
+    await expect(page.getByText("Por qué frenar antes de actuar")).toHaveCount(0);
+    await expect(page.getByText("No abras bit.ly/c-banco ni ingreses tu PIN.")).toHaveCount(0);
+    await expect(page.getByLabel("¿Tocaste el enlace del mensaje?")).toHaveCount(0);
   });
 
   test("rejects unsupported non-image files with a human message", async ({ page }) => {
@@ -146,19 +144,15 @@ test.describe("Clara photo upload and OCR pipeline", () => {
       const startedAt = Date.now();
       await page.locator('input[type="file"]').setInputFiles(fixturePath("sms-estafa-sintetico.png"));
 
-      await expect(page.getByRole("button", { name: "Siguiente: explicación" })).toBeVisible({
+      await page.getByRole("button", { name: /enviar foto/i }).click();
+      await expect(page.getByRole("heading", { name: "Qué hacer ahora" })).toBeVisible({
         timeout: 20_000
       });
       const elapsedMs = Date.now() - startedAt;
       console.log(`LIVE_UPLOAD_MS sms-estafa-sintetico: ${elapsedMs}`);
       expect(elapsedMs).toBeLessThanOrEqual(20_000);
 
-      await expect(page.getByText("Riesgo alto")).toBeVisible();
-      await expect(page.getByText(/bit\.ly/i).first()).toBeVisible();
-
-      await page.getByRole("button", { name: "Siguiente: explicación" }).click();
-      await walkDynamicStepsToPlan(page);
-      await expect(page.locator("#main-heading")).toHaveText("Qué hacer ahora");
+      await expect(page.locator(".interactive-app").getByText("Peligro", { exact: true })).toBeVisible();
     });
 
     test("analyzes synthetic routine medical appointment image via Textract + Bedrock in <= 20s", async ({
@@ -170,23 +164,16 @@ test.describe("Clara photo upload and OCR pipeline", () => {
         .locator('input[type="file"]')
         .setInputFiles(fixturePath("turno-medico-sintetico.png"));
 
-      await expect(page.getByRole("button", { name: "Siguiente: explicación" })).toBeVisible({
+      await page.getByRole("button", { name: /enviar foto/i }).click();
+      await expect(page.getByRole("heading", { name: "Qué hacer ahora" })).toBeVisible({
         timeout: 20_000
       });
       const elapsedMs = Date.now() - startedAt;
       console.log(`LIVE_UPLOAD_MS turno-medico-sintetico: ${elapsedMs}`);
       expect(elapsedMs).toBeLessThanOrEqual(20_000);
 
-      await expect(page.getByText("Trámite habitual")).toBeVisible();
-      await expect(
-        page.getByText(
-          "No encontramos señales de alerta en este mensaje. Si tienes dudas, verifica por un canal oficial."
-        )
-      ).toBeVisible();
-
-      await page.getByRole("button", { name: "Siguiente: explicación" }).click();
-      await walkDynamicStepsToPlan(page);
-      await expect(page.locator("#main-heading")).toHaveText("Qué hacer ahora");
+      await expect(page.locator(".interactive-app").getByText("Trámite habitual", { exact: true })).toBeVisible();
+      await expect(page.getByText("No encontramos señales de estafa. Confirma por un canal oficial.")).toBeVisible();
     });
 
     test("analyzes synthetic held-parcel image via Textract + Bedrock in <= 20s", async ({
@@ -196,19 +183,15 @@ test.describe("Clara photo upload and OCR pipeline", () => {
       const startedAt = Date.now();
       await page.locator('input[type="file"]').setInputFiles(fixturePath("paquete-sintetico.png"));
 
-      await expect(page.getByRole("button", { name: "Siguiente: explicación" })).toBeVisible({
+      await page.getByRole("button", { name: /enviar foto/i }).click();
+      await expect(page.getByRole("heading", { name: "Qué hacer ahora" })).toBeVisible({
         timeout: 20_000
       });
       const elapsedMs = Date.now() - startedAt;
       console.log(`LIVE_UPLOAD_MS paquete-sintetico: ${elapsedMs}`);
       expect(elapsedMs).toBeLessThanOrEqual(20_000);
 
-      await expect(page.getByText(/Riesgo alto|Revisar con cuidado/).first()).toBeVisible();
-      await expect(page.getByText(/rapido\.info/i).first()).toBeVisible();
-
-      await page.getByRole("button", { name: "Siguiente: explicación" }).click();
-      await walkDynamicStepsToPlan(page);
-      await expect(page.locator("#main-heading")).toHaveText("Qué hacer ahora");
+      await expect(page.getByText(/Peligro|Cuidado/).first()).toBeVisible();
     });
   });
 });

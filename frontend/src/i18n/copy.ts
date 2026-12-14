@@ -33,6 +33,11 @@ export interface UiCopy {
     uploadHint: string;
     dropzoneHint: string;
     analyzingPhoto: string;
+    photoPreview: string;
+    photoDisclosure: string;
+    sendPhoto: string;
+    cancelPhoto: string;
+    replacePhoto: string;
     uploadErrorFallback: string;
     pasteLabel: string;
     pasteHint: string;
@@ -151,10 +156,10 @@ export const COPY: Record<Language, UiCopy> = {
     footerDisclaimer: "Clara señala señales de alerta, pero la decisión final es tuya.",
     home: {
       pageTitle: "Clara — Entiende antes de actuar",
-      marginStepKicker: "Paso 1 de 4",
-      marginStepText: "Primero lo leemos juntos. Nada se envía ni se paga desde aquí.",
+      marginStepKicker: "Revisar mensaje",
+      marginStepText: "Primero revisamos el mensaje juntos. No se realiza ningún pago desde aquí.",
       marginListenKicker: "Escuchar",
-      marginListenText: "En cada paso hay un botón para oír la explicación en voz alta.",
+      marginListenText: "En el resultado puedes escuchar la orientación en voz alta.",
       heading: "Sube una foto o pega un mensaje, aviso o boleta",
       lead: "Clara marca las señales de alerta y te explica, con palabras simples, qué dice y qué puedes hacer.",
       choosePhoto: "Elegir foto",
@@ -162,10 +167,15 @@ export const COPY: Record<Language, UiCopy> = {
       uploadHint: "Sirve una foto del papel, una captura del celular o el texto copiado (JPG o PNG).",
       dropzoneHint: "También puedes arrastrar una foto JPG o PNG hasta aquí.",
       analyzingPhoto: "Leyendo la imagen y revisando señales de alerta...",
+      photoPreview: "Vista previa de la foto seleccionada",
+      photoDisclosure: "Antes de enviar, tapa los datos personales, números de tarjeta o cuenta y claves. La foto se enviará a AWS (Amazon Bedrock) para leer el texto.",
+      sendPhoto: "Enviar foto para revisar",
+      cancelPhoto: "Cancelar foto",
+      replacePhoto: "Elegir otra foto",
       uploadErrorFallback:
         "No pudimos analizar la imagen en este momento. Puedes intentarlo de nuevo o practicar con uno de los ejemplos de abajo.",
       pasteLabel: "Pega aquí el texto del mensaje o aviso",
-      pasteHint: "No pegues contraseñas, números de documento ni datos bancarios reales.",
+      pasteHint: "El texto pegado se revisa en este dispositivo. No pegues contraseñas, números de documento ni datos bancarios reales.",
       pastePlaceholder: "Ejemplo: Su cuenta fue bloqueada. Ingrese a bit.ly/... antes de 2 horas.",
       pasteSubmit: "Revisar este texto",
       pasteCancel: "Cerrar cuadro de texto",
@@ -284,10 +294,10 @@ export const COPY: Record<Language, UiCopy> = {
     footerDisclaimer: "Clara points out warning signs, but the final decision is yours.",
     home: {
       pageTitle: "Clara — Understand before you act",
-      marginStepKicker: "Step 1 of 4",
-      marginStepText: "First we read it together. Nothing is sent or paid from here.",
+      marginStepKicker: "Check a message",
+      marginStepText: "First we check the message together. No payment is made here.",
       marginListenKicker: "Listen",
-      marginListenText: "Every step has a button to hear the explanation out loud.",
+      marginListenText: "On the result, you can listen to the guidance out loud.",
       heading: "Upload a photo or paste a message, notice, or bill",
       lead: "Clara highlights warning signs and explains, in plain words, what it says and what you can do.",
       choosePhoto: "Choose photo",
@@ -295,10 +305,15 @@ export const COPY: Record<Language, UiCopy> = {
       uploadHint: "A photo of a paper letter, a phone screenshot, or copied text works (JPG or PNG).",
       dropzoneHint: "You can also drag and drop a JPG or PNG photo here.",
       analyzingPhoto: "Reading the image and checking for warning signs...",
+      photoPreview: "Preview of the selected photo",
+      photoDisclosure: "Before sending, cover personal information, card or account numbers, and passwords. The photo will be sent to AWS (Amazon Bedrock) to read the text.",
+      sendPhoto: "Send photo for review",
+      cancelPhoto: "Cancel photo",
+      replacePhoto: "Choose another photo",
       uploadErrorFallback:
         "We could not analyze this image right now. You can try again or practice with one of the examples below.",
       pasteLabel: "Paste the message or notice text here",
-      pasteHint: "Do not paste real passwords, ID numbers, or bank details.",
+      pasteHint: "Pasted text is checked on this device. Do not paste real passwords, ID numbers, or bank details.",
       pastePlaceholder: "Example: Your account was locked. Visit bit.ly/... within 2 hours.",
       pasteSubmit: "Check this text",
       pasteCancel: "Close text box",

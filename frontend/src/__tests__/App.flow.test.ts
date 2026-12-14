@@ -4,6 +4,24 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import App from "../App.svelte";
 
+const speechMock = vi.hoisted(() => ({
+  playText: vi.fn(async (_text: string, _language: string, callbacks: { onStart: (fallback: boolean) => void }) => { callbacks.onStart(false); }),
+  stop: vi.fn()
+}));
+vi.mock("../lib/speech", () => ({ createSpeechController: () => speechMock }));
+vi.mock("../lib/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/api")>()),
+  analyzeDocumentApi: vi.fn(async () => ({
+    id: "synthetic-photo", sourceType: "upload", language: "es", title: "titulo-modelo-sintetico",
+    summary: "", riskLevel: "high", riskSummary: "", redFlags: [], detectedDomains: [],
+    recommendedActions: [], checklistRequirements: [], steps: []
+  }))
+}));
+vi.mock("../lib/imageResize", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/imageResize")>()),
+  prepareImageForUpload: vi.fn(async () => ({ imageBase64: "cHJ1ZWJh", mimeType: "image/png" }))
+}));
+
 async function expectNoAxeViolations(container: HTMLElement) {
   const results = await axe.run(container, {
     rules: {
@@ -16,125 +34,110 @@ async function expectNoAxeViolations(container: HTMLElement) {
 }
 
 describe("Clara accessible end-to-end flows (Svelte 5)", () => {
-  it("completes SMS de cuenta bloqueada respecting Comp Correction #1 (Step 2 -> Step 3)", async () => {
+  it("uses a fixed localized document title for photo results", async () => {
+    const user = userEvent.setup();
+    const create = vi.fn(() => "blob:synthetic");
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }));
+    const { container } = render(App);
+    await user.upload(container.querySelector('input[type="file"]')!, new File(["test"], "synthetic.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: /enviar foto/i }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Resultado de la foto"));
+    await waitFor(() => expect(document.title).toContain("Resultado de la foto"));
+    expect(document.title).not.toContain("titulo-modelo-sintetico");
+    await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
+    await waitFor(() => expect(document.title).toContain("Photo result"));
+    expect(document.title).not.toContain("titulo-modelo-sintetico");
+    vi.unstubAllGlobals();
+  });
+  it("offers local contextual help and reads only fixed guidance with a Polly disclosure", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    speechMock.playText.mockClear();
+    speechMock.stop.mockClear();
+    render(App);
+    await user.click(screen.getByRole("button", { name: "Pegar texto" }));
+    await user.type(screen.getByLabelText(/Pega aquí el texto/i), "clave secreto-sintetico bit.ly/prueba");
+    await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
+    expect(screen.getByText(/Amazon Polly.*orientación general/i)).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /Velocidad de voz/i })).toBeInTheDocument();
+    await user.click(screen.getByText("No entiendo esto"));
+    expect(screen.getByText(/busca el teléfono en tu tarjeta o factura/i)).toBeVisible();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
+    expect(speechMock.playText).toHaveBeenCalledOnce();
+    expect(speechMock.playText.mock.calls[0]![0]).toContain("Verifica el mensaje");
+    expect(speechMock.playText.mock.calls[0]![0]).not.toContain("secreto-sintetico");
+    expect(screen.getByRole("button", { name: "Detener audio" })).toHaveAttribute("aria-pressed", "true");
+    speechMock.stop.mockClear();
+    await user.click(screen.getByRole("button", { name: "Detener audio" }));
+    expect(speechMock.stop).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Escuchar la guía" })).toHaveAttribute("aria-pressed", "false");
+    fetchSpy.mockRestore();
+  });
+  it("exports fixed guidance without pasted private text and prints a separate guide", async () => {
+    const user = userEvent.setup();
+    const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    const { container } = render(App);
+    await user.click(screen.getByRole("button", { name: "Pegar texto" }));
+    await user.type(screen.getByLabelText(/Pega aquí el texto/i), "Urgente: clave privada-sintetica bit.ly/prueba");
+    await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
+    const article = container.querySelector("article.print-guide")!;
+    expect(article).toBeTruthy();
+    expect(article.textContent).toContain("Qué hacer ahora");
+    expect(article.textContent).not.toContain("privada-sintetica");
+    expect(article.querySelector("button, input, textarea")).toBeNull();
+    expect(article.previousElementSibling?.classList.contains("interactive-app")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
+    expect(clipboard).toHaveBeenCalledOnce();
+    expect(clipboard.mock.calls[0]![0]).toContain("Qué hacer ahora");
+    expect(clipboard.mock.calls[0]![0]).not.toContain("privada-sintetica");
+    await user.click(screen.getByRole("button", { name: "Guardar esta guía (PDF)" }));
+    expect(print).toHaveBeenCalledOnce();
+    print.mockRestore();
+  });
+
+  it("announces clipboard denial without claiming success", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    render(App);
+    await user.click(screen.getByRole("button", { name: /SMS de cuenta bloqueada/i }));
+    await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/no se pudo copiar/i));
+  });
+  it("shows the verdict, recovery and practical actions immediately without asking for personal information", async () => {
+    const user = userEvent.setup();
+    render(App);
+    await user.click(screen.getByRole("button", { name: /SMS de cuenta bloqueada/i }));
+    expect(screen.getByText("Peligro", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /¿Ya entraste al enlace, diste datos o pagaste\?/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Qué hacer ahora/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Siguiente: explicación" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  });
+  it("shows the three preset results and supports changing language", async () => {
     const user = userEvent.setup();
     const { container } = render(App);
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      /Sube una foto o pega un mensaje/i
-    );
     await expectNoAxeViolations(container);
-
-    // Step 1 -> Step 2
     await user.click(screen.getByRole("button", { name: /SMS de cuenta bloqueada/i }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("SMS de cuenta bloqueada");
+    expect(screen.getByText("Peligro", { selector: "strong" })).toBeInTheDocument();
     await expectNoAxeViolations(container);
-
-    // Comp Correction #1: Step 2 button says "Siguiente: explicación" and goes to Step 3
-    const nextToExplanation = screen.getByRole("button", { name: "Siguiente: explicación" });
-    await user.click(nextToExplanation);
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Qué significa este mensaje"
-    );
-    expect(screen.getByText(/Paso 3 de 4/i)).toBeInTheDocument();
-    await expectNoAxeViolations(container);
-
-    // Open "No entiendo esto" offline fallback when API is unreachable
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Offline"));
-    await user.click(screen.getByRole("button", { name: "No entiendo esto" }));
-    await waitFor(() => {
-      expect(screen.getByText(/Explicado más simple/i)).toBeInTheDocument();
-      expect(
-        screen.getByText(/Tu banco nunca te pide el PIN por mensaje/i)
-      ).toBeInTheDocument();
-    });
-
-    // Advance from info sub-step 1 to input sub-step 2
-    await user.click(screen.getByRole("button", { name: "Siguiente paso" }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Cuéntanos si ya interactuaste con el mensaje"
-    );
-
-    // Required input blocks advance with human validation message
-    await user.click(screen.getByRole("button", { name: "Siguiente: qué hacer ahora" }));
-    expect(
-      screen.getByText("Elige una opción para preparar tu plan de acción.")
-    ).toBeInTheDocument();
-
-    // Select an option and reach Step 4
-    const select = screen.getByLabelText(/¿Llegaste a abrir el enlace/i);
-    await user.selectOptions(select, "Todavía no abrí el enlace ni compartí mi PIN");
-    await user.click(screen.getByRole("button", { name: "Siguiente: qué hacer ahora" }));
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Qué hacer ahora");
-    expect(screen.getByText(/Guía de prueba/i)).toBeInTheDocument();
-    expect(
-      screen.getByText("Todavía no abrí el enlace ni compartí mi PIN")
-    ).toBeInTheDocument();
-    await expectNoAxeViolations(container);
-  });
-
-  it("completes Aviso de paquete retenido end-to-end", async () => {
-    const user = userEvent.setup();
-    render(App);
-
+    await user.click(screen.getByRole("button", { name: "Revisar otro mensaje" }));
     await user.click(screen.getByRole("button", { name: /Aviso de paquete retenido/i }));
-    expect(screen.getByText("Revisar con cuidado")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Siguiente: explicación" }));
-    await user.click(screen.getByRole("button", { name: "Siguiente paso" }));
-
-    const select = screen.getByLabelText(/¿Esperabas algún paquete esta semana\?/i);
-    await user.selectOptions(select, "No esperaba ningún paquete");
-    await user.click(screen.getByRole("button", { name: "Siguiente: qué hacer ahora" }));
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Qué hacer ahora");
-    expect(screen.getByText("No esperaba ningún paquete")).toBeInTheDocument();
-  });
-
-  it("completes Turno médico de prueba with Comp Correction #2 nuance and bilingual EN toggle", async () => {
-    const user = userEvent.setup();
-    render(App);
-
+    expect(screen.getByText("Cuidado", { selector: "strong" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Revisar otro mensaje" }));
     await user.click(screen.getByRole("button", { name: /Turno médico de prueba/i }));
-
-    // Comp Correction #2: keeps Trámite habitual AND shows official-channel nuance
-    expect(screen.getByText("Trámite habitual")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "No encontramos señales de alerta en este mensaje. Si tienes dudas, verifica por un canal oficial."
-      )
-    ).toBeInTheDocument();
-
-    // Switch to EN mid-flow and verify Comp Corrections #1 & #2 in English
+    expect(screen.getByText("Trámite habitual", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("No encontramos señales de estafa. Confirma por un canal oficial.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
-    expect(screen.getByText("Routine procedure")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "We did not find warning signs in this message. If you have any doubts, verify through an official channel."
-      )
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Next: explanation" }));
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-
-    // Required date validation
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-    expect(screen.getByText("Please choose a date to continue.")).toBeInTheDocument();
-
-    const dateInput = screen.getByLabelText(/^Appointment date$/i);
-    await user.type(dateInput, "2026-12-22");
-    await user.click(screen.getByRole("button", { name: "Next step" }));
-
-    // Optional note step
-    const noteInput = screen.getByLabelText(/Personal reminder/i);
-    await user.type(noteInput, "Bring glasses");
-    await user.click(screen.getByRole("button", { name: "Next: what to do now" }));
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("What to do now");
-    expect(screen.getByText("2026-12-22")).toBeInTheDocument();
-    expect(screen.getByText("Bring glasses")).toBeInTheDocument();
+    expect(screen.getByText("Routine matter", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("We found no signs of a scam. Confirm through an official channel.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Listen to the guide" })).toBeInTheDocument();
+    expect(screen.getByText(/general guidance.*Amazon Polly/i)).toBeInTheDocument();
+    expect(screen.getByText("I don't understand this")).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Appointment date$/i)).not.toBeInTheDocument();
   });
 
   it("toggles and persists high contrast and 3-level A-/A+ font scaling", async () => {
@@ -189,13 +192,14 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
 
     await user.click(screen.getByRole("button", { name: "Pegar texto" }));
     const textarea = screen.getByLabelText(/Pega aquí el texto/i);
+    expect(textarea).toHaveAttribute("autocomplete", "off");
     await user.type(
       textarea,
       "Urgente: cuenta bloqueada en 2 horas. Ingrese su clave en bit.ly/test"
     );
     await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
 
-    expect(screen.getByText("Riesgo alto")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Siguiente: explicación" })).toBeInTheDocument();
+    expect(screen.getByText("Peligro", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Qué hacer ahora" })).toBeInTheDocument();
   });
 });

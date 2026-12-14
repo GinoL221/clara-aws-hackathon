@@ -2,7 +2,7 @@
 
 > *"Sacá una foto al mensaje o papel que no entendés: Clara detecta señales de estafa y te acompaña paso a paso, en voz alta, hasta saber exactamente qué hacer."*
 
-**Clara** es una aplicación web accesible que analiza mensajes, avisos y trámites complejos, **detecta señales de posible estafa** antes de que la persona actúe y transforma el contenido en una guía de **un paso por pantalla**, con **lectura en voz alta** y **ayuda contextual en lenguaje simple**.
+**Clara** es una aplicación web accesible que analiza mensajes, avisos y trámites complejos para detectar señales de posible estafa. Muestra primero el nivel de riesgo y qué hacer, con **lectura en voz alta** de la guía y **ayuda contextual en lenguaje simple**.
 
 | | |
 |---|---|
@@ -22,12 +22,11 @@ Turnos médicos, avisos de paquetes, boletas y SMS bancarios llegan escritos en 
 
 ## Qué hace
 
-1. **Subí o pegá** una foto del papel o el texto del mensaje (o probá uno de los 3 casos de ejemplo ficticios).
-2. **Señales de alerta:** Clara combina reglas deterministas (enlaces acortados, dominios de riesgo, urgencia, pedido de claves) con el análisis de **Amazon Bedrock** y muestra un nivel de riesgo claro.
-3. **Explicación paso a paso:** un paso por pantalla, en lenguaje simple, con el botón **"No entiendo esto"** para pedir una explicación y un ejemplo concreto.
-4. **Qué hacer ahora:** un plan de acción imprimible y copiable para compartir con la familia.
+1. **Pegá el texto, elegí una foto o probá un ejemplo ficticio.** El texto pegado se analiza en el dispositivo. Si elegís una foto, Clara la muestra y te pide tapar datos sensibles antes de confirmar su envío a AWS para analizarla.
+2. **Leé primero el resultado.** Clara muestra el nivel de riesgo y qué hacer; si hay alertas, indica qué hacer si ya abriste el enlace, compartiste datos o pagaste. El detalle de las señales queda separado de los pasos prioritarios.
+3. **Guardá o copiá solo la guía.** El PDF y el portapapeles incluyen orientación de Clara, no la foto, el mensaje original ni las respuestas de la persona.
 
-Todo se puede **escuchar en voz alta** (Amazon Polly, con respaldo en la voz del navegador) a **0,8× / 1× / 1,25×**, en **español o inglés**.
+La guía se puede **escuchar en voz alta** (Amazon Polly, con respaldo en la voz del navegador) a **0,8× / 1× / 1,25×**, en **español o inglés**. Para generar ese audio, Clara envía a Polly solo el texto de su propia guía, no el mensaje original. La ayuda contextual del resultado no pide una pregunta libre.
 
 ### Casos de uso
 
@@ -113,7 +112,7 @@ Clara se diseñó para **WCAG 2.2 AA** desde el primer día:
 
 - **Alto contraste** negro/amarillo persistente y **3 tamaños de letra** (`A−` / `A+`) que no generan scroll horizontal a 360 px.
 - **Objetivos táctiles ≥ 48 px**, navegación **100% con teclado**, foco visible y foco automático en el título de cada pantalla.
-- Anuncios con `aria-live` para lectores de pantalla, un solo paso por pantalla y progreso visible.
+- Anuncios con `aria-live` para lectores de pantalla y foco en el título al pasar de la entrada al resultado.
 - Voz con velocidad ajustable y respaldo silencioso en la Web Speech API si Polly o la red fallan.
 - **Lighthouse Accessibility 100** y **0 violaciones de axe-core** en Chromium y Firefox, en ambos temas.
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
+  import { isSupportedImageFile } from "../lib/imageResize";
   import type { UiCopy } from "../i18n/copy";
   import type { GuidePlan } from "../types/guide";
   import Icon, { type IconName } from "./Icon.svelte";
@@ -11,6 +13,7 @@
     uploadError: string | null;
     onSelectPreset: (preset: GuidePlan) => void;
     onSelectImageFile: (file: File) => void;
+    onClearUploadError: () => void;
     onSubmitPastedText: (text: string) => void;
   }
 
@@ -21,11 +24,37 @@
     uploadError,
     onSelectPreset,
     onSelectImageFile,
+    onClearUploadError,
     onSubmitPastedText
   }: Props = $props();
 
   let fileInputEl: HTMLInputElement | undefined = $state();
   let pasteTextareaEl: HTMLTextAreaElement | undefined = $state();
+  let choosePhotoEl: HTMLButtonElement | undefined = $state();
+  let sendPhotoEl: HTMLButtonElement | undefined = $state();
+  let selectedFile = $state<File | null>(null);
+  let previewUrl = $state<string | null>(null);
+
+  function clearPhoto() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    selectedFile = null;
+  }
+
+  onDestroy(clearPhoto);
+
+  function selectPhoto(file: File) {
+    if (isUploading) return;
+    clearPhoto();
+    onClearUploadError();
+    if (!isSupportedImageFile(file)) {
+      onSelectImageFile(file);
+      return;
+    }
+    selectedFile = file;
+    previewUrl = URL.createObjectURL(file);
+    window.setTimeout(() => sendPhotoEl?.focus(), 0);
+  }
 
   let isDragging = $state(false);
   let showPasteForm = $state(false);
@@ -47,7 +76,7 @@
     isDragging = false;
     const file = event.dataTransfer?.files?.[0];
     if (file) {
-      onSelectImageFile(file);
+      selectPhoto(file);
     }
   }
 
@@ -93,7 +122,7 @@
         const input = event.currentTarget;
         const file = input.files?.[0];
         if (file) {
-          onSelectImageFile(file);
+          selectPhoto(file);
           input.value = "";
         }
       }}
@@ -101,6 +130,7 @@
 
     <div class="actions-row">
       <button
+        bind:this={choosePhotoEl}
         type="button"
         class="btn btn-primary"
         aria-disabled={isUploading}
@@ -125,6 +155,23 @@
     </div>
 
     <p class="hint-copy">{copy.home.uploadHint}</p>
+
+    {#if selectedFile && previewUrl}
+      <section aria-label={copy.home.photoPreview}>
+        <img src={previewUrl} alt={copy.home.photoPreview} width="200" />
+        <p class="plain-copy">{copy.home.photoDisclosure}</p>
+        <div class="actions-row">
+          <button bind:this={sendPhotoEl} type="button" class="btn btn-primary" disabled={isUploading} onclick={() => {
+            if (selectedFile && !isUploading) onSelectImageFile(selectedFile);
+          }}>{copy.home.sendPhoto}</button>
+          <button type="button" class="btn btn-secondary" disabled={isUploading} onclick={handleOpenFilePicker}>{copy.home.replacePhoto}</button>
+          <button type="button" class="btn btn-subtle" disabled={isUploading} onclick={() => {
+            clearPhoto();
+            choosePhotoEl?.focus();
+          }}>{copy.home.cancelPhoto}</button>
+        </div>
+      </section>
+    {/if}
 
     <div
       class={`dropzone${isDragging ? " is-dragging" : ""}`}
@@ -172,6 +219,7 @@
         <textarea
           bind:this={pasteTextareaEl}
           id="pasted-message-input"
+          autocomplete="off"
           class="field-control"
           value={pastedText}
           placeholder={copy.home.pastePlaceholder}
