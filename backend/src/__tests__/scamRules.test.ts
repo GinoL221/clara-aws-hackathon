@@ -61,3 +61,86 @@ describe("scamRules deterministic detection", () => {
     expect(result.flaggedDomains).toEqual(["bit.ly"]);
   });
 });
+
+describe("official-typology synthetic benchmark (INCIBE, FTC, NCSC, BCRA/UFECI)", () => {
+  const cases = [
+    {
+      name: "BCRA/UFECI WhatsApp 6-digit hijack",
+      text: "Hola, te mandé un código por error, ¿me pasás el código de 6 dígitos?",
+      expectedRisk: "high",
+      expectedCodes: ["SENSITIVE_DATA_REQUEST", "IMPERSONATION_OR_LURE"],
+      expectedFlagged: []
+    },
+    {
+      name: "INCIBE family emergency impersonation with transfer",
+      text: "Hola mamá, se me rompió el celular y cambié de número, ¿me hacés una transferencia urgente?",
+      expectedRisk: "high",
+      expectedCodes: ["IMPERSONATION_OR_LURE", "SENSITIVE_DATA_REQUEST"],
+      expectedFlagged: []
+    },
+    {
+      name: "INCIBE new-number lure alone",
+      text: "Hola papá, cambié de número, agendame este.",
+      expectedRisk: "medium",
+      expectedCodes: ["IMPERSONATION_OR_LURE"],
+      expectedFlagged: []
+    },
+    {
+      name: "FTC tech support remote access tool",
+      text: "Detectamos un problema en su cuenta, instale AnyDesk para soporte técnico.",
+      expectedRisk: "high",
+      expectedCodes: ["SENSITIVE_DATA_REQUEST"],
+      expectedFlagged: []
+    },
+    {
+      name: "FTC tax refund + gift card + urgency (EN)",
+      text: "You have a pending tax refund. Act immediately and confirm with a gift card.",
+      expectedRisk: "high",
+      expectedCodes: ["IMPERSONATION_OR_LURE", "ARTIFICIAL_URGENCY"],
+      expectedFlagged: []
+    },
+    {
+      name: "BCRA fake refund + CVU + urgency",
+      text: "Tenés un reintegro pendiente de tu banco, confirmá tu CVU hoy mismo.",
+      expectedRisk: "high",
+      expectedCodes: ["IMPERSONATION_OR_LURE", "SENSITIVE_DATA_REQUEST", "ARTIFICIAL_URGENCY"],
+      expectedFlagged: []
+    },
+    {
+      name: "NCSC UK held parcel smishing (EN)",
+      text: "Final notice: your parcel is held at royal-track.xyz. Pay within 24 hours.",
+      expectedRisk: "high",
+      expectedCodes: ["SUSPICIOUS_URL", "ARTIFICIAL_URGENCY"],
+      expectedFlagged: ["royal-track.xyz"]
+    },
+    {
+      name: "FTC pre-approved loan lure (EN)",
+      text: "Congratulations, you have a pre-approved loan waiting today.",
+      expectedRisk: "medium",
+      expectedCodes: ["IMPERSONATION_OR_LURE"],
+      expectedFlagged: []
+    },
+    {
+      name: "Negative control 1: benign utility notice",
+      text: "Factura de luz disponible para consulta en el sitio oficial. Vencimiento 20/12.",
+      expectedRisk: "low",
+      expectedCodes: [],
+      expectedFlagged: []
+    },
+    {
+      name: "Negative control 2: benign family message",
+      text: "Hola abuela, ¿venís a almorzar el domingo a las 13?",
+      expectedRisk: "low",
+      expectedCodes: [],
+      expectedFlagged: []
+    }
+  ] as const;
+
+  it.each(cases)("$name", ({ text, expectedRisk, expectedCodes, expectedFlagged }) => {
+    const result = analyzeScamSignals(text);
+    expect(result.baselineRisk).toBe(expectedRisk);
+    expect(result.signals.map((s) => s.code)).toEqual(expect.arrayContaining([...expectedCodes]));
+    expect(result.signals).toHaveLength(expectedCodes.length);
+    expect(result.flaggedDomains).toEqual([...expectedFlagged]);
+  });
+});

@@ -88,7 +88,7 @@ flowchart LR
     L -.-> CW
 ```
 
-**Flujo de análisis de una foto:** el navegador reduce la imagen y pide confirmación antes de subirla → Lambda intenta leerla con **Textract**; si Textract falla o devuelve menos de 20 palabras, la envía a **Bedrock Nova Lite multimodal** → las reglas deterministas (`scamRules.ts`) y Bedrock producen un `GuidePlan` validado con Zod (solo pasos `info`, texto plano sanitizado) → el frontend muestra el resultado primero con orientación segura.
+**Flujo de análisis de una foto:** el navegador reduce la imagen y pide confirmación antes de subirla → Lambda intenta leerla con **Textract**; si Textract falla o devuelve menos de 20 palabras, la envía a **Bedrock Nova Lite multimodal** → las reglas deterministas (`scamRules.ts`, validadas con casos sintéticos sin PII inspirados en tipologías públicas de INCIBE/OSI, FTC, NCSC y BCRA/UFECI) y Bedrock producen un `GuidePlan` validado con Zod (solo pasos `info`, texto plano sanitizado) → el frontend muestra el resultado primero con orientación segura.
 
 ### Servicios de AWS utilizados
 

@@ -4,7 +4,8 @@ export type ScamSignalCode =
   | "URL_SHORTENER"
   | "SUSPICIOUS_URL"
   | "SENSITIVE_DATA_REQUEST"
-  | "ARTIFICIAL_URGENCY";
+  | "ARTIFICIAL_URGENCY"
+  | "IMPERSONATION_OR_LURE";
 
 export interface PhotoEvidence {
   signalCodes: ScamSignalCode[];

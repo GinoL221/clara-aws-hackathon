@@ -31,7 +31,8 @@ const VALID_SIGNAL_CODES = new Set<ScamSignalCode>([
   "URL_SHORTENER",
   "SUSPICIOUS_URL",
   "SENSITIVE_DATA_REQUEST",
-  "ARTIFICIAL_URGENCY"
+  "ARTIFICIAL_URGENCY",
+  "IMPERSONATION_OR_LURE"
 ]);
 const BARE_DOMAIN_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 

@@ -64,12 +64,13 @@ export const ScamSignalCodeSchema = z.enum([
   "URL_SHORTENER",
   "SUSPICIOUS_URL",
   "SENSITIVE_DATA_REQUEST",
-  "ARTIFICIAL_URGENCY"
+  "ARTIFICIAL_URGENCY",
+  "IMPERSONATION_OR_LURE"
 ]);
 export type ScamSignalCode = z.infer<typeof ScamSignalCodeSchema>;
 
 export const PhotoEvidenceSchema = z.object({
-  signalCodes: z.array(ScamSignalCodeSchema).max(4),
+  signalCodes: z.array(ScamSignalCodeSchema).max(5),
   flaggedDomains: z.array(z.string().min(1).max(160)).max(8)
 });
 export type PhotoEvidence = z.infer<typeof PhotoEvidenceSchema>;

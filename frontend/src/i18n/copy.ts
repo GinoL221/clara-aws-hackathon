@@ -189,6 +189,11 @@ export const COPY: Record<Language, UiCopy> = {
         ARTIFICIAL_URGENCY: {
           title: "Apuro o amenaza",
           detail: "Presiona con plazos cortos o advertencias de bloqueo inmediato."
+        },
+        IMPERSONATION_OR_LURE: {
+          title: "Suplantación o engaño frecuente",
+          detail:
+            "Usa un pretexto común en estafas, como cambio de número, premio, reintegro o código por error."
         }
       },
       dontUnderstand: "No entiendo esto",
@@ -319,6 +324,11 @@ export const COPY: Record<Language, UiCopy> = {
         ARTIFICIAL_URGENCY: {
           title: "Urgency pressure",
           detail: "Pressures you with short deadlines or immediate lock threats."
+        },
+        IMPERSONATION_OR_LURE: {
+          title: "Common impersonation or lure",
+          detail:
+            "Uses a frequent scam pretext such as a new phone number, prize, refund, or code sent by mistake."
         }
       },
       dontUnderstand: "I don't understand this",
