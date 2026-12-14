@@ -28,7 +28,7 @@ describe("GuideStep & AnalyzedGuidePlan schemas", () => {
     expect(res.success).toBe(false);
   });
 
-  it("rejects analyzed plans missing either info or input steps", () => {
+  it("accepts analyzed plans with only information steps", () => {
     const onlyInfo = AnalyzedGuidePlanSchema.safeParse({
       id: "upload-1",
       sourceType: "upload",
@@ -50,7 +50,7 @@ describe("GuideStep & AnalyzedGuidePlan schemas", () => {
         }
       ]
     });
-    expect(onlyInfo.success).toBe(false);
+    expect(onlyInfo.success).toBe(true);
   });
 
   it("rejects analyzed plans with more than 12 steps", () => {

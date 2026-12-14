@@ -65,30 +65,16 @@ const GUIDE_PLAN_TOOL_SCHEMA: Record<string, unknown> = {
     },
     steps: {
       type: "array",
-      minItems: 2,
+      minItems: 1,
       maxItems: 12,
       items: {
         type: "object",
         properties: {
           id: { type: "string" },
-          kind: { type: "string", enum: ["info", "input"] },
+          kind: { type: "string", enum: ["info"] },
           title: { type: "string" },
           plainExplanation: { type: "string" },
-          alertText: { type: "string" },
-          field: {
-            type: "object",
-            properties: {
-              name: { type: "string" },
-              label: { type: "string" },
-              inputType: { type: "string", enum: ["text", "date", "select", "checkbox"] },
-              placeholder: { type: "string" },
-              example: { type: "string" },
-              options: { type: "array", items: { type: "string" } },
-              required: { type: "boolean" },
-              validationHint: { type: "string" }
-            },
-            required: ["name", "label", "inputType", "required"]
-          }
+          alertText: { type: "string" }
         },
         required: ["id", "kind", "title", "plainExplanation"]
       }
@@ -267,7 +253,31 @@ export function buildPollyPayload(
     : { ssml, voiceId: "Joanna", languageCode: "en-US" };
 }
 
-function mergeUniqueStrings(priority: string[], secondary: string[], maxItems: number): string[] {
+// Model text is displayed as text, never markup. Reject text that becomes empty
+// by validating the cleaned plan again before returning it.
+function cleanModelText(text: string): string {
+  return text
+    .replace(/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s+[^<>]*?)?\s*\/?>/g, "")
+    .replace(/!?\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/(^|[^\p{L}\p{N}_])(\*\*|__|\*|_|~~|`)(?=\S)(.+?\S|\S)\2(?![\p{L}\p{N}_])/gu, "$1$3")
+    .trim();
+}
+
+function cleanPlanText(plan: GuidePlan): GuidePlan {
+  return {
+    ...plan,
+    title: cleanModelText(plan.title), summary: cleanModelText(plan.summary),
+    riskSummary: cleanModelText(plan.riskSummary),
+    redFlags: plan.redFlags.map(cleanModelText),
+    recommendedActions: plan.recommendedActions.map(cleanModelText),
+    checklistRequirements: plan.checklistRequirements.map(cleanModelText),
+    steps: plan.steps.map(step => ({ ...step, title: cleanModelText(step.title),
+      plainExplanation: cleanModelText(step.plainExplanation),
+      ...(step.alertText !== undefined ? { alertText: cleanModelText(step.alertText) } : {}) }))
+  };
+}
+
+function mergeUniqueStrings(priority: string[], secondary: string[], maxItems: number, preserveOriginal = false): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const item of [...priority, ...secondary]) {
@@ -275,7 +285,7 @@ function mergeUniqueStrings(priority: string[], secondary: string[], maxItems: n
     const key = trimmed.toLowerCase();
     if (!trimmed || seen.has(key)) continue;
     seen.add(key);
-    out.push(trimmed);
+    out.push(preserveOriginal ? item : trimmed);
     if (out.length >= maxItems) break;
   }
   return out;
@@ -299,9 +309,9 @@ export async function generateGuidePlanFromOcr(
     `Respond strictly in ${langLabel}. Avoid bureaucratic, technical, or legal jargon.`,
     "Assess scam risk honestly (low, medium, high) using both the document text and the pre-detected deterministic signals.",
     "Never lower riskLevel below the deterministic baselineRisk.",
-    "Produce a GuidePlan with 3 to 10 clear steps (max 12), including at least one 'info' step (explaining what this is or why it looks safe/risky) and at least one 'input' step (simple verification question or preparation item, one field at a time, with a concrete example and friendly validationHint).",
+    "Produce a GuidePlan with 1 to 12 information-only steps. Never create fields, questions, or requests for personal information. Use plain text, not HTML or markdown.",
     "Provide clear, practical recommendedActions telling the person exactly what to do next (e.g. do not open the link, call the official number, or bring required documents).",
-    "For 'select' fields, always include non-empty options. Never invent real personal data in examples."
+    "Never invent real personal data in examples."
   ].join(" ");
 
   const promptParts = [
@@ -340,12 +350,15 @@ export async function generateGuidePlanFromOcr(
           }
         : rawToolOutput;
 
-    const parsed = AnalyzedGuidePlanSchema.safeParse(normalizedCandidate);
+    const initial = AnalyzedGuidePlanSchema.safeParse(normalizedCandidate);
+    const parsed = initial.success
+      ? AnalyzedGuidePlanSchema.safeParse(cleanPlanText(initial.data))
+      : initial;
     if (parsed.success) {
       const plan = parsed.data;
       const enforcedRisk = maxRiskLevel(plan.riskLevel, deterministic.baselineRisk);
       const mergedFlags = mergeUniqueStrings(deterministicLabels, plan.redFlags, 8);
-      const mergedDomains = mergeUniqueStrings(deterministic.detectedDomains, plan.detectedDomains, 8);
+      const mergedDomains = mergeUniqueStrings(deterministic.detectedDomains, plan.detectedDomains, 8, true);
 
       const fallbackElevatedSummary =
         language === "es"
@@ -429,5 +442,9 @@ export async function generateStepExplanation(
   if (!parsed.success) {
     throw new AppError("AI_INVALID_OUTPUT", 502, language);
   }
-  return parsed.data;
+  const explanation = cleanModelText(parsed.data.explanation);
+  const example = cleanModelText(parsed.data.example);
+  const cleaned = ExplainStepResponseSchema.safeParse({ explanation, example });
+  if (!cleaned.success) throw new AppError("AI_INVALID_OUTPUT", 502, language);
+  return cleaned.data;
 }

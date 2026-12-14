@@ -77,20 +77,19 @@ export const GuidePlanSchema = z.object({
 
 export type GuidePlan = z.infer<typeof GuidePlanSchema>;
 
-/**
- * Schema enforced on Bedrock-generated plans (RF-04):
- * 1 to 12 steps, including at least one "info" step and one "input" step.
- */
-export const AnalyzedGuidePlanSchema = GuidePlanSchema.superRefine((plan, ctx) => {
-  const hasInfo = plan.steps.some((step) => step.kind === "info");
-  const hasInput = plan.steps.some((step) => step.kind === "input");
-  if (!hasInfo || !hasInput) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Analyzed plan must contain at least one 'info' step and one 'input' step",
-      path: ["steps"]
-    });
-  }
+// Generated plans have no approved answer-to-advice catalog yet. Keep the
+// legacy GuideStepSchema separately for existing explain-step requests.
+const AnalyzedInfoStepSchema = z.object({
+  id: z.string().trim().min(1).max(60),
+  kind: z.literal("info"),
+  title: z.string().trim().min(1).max(160),
+  plainExplanation: z.string().trim().min(1).max(1000),
+  alertText: z.string().trim().max(400).optional()
+}).strict();
+
+export const AnalyzedGuidePlanSchema = GuidePlanSchema.extend({
+  detectedDomains: z.array(z.string().min(1).max(160)).max(8),
+  steps: z.array(AnalyzedInfoStepSchema).min(1).max(12)
 });
 
 /**

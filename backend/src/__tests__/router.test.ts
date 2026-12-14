@@ -15,7 +15,7 @@ function makeValidPlan(language: "es" | "en" = "es") {
     riskLevel: "low",
     riskSummary: language === "es" ? "No se detectaron señales de estafa." : "No scam warning signs detected.",
     redFlags: [],
-    detectedDomains: [],
+    detectedDomains: [] as string[],
     recommendedActions: [language === "es" ? "Confirmar el turno en el centro médico." : "Confirm your appointment at the clinic."],
     checklistRequirements: [language === "es" ? "Documento de prueba" : "Sample ID"],
     steps: [
@@ -27,19 +27,16 @@ function makeValidPlan(language: "es" | "en" = "es") {
       },
       {
         id: "step-2",
-        kind: "input",
-        title: language === "es" ? "Tu nombre de prueba" : "Your sample name",
-        plainExplanation: language === "es" ? "Escribe un nombre ficticio." : "Enter a fictional name.",
-        field: {
-          name: "fullName",
-          label: language === "es" ? "Nombre completo" : "Full name",
-          inputType: "text",
-          required: true,
-          validationHint: language === "es" ? "Falta escribir el nombre." : "Please enter a name."
-        }
+        kind: "info",
+        title: language === "es" ? "Confirma el turno" : "Confirm the appointment",
+        plainExplanation: language === "es" ? "Consulta al centro." : "Contact the clinic."
       }
     ]
   };
+}
+
+function legacyStep() {
+  return { id: "legacy", kind: "input", title: "Sample name", plainExplanation: "Enter a sample name.", field: { name: "fullName", label: "Full name", inputType: "text", required: true } };
 }
 
 function createMockDeps(overrides: Partial<AwsDependencies> = {}): AwsDependencies {
@@ -52,6 +49,56 @@ function createMockDeps(overrides: Partial<AwsDependencies> = {}): AwsDependenci
 }
 
 describe("handleApiRequest", () => {
+  it("rejects a generated DNI field rather than returning a personal question", async () => {
+    const plan = makeValidPlan();
+    plan.steps[1] = { ...legacyStep(), title: "DNI", field: { name: "dni", label: "DNI", inputType: "text", required: true } } as typeof plan.steps[number];
+    const invokeConverseTool = vi.fn(async () => plan);
+    const res = await handleApiRequest({ method: "POST", path: "/api/analyze-document", body: JSON.stringify({ imageBase64: SMALL_PNG_B64, mimeType: "image/png", language: "es" }) }, createMockDeps({ invokeConverseTool }));
+    expect(res.statusCode).toBe(502);
+    expect(JSON.parse(res.body).error.code).toBe("AI_INVALID_OUTPUT");
+    expect(invokeConverseTool).toHaveBeenCalledTimes(2);
+  });
+
+  it("preserves a legitimate source quotation and URI query markers", async () => {
+    const plan = makeValidPlan();
+    plan.steps[0].plainExplanation = "El aviso dice: «¿Ganaste un premio?»";
+    plan.detectedDomains = ["example.test/ruta?ref=uno_dos"];
+    const res = await handleApiRequest({ method: "POST", path: "/api/analyze-document", body: JSON.stringify({ imageBase64: SMALL_PNG_B64, mimeType: "image/png", language: "es" }) }, createMockDeps({ invokeConverseTool: vi.fn(async () => plan) }));
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.steps[0].plainExplanation).toBe("El aviso dice: «¿Ganaste un premio?»");
+    expect(body.detectedDomains).toEqual(["example.test/ruta?ref=uno_dos"]);
+  });
+
+  it("preserves comparisons, telephone short codes, underscores and domain identifiers", async () => {
+    const plan = makeValidPlan();
+    plan.summary = "Monto < 100 y > 50 pesos. Llama al *611. Archivo aviso_final.pdf.";
+    plan.detectedDomains = ["example.test/path_name?x=uno_dos"];
+    plan.steps[0].plainExplanation = "Lee **el aviso** en <b>aviso_final.pdf</b>.";
+    const res = await handleApiRequest({ method: "POST", path: "/api/analyze-document", body: JSON.stringify({ imageBase64: SMALL_PNG_B64, mimeType: "image/png", language: "es" }) }, createMockDeps({ invokeConverseTool: vi.fn(async () => plan) }));
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.summary).toBe("Monto < 100 y > 50 pesos. Llama al *611. Archivo aviso_final.pdf.");
+    expect(body.detectedDomains).toEqual(["example.test/path_name?x=uno_dos"]);
+    expect(body.steps[0].plainExplanation).toBe("Lee el aviso en aviso_final.pdf.");
+  });
+
+  it("accepts and cleans a normal information-only generated guide", async () => {
+    const plan = makeValidPlan();
+    plan.title = "**Turno** <b>de prueba</b>";
+    plan.steps = [{ id: "s1", kind: "info", title: "**Revisa**", plainExplanation: "Lee <b>el aviso</b>." }];
+    const res = await handleApiRequest({ method: "POST", path: "/api/analyze-document", body: JSON.stringify({ imageBase64: SMALL_PNG_B64, mimeType: "image/png", language: "es" }) }, createMockDeps({ invokeConverseTool: vi.fn(async () => plan) }));
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.title).toBe("Turno de prueba");
+    expect(body.steps).toEqual([{ id: "s1", kind: "info", title: "Revisa", plainExplanation: "Lee el aviso." }]);
+  });
+
+  it("cleans model explanation formatting for legacy input steps", async () => {
+    const res = await handleApiRequest({ method: "POST", path: "/api/explain-step", body: JSON.stringify({ planTitle: "Ejemplo", language: "es", step: legacyStep() }) }, createMockDeps({ invokeConverseTool: vi.fn(async () => ({ explanation: "**Lee** <b>el aviso</b>.", example: "*Ejemplo*" })) }));
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body)).toEqual({ explanation: "Lee el aviso.", example: "Ejemplo" });
+  });
   it("returns health status", async () => {
     const res = await handleApiRequest({ method: "GET", path: "/api/health", body: null }, createMockDeps());
     expect(res.statusCode).toBe(200);
@@ -188,7 +235,7 @@ describe("handleApiRequest", () => {
           planTitle: "Sample Form",
           language: "en",
           question: "Where do I find this?",
-          step: makeValidPlan("en").steps[1]
+          step: legacyStep()
         })
       },
       deps
