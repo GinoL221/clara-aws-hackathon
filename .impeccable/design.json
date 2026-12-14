@@ -13,7 +13,7 @@
       "body": { "role": "neutral", "displayName": "Body Umber" },
       "stone": { "role": "neutral", "displayName": "Stone Grey" },
       "border": { "role": "neutral", "displayName": "Warm Border" },
-      "risk-high": { "role": "signal", "displayName": "Rust Alert" },
+      "risk-high": { "role": "signal", "displayName": "Crimson Alert" },
       "risk-medium": { "role": "signal", "displayName": "Amber Caution" },
       "risk-low": { "role": "signal", "displayName": "Moss Safe" },
       "hc-accent": { "role": "high-contrast", "displayName": "Signal Yellow" }
@@ -42,7 +42,7 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "The one next action on a sheet.",
-      "html": "<button class=\"ds-btn-primary\">Siguiente: explicación</button>",
+      "html": "<button class=\"ds-btn-primary\">Elegir foto</button>",
       "css": ".ds-btn-primary { min-block-size: 3.15rem; padding: 0.75rem 1.35rem; border-radius: 0.55rem; font: 700 1rem/1.25 var(--font-sans); background: var(--color-brand); color: var(--color-on-brand); border: 2px solid var(--color-brand); transition: background-color 140ms ease, border-color 140ms ease; } .ds-btn-primary:hover { background: var(--color-brand-strong); border-color: var(--color-brand-strong); } .ds-btn-primary:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }"
     },
     {
@@ -57,16 +57,16 @@
       "name": "Toolbar Toggle Group",
       "kind": "nav",
       "refersTo": "toolbar-toggle",
-      "description": "Pill toggles for language, voice speed and accessibility settings.",
+      "description": "Pill toggles for language and accessibility settings, plus voice speed beside audio.",
       "html": "<div class=\"ds-toggle-group\" role=\"group\" aria-label=\"Velocidad de voz\"><button class=\"ds-toggle\" aria-pressed=\"false\">0,8×</button><button class=\"ds-toggle\" aria-pressed=\"true\">1×</button><button class=\"ds-toggle\" aria-pressed=\"false\">1,25×</button></div>",
-      "css": ".ds-toggle-group { display: inline-flex; gap: 0.25rem; padding: 0.22rem; border: 1.5px solid var(--color-border); border-radius: 999px; background: var(--color-paper); } .ds-toggle { min-block-size: 2.75rem; min-inline-size: 3rem; padding: 0.35rem 0.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--color-ink); font: 700 0.88rem var(--font-sans); } .ds-toggle[aria-pressed=\"true\"] { background: var(--color-ink); color: var(--color-paper); } .ds-toggle:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }"
+      "css": ".ds-toggle-group { display: inline-flex; gap: 0.25rem; padding: 0.22rem; border: 1.5px solid var(--color-border); border-radius: 999px; background: var(--color-paper); } .ds-toggle { min-block-size: 3rem; min-inline-size: 3rem; padding: 0.35rem 0.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--color-ink); font: 700 0.88rem var(--font-sans); } .ds-toggle[aria-pressed=\"true\"] { background: var(--color-ink); color: var(--color-paper); } .ds-toggle:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }"
     },
     {
       "name": "Reading Sheet",
       "kind": "card",
       "refersTo": "sheet",
-      "description": "One screen, one task: the paper resting on the linen desk.",
-      "html": "<section class=\"ds-sheet\"><h1 class=\"ds-sheet-title\">Qué significa este mensaje</h1><p>Un paso por pantalla, en lenguaje simple.</p></section>",
+      "description": "Result-first reading sheet resting on the linen desk.",
+      "html": "<section class=\"ds-sheet\"><h1 class=\"ds-sheet-title\">SMS de cuenta bloqueada</h1><p>Qué hacer ahora, explicado en palabras simples.</p></section>",
       "css": ".ds-sheet { max-width: 58rem; padding: 2rem 2.75rem; background: var(--color-paper); border: 1px solid var(--color-hairline); border-radius: 0.35rem; box-shadow: var(--sheet-shadow); color: var(--color-body); font: 400 1rem/1.55 var(--font-sans); } .ds-sheet-title { font: 700 2.15rem/1.16 var(--font-serif); letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 0.75rem; }"
     }
   ],

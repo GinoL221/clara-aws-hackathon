@@ -1,6 +1,6 @@
 # Clara — Plan de ejecución
 
-> **Documento operativo vinculado a [product.md](product.md) (v1.3).** Toda decisión de alcance o cambio técnico se contrasta primero contra los requisitos *Debe* definidos en `product.md`.
+> **Documento operativo vinculado a [PRODUCT.md](PRODUCT.md) (v1.5).** Toda decisión de alcance o cambio técnico se contrasta primero contra los requisitos *Debe* definidos en `PRODUCT.md`.
 
 | Campo | Valor |
 |-------|-------|
@@ -16,10 +16,10 @@
 | Fase | Objetivo | Esfuerzo estimado | Meta de cierre (ARG) | Requisitos cubiertos |
 |------|----------|-------------------|----------------------|----------------------|
 | **Fase 0** | Entorno local, credenciales AWS, presupuesto y smoke tests de servicios | ~1,5 h | 13/12 15:30 | RNF-12, RNF-13, RNF-15, RNF-18, D-14 |
-| **Fase 1** | Infraestructura SAM + Lambda (3 endpoints) desplegada y probada en AWS | ~3–4 h | 13/12 19:30 | RF-04, RF-09, RF-10, RF-14, RNF-11..14, RNF-16..18, RNF-20, RNF-21 |
-| **Fase 2** | Frontend accesible completo, 3 casos precargados + foto, deploy en CloudFront | ~5–6 h | 14/12 10:00 | RF-01..04, RF-06..10, RF-12, RF-14, RF-15, RNF-01..07, E-05 |
+| **Fase 1** | Infraestructura SAM + Lambda (4 rutas) desplegada y probada en AWS | ~3–4 h | 13/12 19:30 | RF-04, RF-05, RF-09, RF-10, RF-14, RNF-11..14, RNF-16..18, RNF-20, RNF-21 |
+| **Fase 2** | Frontend accesible completo, 3 casos precargados + foto, deploy en CloudFront | ~5–6 h | 14/12 10:00 | RF-01..04, RF-06..10, RF-12, RF-14, RF-15, RNF-01..07, RNF-24..28, E-05 |
 | **Fase 3** | Auditoría Lighthouse/axe, pruebas E2E con fotos sintéticas y cierre de CORS/secretos | ~2–3 h | 14/12 13:00 | O-01..04, RNF-03, RNF-05, RNF-09, RNF-12, RNF-14, RNF-23 |
-| **Fase 4** | *(Opcional)* Mejoras *Debería* (velocidad de voz, retomar progreso, alarma CloudWatch) | ~1–2 h | 14/12 15:00 | RF-11, RF-13, RNF-21 |
+| **Fase 4** | Mejoras *Debería* (velocidad de voz, SEO, alarma CloudWatch; `RF-13` descartado per `D-19`) | ~1–2 h | 14/12 15:00 | RF-11, RNF-21, D-19 |
 | **Fase 5** | README + diagramas + repo público + video (≤ 5:00) + carga oficial | ~3–4 h | **14/12 20:30** | E-01..06, RNF-12, D-11 |
 
 ---
@@ -38,7 +38,7 @@
    - **Amazon Bedrock (Nova Lite):** verificado en `us-east-2` con `amazon.nova-lite-v1:0` (texto, `toolChoice` y multimodal); registrar ARN exacto en el rol mínimo (`RNF-13`).
    - **Amazon Textract:** verificado acceso a `DetectDocumentText` en `us-east-2`.
    - **Amazon Polly:** validar `SynthesizeSpeech` con voces estándar `Lupe` (`es-US`) y `Joanna` (`en-US`) en cuanto finalice la activación de la cuenta (`us-east-2` no soporta motor neural, `D-14`).
-   - **Cuota de Lambda (`RNF-18`):** consultar `aws lambda get-account-settings` cuando Lambda esté activo. Si la cuenta nueva tiene concurrencia total de 10 (y AWS exige 10 sin reservar), omitir `ReservedConcurrentExecutions` en SAM (parámetro opcional `ReservedConcurrency=-1`), mantener throttling en API Gateway (5 req/s, ráfaga 10) y documentar la decisión en `product.md`.
+   - **Cuota de Lambda (`RNF-18`):** consultar `aws lambda get-account-settings` cuando Lambda esté activo. Si la cuenta nueva tiene concurrencia total de 10 (y AWS exige 10 sin reservar), omitir `ReservedConcurrentExecutions` en SAM (parámetro opcional `ReservedConcurrency=-1`), mantener throttling en API Gateway (5 req/s ráfaga 10 por defecto + topes por ruta) y documentar la decisión en `PRODUCT.md`.
 4. **Inicializar estructura del repositorio (`clara/`):**
    - Inicializar `git init`, `.gitignore` estricto (`.env*`, `.aws-sam/`, `dist/`, `node_modules/`, credenciales), `frontend/`, `backend/` y `template.yaml`.
 
@@ -52,20 +52,21 @@
 
 1. **Definir infraestructura como código (`template.yaml`, `RNF-20`):**
    - Bucket **S3** privado para el frontend + distribución **CloudFront** con OAC y respuesta personalizada `403`/`404` → `/index.html` (`200`) para SPA (`E-05`).
-   - **API Gateway HTTP API** con throttling (5 req/s, ráfaga 10 — `RNF-18`) y CORS configurable (`localhost` + dominio CloudFront — `RNF-14`).
+   - **API Gateway HTTP API** con throttling por defecto (5 req/s, ráfaga 10) y límites por ruta en rutas pagas (`1/3` en `analyze-document` y `speak`, `2/5` en `explain-step` — `RNF-18`), más CORS configurable (`localhost` + dominio CloudFront — `RNF-14`).
    - **Lambda única** (`Node.js 20`, timeout 29 s, memoria 512 MB) con rol IAM de mínimo privilegio (`RNF-13`: `textract:DetectDocumentText`, `bedrock:InvokeModel` sobre los ARNs verificados en Fase 0, `polly:SynthesizeSpeech`).
    - Grupo de logs en **CloudWatch** con retención corta (7 días) y alarma básica de errores (`RNF-21`).
 2. **Implementar `backend/` en TypeScript + `zod`:**
    - Esquemas compartidos/validados con `zod` para `GuidePlan`, `GuideStep`, entradas y errores (`{ error: { code, message } }` en español o inglés simple, `§9.3`).
-   - `POST /api/analyze-document`: valida MIME (`image/jpeg`, `image/png`) y tamaño; invoca Textract; recorta texto a `<= 8.000` caracteres (`RNF-16`); llama a Bedrock Converse API (`maxTokens: 1500`) con *tool use* forzado y JSON Schema de `GuidePlan`, valida con `zod` (≤ 12 pasos, al menos 1 `info` y 1 `input`) y ejecuta 1 reintento si falla (`D-04`).
+   - `GET /api/health`: estado básico y región.
+   - `POST /api/analyze-document`: valida MIME (`image/jpeg`, `image/png`) y tamaño; invoca Textract (y Bedrock multimodal si falla o `< 20` palabras — `RF-05`, `D-18`); recorta texto a `<= 8.000` caracteres (`RNF-16`); llama a Bedrock Converse API (`maxTokens: 1500`) con *tool use* forzado y JSON Schema de `GuidePlan`, valida con `zod` (≤ 12 pasos `info`, sin campos `input` generados por el modelo) y ejecuta 1 reintento si falla (`D-04`).
    - `POST /api/explain-step`: invoca Bedrock Converse API (`maxTokens: 400`, `RNF-16`) devolviendo `{ explanation, example }` en lenguaje cotidiano en `es` o `en` (`RF-09`).
    - `POST /api/speak`: recorta a `<= 1.500` caracteres (`RNF-17`) e invoca Polly estándar (`Lupe` / `Joanna`, soporte básico de `<prosody rate>` para preparar `RF-11`), devolviendo `{ audioBase64, mimeType: "audio/mpeg" }` (`RF-10`).
    - Logs estructurados sin registrar contenido de documentos ni datos de entrada del usuario (`RNF-11`, `RNF-21`).
 3. **Pruebas y primer despliegue:**
    - Tests unitarios locales para validación `zod`, límites de caracteres y formateo de errores humanos.
-   - Ejecutar `sam build && sam deploy` y validar los 3 endpoints en vivo con `curl` contra la URL real de API Gateway.
+   - Ejecutar `sam build && sam deploy` y validar las 4 rutas en vivo contra la URL real de API Gateway.
 
-**Criterio de salida:** los 3 endpoints responden correctamente en AWS contra Textract, Bedrock y Polly.
+**Criterio de salida:** las 4 rutas responden correctamente en AWS contra Textract, Bedrock y Polly.
 
 ---
 
@@ -78,16 +79,15 @@
    - Contraste WCAG 2.2 AA en tema estándar (`RNF-01`), controles `>= 48 x 48 px` con texto visible (`RNF-04`), foco visible de alto contraste (`RNF-05`), respeto de `prefers-reduced-motion` (`RNF-07`).
    - HTML semántico, `<label>` asociado a cada campo, foco automático al título `<h1>` al cambiar de paso y región `aria-live="polite"` para ayudas y errores (`RNF-06`).
 2. **Casos precargados y pantalla de inicio (`RF-01`, `RF-02`, `RF-15`):**
-   - Crear los 3 `GuidePlan` estáticos en **español simple e inglés simple** (`frontend/src/presets/`): *SMS de cuenta bloqueada*, *Aviso de paquete retenido* y *Turno médico de prueba* (con pasos `info` e `input` y datos ficticios). Funcionan de punta a punta sin API (`D-06`).
-   - Aviso de uso y no-PII visible en inicio y antes de subir imagen (`RF-15`).
+   - Crear los 3 `GuidePlan` estáticos en **español simple e inglés simple** (`frontend/src/presets/`): *SMS de cuenta bloqueada*, *Aviso de paquete retenido* y *Turno médico de prueba* (solo pasos `info` con datos ficticios, sin inputs personales — `RNF-24`). Funcionan de punta a punta sin API (`D-06`).
+   - Aviso de uso y no-PII visible en inicio y antes de subir imagen (`RF-15`, `RNF-25`).
 3. **Carga de documento (`RF-03`, `RF-04`):**
-   - Selector/arrastre de JPG/PNG con redimensionado en navegador (`canvas`) a `<= 1600 px` y `<= 3 MB`, feedback claro de progreso y error humano con sugerencia de usar los casos precargados si falla.
-4. **Motor único de pasos (`info` + `input`) y cierre (`RF-06`..`RF-10`, `RF-12`):**
-   - **Resumen previo (`RF-06`):** resumen de 2–3 líneas + checklist de requisitos + botón **"Escuchar"**.
-   - **Paso actual (`RF-07`, `RF-08`):** 1 paso por pantalla, progreso `"Paso N de M"`, botones **"Atrás"** y **"Siguiente"**, bloqueo de avance en `input` obligatorio con validación en lenguaje humano.
-   - **Ayuda contextual (`RF-09`):** botón **"No entiendo esto"** conectado a `POST /api/explain-step` con campo opcional de pregunta libre.
-   - **Lectura en voz alta (`RF-10`):** botón **"Escuchar"** (reproducir/pausar) llamando a `POST /api/speak` y conmutando silenciosamente a `window.speechSynthesis` si Polly falla o hay error de red.
-   - **Comprobante final (`RF-12`):** resumen de datos cargados, etiqueta explícita de *comprobante de prueba*, próximos pasos sugeridos y botones **"Imprimir / Guardar PDF"** (`window.print()` con `@media print` limpio) y **"Copiar"**.
+   - Selector/arrastre de JPG/PNG con redimensionado en navegador (`canvas`) a `<= 1600 px` y `<= 3 MB`, vista previa con confirmación explícita y aviso de envío a Amazon Textract y Amazon Bedrock (`RNF-25`), feedback claro de progreso y error humano con sugerencia de usar los casos precargados si falla.
+4. **Pantalla de resultado primero y exportación limpia (`RF-06`..`RF-10`, `RF-12`, `D-21`):**
+   - **Veredicto primero (`RF-06`):** nivel de alerta unificado (`Peligro` / `Cuidado` / `Trámite habitual` con color + ícono + borde), recuperación urgente contextual (en riesgo alto y medio) y **"Qué hacer ahora"**.
+   - **Evidencia y ayuda separadas (`RF-07`, `RF-09`):** desplegables `"Ver señales y mensaje"` y `"No entiendo esto"` (ayuda contextual local sin enviar texto del usuario).
+   - **Lectura en voz alta (`RF-10`, `RF-11`):** botón **"Escuchar la guía"** + velocidad (`0,8× / 1× / 1,25×`) llamando a `POST /api/speak` solo con la orientación fija (`RNF-25`) y conmutando silenciosamente a `window.speechSynthesis` si Polly falla o hay error de red.
+   - **Exportación limpia (`RF-12`, `RNF-26`):** botones **"Guardar esta guía (PDF)"** (`PrintGuide.svelte` con `@media print` limpio) y **"Copiar pasos"** sin texto pegado/OCR ni controles web.
 5. **Despliegue temprano en S3 + CloudFront (`E-05`):**
    - Compilar `frontend/`, sincronizar a S3 e invalidar caché de CloudFront; probar el flujo completo en la URL pública HTTPS.
 
@@ -116,10 +116,10 @@
 
 > Si se supera la hora límite de corte, **esta fase se omite** y se pasa directo a Fase 5.
 
-- [ ] **Velocidad de voz (`RF-11`):** selector `0.8× / 1× / 1.25×` persistido en `localStorage`, enviando `rate` a Polly (SSML `<prosody rate>`) y aplicándolo también al fallback `Web Speech API`.
-- [ ] **Retomar progreso (`RF-13`):** detectar plan/respuestas guardadas en `localStorage` al recargar y ofrecer continuar desde el último paso o iniciar uno nuevo.
-- [ ] **Alarma CloudWatch (`RNF-21`):** verificar en consola que el log estructurado y la alarma de errores de Lambda estén activos.
-- *(Nota: `RF-05` respaldo multimodal y `RNF-08` atajos extra son prioridad **Podría**; solo se consideran si ya está grabado el video y validado el README).*
+- [x] **Velocidad de voz (`RF-11`):** selector `0.8× / 1× / 1.25×` persistido en `localStorage`, enviando `rate` a Polly (SSML `<prosody rate>`) y aplicándolo también al fallback `Web Speech API`.
+- [~] ~~**Retomar progreso (`RF-13`):**~~ descartado por `D-19` para no guardar contenido de documentos en equipos compartidos.
+- [x] **Alarma CloudWatch (`RNF-21`):** log estructurado sin PII y alarma de errores de Lambda configurados y activos.
+- *(Nota: `RF-05` respaldo multimodal fue promovido a **Debe** por `D-18` e implementado en `awsClients.ts`.)*
 
 ---
 
@@ -131,7 +131,7 @@
    - Redactar `README.md` completo: qué es **Clara**, reto (*Impacto social*), enlace a la demo pública HTTPS, **diagrama de arquitectura en Mermaid** y **diagrama de casos de uso** (Reglamento §9.b), tabla de servicios AWS y qué rol cumple cada uno, instrucciones reproducibles de despliegue con SAM y nota explícita de cero PII.
    - Auditoría final de secretos (`.gitignore`, variables de entorno, cero claves) y pasar el repositorio de GitHub a **público**.
 2. **Video de presentación (`E-06` — excluyente):**
-   - Grabar por tomas siguiendo el guion de 4:30 en `product.md §10.1` (enfocado en el problema de Rosa, demo en vivo en la URL pública y arquitectura en la consola de AWS; sin explicar líneas de código).
+   - Grabar por tomas siguiendo el guion de 4:30 en `PRODUCT.md §10.1` (enfocado en el problema de Rosa, demo en vivo en la URL pública y arquitectura en la consola de AWS; sin explicar líneas de código).
    - **Control estricto:** verificar que el archivo exportado dure **≤ 4:50** (límite duro de descalificación: `5:00`).
 3. **Carga de entrega (`E-01`..`E-06`):**
    - Subir título (**Clara**), breve descripción, reto (**Impacto social**), URL del repo público, URL de la demo HTTPS y video final en la plataforma oficial de Código Facilito antes del **14/12 21:00 ARG**.
@@ -152,10 +152,10 @@
 
 ## 9. Checklist maestro de entrega
 
-- [ ] **E-01** Título definido: **Clara**.
-- [ ] **E-02** Descripción lista (pitch + resumen).
-- [ ] **E-03** Reto seleccionado: **Impacto social**.
-- [ ] **E-04** Repositorio público en GitHub con `README.md`, diagramas (arquitectura + casos de uso) y cero secretos.
-- [ ] **E-05** Demo pública HTTPS operativa en CloudFront + API Gateway + Lambda + Textract + Bedrock + Polly.
+- [x] **E-01** Título definido: **Clara**.
+- [x] **E-02** Descripción lista (pitch + resumen).
+- [x] **E-03** Reto seleccionado: **Impacto social**.
+- [ ] **E-04** Repositorio público en GitHub con `README.md`, diagramas (arquitectura + casos de uso) y cero secretos *(repo creado privado; falta pasar a público y subir rama final)*.
+- [ ] **E-05** Demo pública HTTPS operativa en CloudFront + API Gateway + Lambda + Textract + Bedrock + Polly *(desplegada versión previa; rama `docs/data-content-rules` pendiente de deploy)*.
 - [ ] **E-06** Video único final verificado con duración **≤ 5:00** mostrando demo + servicios AWS.
 - [ ] Entregado en plataforma antes del **14/12 21:00 ARG** (18:00 CDMX) y activo hasta el **17/12**.

@@ -1,6 +1,6 @@
 ---
 name: Clara
-description: Understand before you act — an accessible, one-step-per-screen guide that reads suspicious messages with you.
+description: Understand before you act — an accessible, result-first two-screen guide that reads suspicious messages with you.
 colors:
   brand: "#6d28d9"
   brand-strong: "#4c1d95"
@@ -16,9 +16,10 @@ colors:
   border: "#78716c"
   hairline: "#e2dacb"
   rule: "#d6cfc1"
-  risk-high: "#9a3412"
-  risk-high-soft: "#fff1ea"
-  risk-medium: "#92400e"
+  risk-high: "#b91c1c"
+  risk-high-soft: "#fef2f2"
+  risk-medium: "#78350f"
+  risk-medium-border: "#b45309"
   risk-medium-bg: "#fef3c7"
   risk-low: "#3f6212"
   risk-low-soft: "#f2f7ea"
@@ -111,7 +112,7 @@ The system serves older adults, people with low vision and people with little di
 A warm, low-glare paper palette with one violet accent and three earthy risk signals.
 
 ### Primary
-- **Highlighter Violet** (brand): primary buttons, the current progress step and the logo's highlighted line. It is the only saturated colour in the default theme.
+- **Highlighter Violet** (brand): primary buttons and the logo's highlighted line. It is the only saturated colour in the default theme.
 - **Deep Ink Violet** (brand-strong): hover state of primary actions, the pressed secondary button and the focus ring.
 - **Pale Lavender** (lavender): hover wash on secondary buttons and soft selected backgrounds.
 
@@ -122,24 +123,24 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 - **Message Bubble** (bubble): the quoted message being analysed.
 - **Walnut Ink** (ink): headings and pressed toggles.
 - **Body Umber** (body): running text.
-- **Stone Grey** (stone): secondary text and captions.
+- **Stone Grey** (stone): secondary text, margin kickers and captions.
 - **Warm Border** (border): control outlines only.
 - **Hairline** (hairline) and **Ruled Line** (rule): sheet edges, dividers and ruled-paper lines.
 
 ### Risk signals
-- **Rust Alert** (risk-high, on risk-high-soft): high-risk badge and warning notes.
-- **Amber Caution** (risk-medium, on risk-medium-bg): medium-risk badge.
-- **Moss Safe** (risk-low, on risk-low-soft): low-risk badge, completed progress steps.
+- **Crimson Alert** (`risk-high: #b91c1c`, on `risk-high-soft: #fef2f2`): high-risk verdict ("Peligro" / "Danger") and urgent recovery accent.
+- **Amber Caution** (`risk-medium: #78350f` text, `risk-medium-border: #b45309` border, on `risk-medium-bg: #fef3c7`): medium-risk verdict ("Cuidado" / "Caution").
+- **Moss Safe** (`risk-low: #3f6212`, on `risk-low-soft: #f2f7ea`): routine-matter verdict ("Trámite habitual" / "Routine matter").
 
 ### High-contrast theme
 - **Night Black** (hc-background) and **Chalk White** (hc-text) replace every neutral.
-- **Signal Yellow** (hc-accent) replaces the violet: primary buttons with black text, the current step and a 4px focus ring.
-- **Coral, Butter and Mint** (hc-risk-high, hc-risk-medium, hc-risk-low) replace the three risk signals.
+- **Signal Yellow** (hc-accent) replaces the violet: primary buttons with black text and a 4px focus ring (5px offset).
+- **Coral, Butter and Mint** (hc-risk-high, hc-risk-medium, hc-risk-low) replace the three risk signals on `#000000` backgrounds with distinct border weights so non-interactive alerts are never mistaken for primary buttons.
 
 ### Named Rules
 **The One Highlighter Rule.** Violet marks only the next action or the brand. Never use it for decoration, body text or large fills.
 
-**The Never Colour Alone Rule.** A risk level always pairs its colour with an icon and a written word ("Riesgo alto", "High risk").
+**The Never Colour Alone Rule.** A risk level always pairs its colour with an icon and a written word ("Peligro" / "Danger", "Cuidado" / "Caution", "Trámite habitual" / "Routine matter"), and differs across at least two non-colour channels.
 
 **The Replace, Don't Tint Rule.** High contrast swaps the whole palette to black/yellow. It never just darkens the warm theme.
 
@@ -160,7 +161,7 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 
 ## Layout
 
-A centred single-column sheet (max 58rem) on the linen desk, with a two-column "desk grid" on wide screens where a margin note sits beside the sheet. Layout collapses to one column below 1024px and tightens padding below 640px. The flow is always one step per screen with visible progress (four stages: upload or paste, warning signs, explanation, what to do now).
+A centred single-column sheet (max 58rem) on the linen desk, with a three-column "desk grid" on wide screens where margin notes sit beside the Home sheet. Layout collapses to one column below 1024px (with the main sheet ordered above margin notes) and tightens padding below 640px. The journey runs in two calm screens: Home (choose photo, paste text, or open a fictional example) and Result (verdict first, urgent recovery if applicable, practical actions, collapsible evidence/help, audio playback, and clean print/copy export).
 
 ## Elevation & Depth
 
@@ -182,7 +183,7 @@ Gently softened, never bubbly. The sheet has a barely-there corner (0.35rem). Bu
 - **Primary:** Highlighter Violet with white bold text. Hover darkens to Deep Ink Violet over 140ms.
 - **Secondary:** Warm Paper with an ink border. Hover washes with Pale Lavender. Pressed or active fills with Deep Ink Violet.
 - **Subtle:** Warm Paper with a 1.5px warm border, used for low-emphasis actions.
-- **Focus:** a 3px Deep Ink Violet outline offset by 3px (4px yellow in high contrast).
+- **Focus:** a 3px Deep Ink Violet outline offset by 3px (4px yellow with 5px offset in high contrast), applied to all controls including `<summary>`.
 
 ### Cards / Containers
 - **Corner Style:** 0.35rem.
@@ -192,15 +193,16 @@ Gently softened, never bubbly. The sheet has a barely-there corner (0.35rem). Bu
 - **Internal Padding:** 2rem 2.75rem (2.5rem 3rem on the desk grid).
 
 ### Navigation
-- **Toolbar:** pill toggles at least 3rem tall for language (ES / EN), voice speed (0.8× / 1× / 1.25×), high contrast and `A−` / `A+`. Each group is a labelled `role="group"`, and the selected option uses `aria-pressed` with an ink fill and paper text.
-- **Progress:** four labelled stages. Pending is hairline, done is Moss Safe and the current step is Highlighter Violet.
+- **Header toolbar:** pill toggles at least 3rem tall for language (ES / EN), high contrast and `A−` / `A+`. Each group is a labelled `role="group"`, and the selected option uses `aria-pressed` with an ink fill and paper text.
+- **Audio speed:** voice speed (`0,8×` / `1×` / `1,25×`) sits directly beside `"Escuchar la guía"` on the Result screen with an explicit label, keeping the top bar focused.
+- **Result return:** a top `"Volver al inicio"` button and bottom `"Revisar otro mensaje"` button return to Home cleanly (synced with in-memory browser history).
 
 ### Risk bands and recovery guidance
-The result uses a non-interactive band, not a pill or button. Each level differs in colour and at least two non-colour channels: high uses a filled red band and warning triangle, medium an amber tint with a 2px border and magnifier, and low a pale green surface with a 1px border and circled check. Each includes a visible signal word and cautious explanation; low risk is not a guarantee of safety. These locally scoped band colours supplement the existing signal tokens: high `#b91c1c` with white; medium `#78350f` on `#fef3c7` with `#b45309` border; low `#3f6212` on `#f2f7ea`.
+The result uses a non-interactive band, not a pill or button, matching the Home preset labels (`Peligro` / `Cuidado` / `Trámite habitual` in ES, `Danger` / `Caution` / `Routine matter` in EN). Each level differs in colour and at least two non-colour channels: high uses a filled `#b91c1c` band with white text and warning triangle, medium an amber `#fef3c7` tint with `#78350f` text, a `2px` `#b45309` border and magnifier, and low a pale green `#f2f7ea` surface with `#3f6212` text, a `1px` border and circled check. Each includes a visible signal word and cautious explanation; low risk is not a guarantee of safety.
 
-In the black/yellow theme, high is yellow-filled with black text, medium has a yellow border on black, and low has a thin white border on black. In forced colours, system colours replace fills and the bands retain distinct border weights/styles and icons. Never rely on colour alone, and keep text at least 4.5:1 and essential graphics at least 3:1 against their surfaces.
+In the black/yellow high-contrast theme, bands never use the `#facc15` solid button fill: high uses `#000000` background with `#fca5a5` text and a `4px double` border, medium uses `#000000` with `#fde68a` text and a `2px solid` border, and low uses `#000000` with `#86efac` text and a `1.5px solid` border. In forced colours, system colours replace fills and the bands retain distinct border weights/styles and icons. Never rely on colour alone, and keep text at least 4.5:1 and essential graphics at least 3:1 against their surfaces.
 
-For high and medium results, callers may place a prominent recovery section immediately after the verdict and before general steps or export. Its separate paths cover only opening the link, sharing credentials, and paying or sharing card details; recommend bank contact for the last case rather than blanket card blocking. It is static content, not an assertive live alert. The caller owns placement, heading context and whether to render it.
+For high and medium results, a prominent recovery section appears immediately after the verdict and before general steps or export, framed with a risk-matched border/header tint (`#fef2f2`/`#b91c1c` on high, `#fef3c7`/`#b45309` on medium; `#000000` + white/yellow border in high contrast). Its separate paths cover only opening the link, sharing credentials, and paying or sharing card details; recommend bank contact for the last case rather than blanket card blocking. It is static content, not an assertive live alert.
 
 ## Do's and Don'ts
 
