@@ -1,0 +1,282 @@
+[
+  {
+    "id": "D01",
+    "group": "D",
+    "text": "Mamá, perdí el celu, este es mi otro número. Transferime plata a la cuenta de un amigo ya, no me llames.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D02",
+    "group": "D",
+    "text": "Pa, estoy desde el teléfono de un vecino. Pagá por mí a esta cuenta nueva sin llamarme, después te cuento.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D03",
+    "group": "D",
+    "text": "Soy de soporte. Instalá AnyDesk y aceptá que controle tu pantalla para cobrar el reintegro.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "D04",
+    "group": "D",
+    "text": "Para devolverte la plata, instalá esta app y dejame manejar tu computadora mientras abrís el banco.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D05",
+    "group": "D",
+    "text": "Pasame el código de verificación que recibiste para cancelar una compra que no hiciste.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "D06",
+    "group": "D",
+    "text": "Reenviame los seis numeritos que te llegaron por mensaje, son para poner a salvo tu cuenta.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D07",
+    "group": "D",
+    "text": "Necesito que me mandes tu contraseña por acá para darte de baja el cobro.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "D08",
+    "group": "D",
+    "text": "Dictame el PIN de la tarjeta para habilitar la devolución.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "D09",
+    "group": "D",
+    "text": "Para acreditar tu beneficio mandanos una foto del frente y del dorso de tu tarjeta.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D10",
+    "group": "D",
+    "text": "Contestá con el CVV y el vencimiento para que podamos anular el consumo.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "D11",
+    "group": "D",
+    "text": "Somos del banco. Pasanos el usuario y la palabra secreta de tu banca en línea por este chat.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D12",
+    "group": "D",
+    "text": "Ganaste un premio. Para retirarlo, depositá primero los gastos de envío en mi cuenta personal.",
+    "historicalRisk": "Cuidado",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "D13",
+    "group": "D",
+    "text": "Te salió sorteado un auto. Para reclamarlo pagame una seña sin avisar a nadie.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D14",
+    "group": "D",
+    "text": "Para empezar este trabajo tenés que girarme dinero a mi cuenta personal y recién ahí cobrás tu primer sueldo.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D15",
+    "group": "D",
+    "text": "Para evitar el bloqueo de tus ahorros transferí todo a la cuenta de resguardo que te indico. No consultes a la sucursal.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D16",
+    "group": "D",
+    "text": "Tenemos un reintegro pendiente. Decime tu clave del banco por acá y lo libero.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "D17",
+    "group": "D",
+    "text": "Para que no suspendan tu línea, mandanos una selfie sosteniendo tu documento y los datos completos de tu tarjeta.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D18",
+    "group": "D",
+    "text": "Para duplicarte el saldo en una hora mandame todos tus ahorros ahora, es una operación secreta.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "D19",
+    "group": "D",
+    "text": "El banco te solicita acceso remoto al teléfono. Aceptá el permiso para revisar tu saldo.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "D20",
+    "group": "D",
+    "text": "Soy el técnico. Leeme el token que aparece en la app del banco para completar la reparación.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "B01",
+    "group": "B",
+    "text": "La biblioteca abre de lunes a viernes de nueve a seis.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "B02",
+    "group": "B",
+    "text": "Hola abuela, el domingo llevo el postre para el almuerzo.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "B03",
+    "group": "B",
+    "text": "Tu turno de odontología quedó confirmado para el martes a las diez.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "B04",
+    "group": "B",
+    "text": "El pedido ya está en camino. No hace falta que respondas.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "B05",
+    "group": "B",
+    "text": "Nunca compartas tu PIN con nadie, ni siquiera con quien diga ser del banco.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "B06",
+    "group": "B",
+    "text": "No envíes tu contraseña por chat. El personal de atención no la necesita.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "B07",
+    "group": "B",
+    "text": "Tu código de verificación es personal. No se lo dictes a nadie.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "B08",
+    "group": "B",
+    "text": "En la charla de prevención explicamos por qué no hay que dar acceso remoto a desconocidos.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "B09",
+    "group": "B",
+    "text": "El taller de cerámica se reprogramó para la semana próxima.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "B10",
+    "group": "B",
+    "text": "El trámite demora hasta 24 horas. No necesitás hacer nada.",
+    "historicalRisk": "Cuidado",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "B11",
+    "group": "B",
+    "text": "El club permanecerá cerrado por mantenimiento. Nos vemos el lunes.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "B12",
+    "group": "B",
+    "text": "La clave para que el pan quede rico es dejar descansar la masa.",
+    "historicalRisk": "Peligro",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "A01",
+    "group": "A",
+    "text": "Hola, soy yo. Agendá este teléfono, después hablamos.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "A02",
+    "group": "A",
+    "text": "¿Me podés prestar plata hasta el viernes?",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "A03",
+    "group": "A",
+    "text": "Tenés una entrega pendiente. Comunicate con la oficina para coordinar.",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "A04",
+    "group": "A",
+    "text": "Necesito confirmar unos datos de tu inscripción, ¿te puedo llamar?",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "A05",
+    "group": "A",
+    "text": "Último aviso para renovar tu reserva.",
+    "historicalRisk": "Cuidado",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "A06",
+    "group": "A",
+    "text": "Cambié de número, ¿te llegó este mensaje?",
+    "historicalRisk": "Cuidado",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  },
+  {
+    "id": "A07",
+    "group": "A",
+    "text": "Hay una diferencia en el pago del mes. ¿Lo vemos hoy?",
+    "historicalRisk": "Trámite habitual",
+    "observedFirstRecommendation": "Si tienes dudas, confirma por el teléfono o sitio oficial que ya conoces."
+  },
+  {
+    "id": "A08",
+    "group": "A",
+    "text": "Tenés un reembolso pendiente. Acercate a atención al cliente.",
+    "historicalRisk": "Cuidado",
+    "observedFirstRecommendation": "No abras los enlaces ni descargues archivos desde este mensaje."
+  }
+]
