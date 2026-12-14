@@ -42,7 +42,7 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
     },
     checklistRequirements: [
       "El número oficial impreso al dorso de tu tarjeta bancaria",
-      "No borrar todavía si necesitas avisar al banco, o tomar captura sin tocar el enlace"
+      "Una captura del mensaje si necesitas avisar al banco; guárdala antes de borrar el SMS y sin tocar el enlace"
     ],
     sampleMessage: {
       text: "Su cuenta fue bloqueada. Ingrese a bit.ly/c-banco antes de 2 horas y confirme su PIN para evitar la suspensión.",
@@ -64,7 +64,7 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
       }
     ],
     recommendedActions: [
-      "No toques el enlace: borra el mensaje cuando termines.",
+      "Si crees que podrías necesitar avisar al banco, toma una captura del mensaje sin tocar el enlace antes de borrarlo.",
       "No compartas tu PIN ni tus claves: nadie del banco te los va a pedir.",
       "Llama a tu banco usando el número que figura en tu tarjeta, no el del mensaje.",
       "Si ya escribiste tu PIN, avisa hoy: pide que bloqueen la tarjeta y cambia tus claves."
@@ -141,7 +141,7 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
       }
     ],
     recommendedActions: [
-      "Do not tap the link: delete the text message when you finish.",
+      "If you may need to report it to your bank, take a screenshot of the message without tapping the link before deleting it.",
       "Do not share your PIN or passwords: nobody at your bank will ask for them.",
       "Call your bank using the phone number on the back of your card, not the message.",
       "If you already typed your PIN, call your bank today to lock the card and change passwords."
