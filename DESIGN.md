@@ -195,8 +195,12 @@ Gently softened, never bubbly. The sheet has a barely-there corner (0.35rem). Bu
 - **Toolbar:** pill toggles at least 3rem tall for language (ES / EN), voice speed (0.8× / 1× / 1.25×), high contrast and `A−` / `A+`. Each group is a labelled `role="group"`, and the selected option uses `aria-pressed` with an ink fill and paper text.
 - **Progress:** four labelled stages. Pending is hairline, done is Moss Safe and the current step is Highlighter Violet.
 
-### Risk Badge (signature)
-A compact label that pairs the risk colour with an icon and a word. It is always readable without colour.
+### Risk bands and recovery guidance
+The result uses a non-interactive band, not a pill or button. Each level differs in colour and at least two non-colour channels: high uses a filled red band and warning triangle, medium an amber tint with a 2px border and magnifier, and low a pale green surface with a 1px border and circled check. Each includes a visible signal word and cautious explanation; low risk is not a guarantee of safety. These locally scoped band colours supplement the existing signal tokens: high `#b91c1c` with white; medium `#78350f` on `#fef3c7` with `#b45309` border; low `#3f6212` on `#f2f7ea`.
+
+In the black/yellow theme, high is yellow-filled with black text, medium has a yellow border on black, and low has a thin white border on black. In forced colours, system colours replace fills and the bands retain distinct border weights/styles and icons. Never rely on colour alone, and keep text at least 4.5:1 and essential graphics at least 3:1 against their surfaces.
+
+For high and medium results, callers may place a prominent recovery section immediately after the verdict and before general steps or export. Its separate paths cover only opening the link, sharing credentials, and paying or sharing card details; recommend bank contact for the last case rather than blanket card blocking. It is static content, not an assertive live alert. The caller owns placement, heading context and whether to render it.
 
 ## Do's and Don'ts
 
