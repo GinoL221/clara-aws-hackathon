@@ -1,8 +1,13 @@
 import type { Language, RiskLevel } from "../types/guide";
 
 type Section = { heading: string; items: readonly string[] };
+export type ExportSource = "preset" | "paste" | "upload";
+
 export interface GuideExport {
   language: Language;
+  level: RiskLevel;
+  isSample: boolean;
+  sampleTag: string;
   title: string;
   date: string;
   scope: string;
@@ -14,39 +19,196 @@ export interface GuideExport {
   footer: string;
 }
 
+export interface CreateGuideExportOptions {
+  source?: ExportSource;
+  presetTitle?: string;
+}
+
 const copy = {
   es: {
-    title: "Guía de prueba", date: "Guía generada el", scope: "Orientación general; no reemplaza al canal oficial ni el asesoramiento legal o médico.",
+    sampleTitle: "Guía de prueba",
+    sampleTag: "Guía de prueba",
+    pasteTitle: "Guía para revisar un mensaje",
+    photoTitle: "Guía para revisar una foto",
+    date: "Guía generada el",
+    scope: "Orientación general; no reemplaza al canal oficial ni el asesoramiento legal o médico.",
     levels: {
       high: ["Peligro", "El mensaje presenta señales que requieren mucha precaución. No actúes sin verificar."],
       medium: ["Cuidado", "El mensaje presenta señales que conviene verificar antes de actuar."],
       low: ["Trámite habitual", "No se identificaron señales de alerta importantes; esto no garantiza que sea seguro."]
     },
-    avoid: { heading: "Qué evitar", items: ["No compartas contraseñas, códigos ni datos de tarjeta a partir del mensaje.", "No abras enlaces ni hagas pagos antes de verificar."] },
-    recovery: { heading: "Si ya abriste el enlace, diste datos o pagaste", items: ["Solo abrí el enlace: No ingreses más datos ni descargues nada.", "Compartí una contraseña: Cambia la contraseña desde la aplicación o web oficial.", "Pagué o compartí datos de tarjeta: Contacta a tu banco por un número oficial y consulta cómo proteger tu tarjeta."] },
-    steps: { heading: "Qué hacer ahora", items: ["Verifica el mensaje por un canal oficial que ya conozcas.", "Si tienes dudas, pide ayuda a una persona de confianza."] },
+    avoidByRisk: {
+      high: {
+        heading: "Qué evitar",
+        items: [
+          "No compartas contraseñas, códigos ni datos de tarjeta a partir del mensaje.",
+          "No abras enlaces ni hagas pagos antes de verificar."
+        ]
+      },
+      medium: {
+        heading: "Qué evitar",
+        items: [
+          "No compartas contraseñas, códigos ni datos de tarjeta a partir del mensaje.",
+          "No abras enlaces ni hagas pagos antes de verificar."
+        ]
+      },
+      low: {
+        heading: "Qué evitar",
+        items: [
+          "No entregues claves ni hagas pagos si algo no coincide con lo habitual.",
+          "Si no reconoces al remitente, evita usar los enlaces del mensaje."
+        ]
+      }
+    },
+    recovery: {
+      heading: "Si ya abriste el enlace, diste datos o pagaste",
+      items: [
+        "Solo abrí el enlace: No ingreses más datos ni descargues nada.",
+        "Compartí una contraseña: Cambia la contraseña desde la aplicación o web oficial.",
+        "Pagué o compartí datos de tarjeta: Contacta a tu banco por un número oficial y consulta cómo proteger tu tarjeta."
+      ]
+    },
+    stepsByRisk: {
+      high: {
+        heading: "Qué hacer ahora",
+        items: [
+          "Verifica el mensaje por un canal oficial que ya conozcas.",
+          "Si tienes dudas, pide ayuda a una persona de confianza."
+        ]
+      },
+      medium: {
+        heading: "Qué hacer ahora",
+        items: [
+          "Verifica el mensaje por un canal oficial que ya conozcas.",
+          "Si tienes dudas, pide ayuda a una persona de confianza."
+        ]
+      },
+      low: {
+        heading: "Qué hacer ahora",
+        items: [
+          "Confirma fecha, horario y lugar por el canal oficial que ya conoces.",
+          "Si tienes dudas, pide ayuda a una persona de confianza."
+        ]
+      }
+    },
     footer: "Clara orienta; no paga, no responde ni abre enlaces por ti."
   },
   en: {
-    title: "Practice guide", date: "Guide generated on", scope: "General guidance; it does not replace an official channel or legal or medical advice.",
+    sampleTitle: "Practice guide",
+    sampleTag: "Practice guide",
+    pasteTitle: "Message check guide",
+    photoTitle: "Photo check guide",
+    date: "Guide generated on",
+    scope: "General guidance; it does not replace an official channel or legal or medical advice.",
     levels: {
       high: ["Danger", "The message has signs that call for great caution. Do not act without checking."],
       medium: ["Caution", "The message has signs worth checking before you act."],
       low: ["Routine matter", "No major warning signs were identified; this does not guarantee safety."]
     },
-    avoid: { heading: "What to avoid", items: ["Do not share passwords, codes or card details in response to the message.", "Do not open links or make payments before checking."] },
-    recovery: { heading: "If you opened the link, shared information, or paid", items: ["I only opened the link: Do not enter more information or download anything.", "I shared a password: Change your password using the official app or website.", "I paid or shared card details: Contact your bank using an official number and ask how to protect your card."] },
-    steps: { heading: "What to do now", items: ["Check the message through an official channel you already know.", "If you are unsure, ask someone you trust for help."] },
+    avoidByRisk: {
+      high: {
+        heading: "What to avoid",
+        items: [
+          "Do not share passwords, codes or card details in response to the message.",
+          "Do not open links or make payments before checking."
+        ]
+      },
+      medium: {
+        heading: "What to avoid",
+        items: [
+          "Do not share passwords, codes or card details in response to the message.",
+          "Do not open links or make payments before checking."
+        ]
+      },
+      low: {
+        heading: "What to avoid",
+        items: [
+          "Do not share passwords or make payments if anything feels unexpected.",
+          "If you do not recognize the sender, avoid opening links in the message."
+        ]
+      }
+    },
+    recovery: {
+      heading: "If you opened the link, shared information, or paid",
+      items: [
+        "I only opened the link: Do not enter more information or download anything.",
+        "I shared a password: Change your password using the official app or website.",
+        "I paid or shared card details: Contact your bank using an official number and ask how to protect your card."
+      ]
+    },
+    stepsByRisk: {
+      high: {
+        heading: "What to do now",
+        items: [
+          "Check the message through an official channel you already know.",
+          "If you are unsure, ask someone you trust for help."
+        ]
+      },
+      medium: {
+        heading: "What to do now",
+        items: [
+          "Check the message through an official channel you already know.",
+          "If you are unsure, ask someone you trust for help."
+        ]
+      },
+      low: {
+        heading: "What to do now",
+        items: [
+          "Confirm the date, time, and place through an official channel you already know.",
+          "If you are unsure, ask someone you trust for help."
+        ]
+      }
+    },
     footer: "Clara provides guidance; it does not pay, reply or open links for you."
   }
 } as const;
 
-export function createGuideExport(level: RiskLevel, language: Language, dateLabel: string): GuideExport {
+export function createGuideExport(
+  level: RiskLevel,
+  language: Language,
+  dateLabel: string,
+  options?: CreateGuideExportOptions
+): GuideExport {
   const words = copy[language];
-  return { language, title: words.title, date: `${words.date} ${dateLabel}`, scope: words.scope, risk: words.levels[level][0], reason: words.levels[level][1], avoid: words.avoid, recovery: level === "low" ? null : words.recovery, steps: words.steps, footer: words.footer };
+  const source = options?.source;
+  const isSample = source === "preset" || !source;
+  const title =
+    source === "preset" && options?.presetTitle
+      ? options.presetTitle
+      : source === "paste"
+        ? words.pasteTitle
+        : source === "upload"
+          ? words.photoTitle
+          : words.sampleTitle;
+
+  return {
+    language,
+    level,
+    isSample,
+    sampleTag: words.sampleTag,
+    title,
+    date: `${words.date} ${dateLabel}`,
+    scope: words.scope,
+    risk: words.levels[level][0],
+    reason: words.levels[level][1],
+    avoid: words.avoidByRisk[level],
+    recovery: level === "low" ? null : words.recovery,
+    steps: words.stepsByRisk[level],
+    footer: words.footer
+  };
 }
 
 export function formatGuideExport(data: GuideExport): string {
-  const section = (value: Section) => [value.heading, ...value.items.map(item => `- ${item}`)];
-  return [data.title, data.date, data.scope, data.risk, data.reason, ...section(data.avoid), ...(data.recovery ? section(data.recovery) : []), ...section(data.steps), data.footer].join("\n");
+  const section = (value: Section) => [value.heading, ...value.items.map((item) => `- ${item}`)];
+  return [
+    data.title,
+    data.date,
+    data.scope,
+    data.risk,
+    data.reason,
+    ...(data.recovery ? section(data.recovery) : []),
+    ...section(data.steps),
+    ...section(data.avoid),
+    data.footer
+  ].join("\n");
 }

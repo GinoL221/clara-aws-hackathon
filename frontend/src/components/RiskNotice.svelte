@@ -42,9 +42,9 @@
   .risk-band--high { background: #b91c1c; color: #fff; border: 3px solid #b91c1c; }
   .risk-band--medium { background: #fef3c7; color: #78350f; border: 2px solid #b45309; }
   .risk-band--low { background: #f2f7ea; color: #3f6212; border: 1px solid #3f6212; }
-  :global(html[data-theme="high-contrast"]) .risk-band--high { background: #facc15; color: #000; border-color: #facc15; }
-  :global(html[data-theme="high-contrast"]) .risk-band--medium { background: #000; color: #fff; border-color: #facc15; }
-  :global(html[data-theme="high-contrast"]) .risk-band--low { background: #000; color: #fff; border-color: #fff; }
+  :global(html[data-theme="high-contrast"]) .risk-band--high { background: #000; color: #fca5a5; border: 4px double #fca5a5; }
+  :global(html[data-theme="high-contrast"]) .risk-band--medium { background: #000; color: #fde68a; border: 2px solid #fde68a; }
+  :global(html[data-theme="high-contrast"]) .risk-band--low { background: #000; color: #86efac; border: 1.5px solid #86efac; }
   @media (forced-colors: active) {
     .risk-band { forced-color-adjust: auto; border-color: CanvasText; }
     .risk-band--high { border-style: double; border-width: 5px; }

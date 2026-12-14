@@ -107,6 +107,23 @@ export interface UiCopy {
     restartButton: string;
     familyShareHeader: (title: string, risk: string) => string;
   };
+  result: {
+    photoTitle: string;
+    backToHome: string;
+    checklistHeading: string;
+    seeSignalsAndMessage: string;
+    dontUnderstand: string;
+    helpByRisk: Record<RiskLevel, string>;
+    listenGuide: string;
+    stopAudio: string;
+    loadingAudio: string;
+    pollyDisclosure: string;
+    savePdf: string;
+    copySteps: string;
+    copiedVisible: string;
+    copyFailedVisible: string;
+    footerNote: string;
+  };
   errors: {
     invalidFileType: string;
     imageResizeFailed: string;
@@ -146,8 +163,8 @@ export const COPY: Record<Language, UiCopy> = {
     stepOfFour: (n) => `Paso ${n} de 4`,
     subStepProgress: (current, total) => `Paso ${current} de ${total}`,
     riskLabels: {
-      high: "Riesgo alto",
-      medium: "Revisar con cuidado",
+      high: "Peligro",
+      medium: "Cuidado",
       low: "Trámite habitual"
     },
     lowRiskNuance:
@@ -168,7 +185,7 @@ export const COPY: Record<Language, UiCopy> = {
       dropzoneHint: "También puedes arrastrar una foto JPG o PNG hasta aquí.",
       analyzingPhoto: "Leyendo la imagen y revisando señales de alerta...",
       photoPreview: "Vista previa de la foto seleccionada",
-      photoDisclosure: "Antes de enviar, tapa los datos personales, números de tarjeta o cuenta y claves. La foto se enviará a AWS (Amazon Bedrock) para leer el texto.",
+      photoDisclosure: "Antes de enviar, tapa los datos personales, números de tarjeta o cuenta y claves. La foto se enviará a AWS (Amazon Textract y Amazon Bedrock) para leer el texto.",
       sendPhoto: "Enviar foto para revisar",
       cancelPhoto: "Cancelar foto",
       replacePhoto: "Elegir otra foto",
@@ -245,6 +262,27 @@ export const COPY: Record<Language, UiCopy> = {
       familyShareHeader: (title, risk) =>
         `Resumen de Clara (guía de prueba)\nCaso: ${title}\nNivel de alerta: ${risk}\nQué hacer ahora:`
     },
+    result: {
+      photoTitle: "Resultado de la foto",
+      backToHome: "Volver al inicio",
+      checklistHeading: "Qué llevar o tener a mano",
+      seeSignalsAndMessage: "Ver señales y mensaje",
+      dontUnderstand: "No entiendo esto",
+      helpByRisk: {
+        high: "Para verificar, busca el teléfono en tu tarjeta o factura, o entra al sitio oficial que ya conoces. No uses el enlace del mensaje.",
+        medium: "Para verificar, busca el teléfono en tu tarjeta o factura, o entra al sitio oficial que ya conoces. No uses el enlace del mensaje.",
+        low: "No encontramos señales de alerta importantes. Si quieres confirmar el horario o el trámite, usa el teléfono o sitio oficial que ya conoces."
+      },
+      listenGuide: "Escuchar la guía",
+      stopAudio: "Detener audio",
+      loadingAudio: "Preparando audio...",
+      pollyDisclosure: "Para generar la voz, se envía a Amazon Polly solo esta orientación general; no se envía tu mensaje. Si no está disponible, se usa la voz del navegador cuando sea posible.",
+      savePdf: "Guardar esta guía (PDF)",
+      copySteps: "Copiar pasos",
+      copiedVisible: "Pasos copiados.",
+      copyFailedVisible: "No se pudo copiar automáticamente. Usa Guardar esta guía (PDF).",
+      footerNote: "Clara te ayuda a detectar señales. Confirma por un canal oficial antes de actuar."
+    },
     errors: {
       invalidFileType: "Solo se aceptan fotos en formato JPG o PNG.",
       imageResizeFailed:
@@ -284,9 +322,9 @@ export const COPY: Record<Language, UiCopy> = {
     stepOfFour: (n) => `Step ${n} of 4`,
     subStepProgress: (current, total) => `Part ${current} of ${total}`,
     riskLabels: {
-      high: "High risk",
-      medium: "Check carefully",
-      low: "Routine procedure"
+      high: "Danger",
+      medium: "Caution",
+      low: "Routine matter"
     },
     lowRiskNuance:
       "We did not find warning signs in this message. If you have any doubts, verify through an official channel.",
@@ -306,7 +344,7 @@ export const COPY: Record<Language, UiCopy> = {
       dropzoneHint: "You can also drag and drop a JPG or PNG photo here.",
       analyzingPhoto: "Reading the image and checking for warning signs...",
       photoPreview: "Preview of the selected photo",
-      photoDisclosure: "Before sending, cover personal information, card or account numbers, and passwords. The photo will be sent to AWS (Amazon Bedrock) to read the text.",
+      photoDisclosure: "Before sending, cover personal information, card or account numbers, and passwords. The photo will be sent to AWS (Amazon Textract and Amazon Bedrock) to read the text.",
       sendPhoto: "Send photo for review",
       cancelPhoto: "Cancel photo",
       replacePhoto: "Choose another photo",
@@ -382,6 +420,27 @@ export const COPY: Record<Language, UiCopy> = {
       restartButton: "Check another message",
       familyShareHeader: (title, risk) =>
         `Clara Summary (test guide)\nCase: ${title}\nAlert level: ${risk}\nWhat to do now:`
+    },
+    result: {
+      photoTitle: "Photo result",
+      backToHome: "Back to start",
+      checklistHeading: "What to bring or keep handy",
+      seeSignalsAndMessage: "See signals and message",
+      dontUnderstand: "I don't understand this",
+      helpByRisk: {
+        high: "To verify, look for the phone number on your card or bill, or visit the official website you already know. Do not use the link in the message.",
+        medium: "To verify, look for the phone number on your card or bill, or visit the official website you already know. Do not use the link in the message.",
+        low: "No major warning signs were found. If you want to confirm the time or details, use the official phone number or website you already know."
+      },
+      listenGuide: "Listen to the guide",
+      stopAudio: "Stop audio",
+      loadingAudio: "Preparing audio...",
+      pollyDisclosure: "To generate speech, only this general guidance is sent to Amazon Polly; your message is not sent. If unavailable, your browser's voice is used when possible.",
+      savePdf: "Save this guide (PDF)",
+      copySteps: "Copy steps",
+      copiedVisible: "Steps copied.",
+      copyFailedVisible: "Could not copy automatically. Use Save this guide (PDF) instead.",
+      footerNote: "Clara points out warning signs. Confirm through an official channel before acting."
     },
     errors: {
       invalidFileType: "Only JPG or PNG photos are supported.",

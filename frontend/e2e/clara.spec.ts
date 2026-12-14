@@ -74,14 +74,22 @@ test.describe("Clara accessible E2E flows", () => {
     await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("main-heading");
     await page.keyboard.press("Tab");
     await expect(page.getByText("Ver señales y mensaje")).toBeFocused();
+    expect(await page.evaluate(() => document.activeElement ? getComputedStyle(document.activeElement).outlineStyle : "none")).not.toBe("none");
     await page.keyboard.press("Enter");
     await expect(page.locator("details").first()).toHaveAttribute("open", "");
     await page.keyboard.press("Tab");
     await expect(page.getByText("No entiendo esto")).toBeFocused();
+    expect(await page.evaluate(() => document.activeElement ? getComputedStyle(document.activeElement).outlineStyle : "none")).not.toBe("none");
     await page.keyboard.press("Enter");
-    await expect(page.getByText(/busca el teléfono en tu tarjeta o factura/i)).toBeVisible();
+    await expect(page.getByText(/teléfono que aparece detrás de tu tarjeta/i)).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Escuchar la guía" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /0,8×/ })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /^1×/ })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /1,25×/ })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Guardar esta guía (PDF)" })).toBeFocused();
     await page.keyboard.press("Enter");
@@ -90,7 +98,8 @@ test.describe("Clara accessible E2E flows", () => {
     await expect(page.getByRole("button", { name: "Copiar pasos" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("html")).toHaveAttribute("data-copied", "yes");
-    await page.getByRole("button", { name: "Revisar otro mensaje" }).focus();
+    await expect(page.getByText("Pasos copiados.")).toBeVisible();
+    await page.getByRole("button", { name: /^Volver al inicio$/i }).focus();
     await page.keyboard.press("Enter");
     await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("main-heading");
   });
@@ -114,6 +123,20 @@ test.describe("Clara accessible E2E flows", () => {
     expect(hcState).toEqual({ stored: "true", themeAttr: "high-contrast", bodyBg: "rgb(0, 0, 0)", btnBg: "rgb(250, 204, 21)", btnColor: "rgb(0, 0, 0)" });
     await expectZeroAxeViolations(page);
     await page.getByRole("button", { name: /SMS de cuenta bloqueada/i }).click();
+    const resultHcState = await page.evaluate(() => {
+      const btn = document.querySelector(".btn-primary");
+      const risk = document.querySelector(".risk-band--high");
+      return {
+        btnBg: btn ? getComputedStyle(btn).backgroundColor : null,
+        btnColor: btn ? getComputedStyle(btn).color : null,
+        riskBg: risk ? getComputedStyle(risk).backgroundColor : null
+      };
+    });
+    expect(resultHcState).toEqual({
+      btnBg: "rgb(250, 204, 21)",
+      btnColor: "rgb(0, 0, 0)",
+      riskBg: "rgb(0, 0, 0)"
+    });
     await expectZeroAxeViolations(page);
   });
 

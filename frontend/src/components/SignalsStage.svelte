@@ -1,37 +1,87 @@
 <script lang="ts">
   import type { UiCopy } from "../i18n/copy";
-  import type { GuidePlan, Language, SampleHighlight } from "../types/guide";
+  import { SPEECH_RATES } from "../lib/preferences";
+  import type { GuidePlan, Language, SampleHighlight, SpeakRate } from "../types/guide";
   import { createGuideExport, formatGuideExport, type GuideExport } from "../lib/guideExport";
+  import Icon from "./Icon.svelte";
   import RiskNotice from "./RiskNotice.svelte";
   import RecoveryNotice from "./RecoveryNotice.svelte";
 
-  let { copy, plan, language, isPhotoResult, exportData, isSpeaking, onListen, onAnnounce, onBack }: {
+  let {
+    copy,
+    plan,
+    language,
+    isPhotoResult,
+    exportData,
+    isSpeaking,
+    isSpeechLoading,
+    speechRate,
+    onChangeSpeechRate,
+    onListen,
+    onAnnounce,
+    onBack
+  }: {
     copy: UiCopy;
     plan: GuidePlan;
     language: Language;
     isPhotoResult: boolean;
     exportData: GuideExport | null;
     isSpeaking: boolean;
+    isSpeechLoading: boolean;
+    speechRate: SpeakRate;
+    onChangeSpeechRate: (rate: SpeakRate) => void;
     onListen: (text: string) => void;
     onAnnounce: (message: string) => void;
     onBack: () => void;
   } = $props();
 
+  let copyStatus = $state<"idle" | "copied" | "failed">("idle");
+
   const guidance = $derived(createGuideExport(plan.riskLevel, language, ""));
+  const actionItems = $derived(
+    !isPhotoResult && plan.recommendedActions.length > 0
+      ? plan.recommendedActions
+      : [...guidance.steps.items]
+  );
+  const checklistItems = $derived(
+    !isPhotoResult && plan.sourceType === "preset" ? plan.checklistRequirements : []
+  );
+  const showAvoidSection = $derived(plan.riskLevel !== "low" || isPhotoResult);
+  const localHelp = $derived.by(() => {
+    if (!isPhotoResult && plan.sourceType === "preset") {
+      const firstId = plan.steps[0]?.id;
+      const help = firstId ? plan.offlineStepHelp?.[firstId] : undefined;
+      if (help) {
+        return `${help.explanation} ${help.example}`.trim();
+      }
+    }
+    return copy.result.helpByRisk[plan.riskLevel];
+  });
   const speechText = $derived([
-    guidance.risk, guidance.reason, guidance.avoid.heading, ...guidance.avoid.items,
+    guidance.risk,
+    guidance.reason,
     ...(guidance.recovery ? [guidance.recovery.heading, ...guidance.recovery.items] : []),
-    guidance.steps.heading, ...guidance.steps.items
+    guidance.steps.heading,
+    ...guidance.steps.items,
+    guidance.avoid.heading,
+    ...guidance.avoid.items
   ].join(". "));
-  const photoTitle = $derived(language === "es" ? "Resultado de la foto" : "Photo result");
-  const title = $derived(isPhotoResult ? photoTitle : plan.title);
+  const title = $derived(isPhotoResult ? copy.result.photoTitle : plan.title);
+
+  $effect(() => {
+    plan.id;
+    language;
+    copyStatus = "idle";
+  });
 
   async function copyGuide() {
     if (!exportData) return;
     try {
       await navigator.clipboard.writeText(formatGuideExport(exportData));
+      copyStatus = "copied";
       onAnnounce(copy.plan.copiedAnnouncement);
     } catch {
+      copyStatus = "failed";
       onAnnounce(copy.plan.copyFailedAnnouncement);
     }
   }
@@ -52,62 +102,294 @@
     }
     return segments;
   }
+
   const messageSegments = $derived(plan.sampleMessage && !isPhotoResult
     ? splitHighlightedText(plan.sampleMessage.text, plan.sampleMessage.highlights) : []);
 </script>
 
-<section class="sheet result">
+<section class="sheet sheet--ruled result">
+  <div class="result-top-bar">
+    <button type="button" class="btn btn-subtle back-top-btn" onclick={onBack}>
+      <Icon name="back" />
+      <span>{copy.result.backToHome}</span>
+    </button>
+  </div>
+
   <h1 id="main-heading" tabindex="-1">{title}</h1>
+
   <RiskNotice level={plan.riskLevel} {language} />
+
   {#if plan.riskLevel !== "low"}
-    <RecoveryNotice {language} />
+    <RecoveryNotice {language} level={plan.riskLevel} />
   {/if}
-  <section aria-labelledby="result-actions">
+
+  <section class="result-section" aria-labelledby="result-actions">
     <h2 id="result-actions">{guidance.steps.heading}</h2>
-    <ol>
-      {#each guidance.steps.items as action}<li>{action}</li>{/each}
+    {#if !isPhotoResult && plan.riskSummary}
+      <p class="plain-copy result-summary">{plan.riskSummary}</p>
+    {/if}
+    <ol class="plan-list">
+      {#each actionItems as action, index}
+        <li class="action-item">
+          <span class="action-num-box" aria-hidden="true">{index + 1}</span>
+          <span class="action-text">{action}</span>
+        </li>
+      {/each}
     </ol>
-    <h3>{guidance.avoid.heading}</h3>
-    <ul>{#each guidance.avoid.items as item}<li>{item}</li>{/each}</ul>
+
+    {#if checklistItems.length > 0}
+      <div class="checklist-box">
+        <h3>{copy.result.checklistHeading}</h3>
+        <ul>
+          {#each checklistItems as item}
+            <li>{item}</li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
+
+    {#if showAvoidSection}
+      <h3 class="avoid-heading">{guidance.avoid.heading}</h3>
+      <ul class="avoid-list">
+        {#each guidance.avoid.items as item}
+          <li>{item}</li>
+        {/each}
+      </ul>
+    {/if}
   </section>
+
   {#if !isPhotoResult && (plan.sampleMessage || plan.signalDetails?.length)}
-    <details>
-      <summary>{language === "es" ? "Ver señales y mensaje" : "See signals and message"}</summary>
-      {#if plan.signalDetails?.length}
-        <ol>{#each plan.signalDetails as signal}<li><strong>{signal.title}</strong> {signal.detail}</li>{/each}</ol>
-      {/if}
-      {#if plan.sampleMessage}
-        <p>{plan.sourceType === "preset" ? copy.signals.sampleMessageHeader : copy.signals.pastedMessageHeader}</p>
-        <p class="evidence">{#each messageSegments as segment}{#if segment.signalIndex !== undefined}<mark>{segment.text}<sup>{segment.signalIndex}</sup></mark>{:else}{segment.text}{/if}{/each}</p>
-        <p>{plan.sampleMessage.sender}</p>
-      {/if}
+    <details class="result-details">
+      <summary><Icon name="look" />{copy.result.seeSignalsAndMessage}</summary>
+      <div class="details-body">
+        {#if plan.signalDetails?.length}
+          <ol class="signals-detail-list">
+            {#each plan.signalDetails as signal}
+              <li><strong>{signal.title}:</strong> {signal.detail}</li>
+            {/each}
+          </ol>
+        {/if}
+        {#if plan.sampleMessage}
+          <p class="evidence-header">
+            {plan.sourceType === "preset" ? copy.signals.sampleMessageHeader : copy.signals.pastedMessageHeader}
+          </p>
+          <p class="evidence">
+            {#each messageSegments as segment}{#if segment.signalIndex !== undefined}<mark>{segment.text}<sup>{segment.signalIndex}</sup></mark>{:else}{segment.text}{/if}{/each}
+          </p>
+          <p class="hint-copy">{plan.sampleMessage.sender}</p>
+        {/if}
+      </div>
     </details>
   {/if}
-  <details>
-    <summary>{language === "es" ? "No entiendo esto" : "I don't understand this"}</summary>
-    <p>{language === "es" ? "Para verificar, busca el teléfono en tu tarjeta o factura, o entra al sitio oficial que ya conoces. No uses el enlace del mensaje." : "To verify, look for the phone number on your card or bill, or visit the official website you already know. Do not use the link in the message."}</p>
+
+  <details class="result-details">
+    <summary><Icon name="help" />{copy.result.dontUnderstand}</summary>
+    <div class="details-body">
+      <p class="plain-copy">{localHelp}</p>
+    </div>
   </details>
-  <div class="audio-actions">
-    <button type="button" class="btn btn-secondary" aria-pressed={isSpeaking} onclick={() => onListen(speechText)}>
-      {#if isSpeaking}{language === "es" ? "Detener audio" : "Stop audio"}{:else}{language === "es" ? "Escuchar la guía" : "Listen to the guide"}{/if}
-    </button>
-    <p>{language === "es" ? "Para generar la voz, se envía a Amazon Polly solo esta orientación general; no se envía tu mensaje. Si no está disponible, se usa la voz del navegador cuando sea posible." : "To generate speech, only this general guidance is sent to Amazon Polly; your message is not sent. If unavailable, your browser's voice is used when possible."}</p>
+
+  <section class="audio-actions" aria-label={copy.result.listenGuide}>
+    <div class="audio-controls-row">
+      <button
+        type="button"
+        class="btn btn-primary"
+        aria-pressed={isSpeaking}
+        aria-busy={isSpeechLoading}
+        disabled={isSpeechLoading}
+        onclick={() => onListen(speechText)}
+      >
+        <Icon name={isSpeaking ? "stop" : "sound"} />
+        <span>
+          {#if isSpeechLoading}
+            {copy.result.loadingAudio}
+          {:else if isSpeaking}
+            {copy.result.stopAudio}
+          {:else}
+            {copy.result.listenGuide}
+          {/if}
+        </span>
+      </button>
+
+      <div class="speed-control">
+        <span class="speed-label" id="voice-speed-label">{copy.speechRateLabel}</span>
+        <div class="lang-group" role="group" aria-labelledby="voice-speed-label">
+          {#each SPEECH_RATES as rate (rate)}
+            {@const option = copy.speechRateOptions[String(rate) as "0.8" | "1" | "1.25"]}
+            <button
+              type="button"
+              class="lang-btn"
+              aria-pressed={speechRate === rate}
+              onclick={() => onChangeSpeechRate(rate)}
+            >
+              {option.short}<span class="visually-hidden"> · {option.description}</span>
+            </button>
+          {/each}
+        </div>
+      </div>
+    </div>
+
+    <p class="hint-copy">{copy.result.pollyDisclosure}</p>
+  </section>
+
+  <div class="export-block">
+    <div class="export-actions">
+      <button type="button" class="btn btn-secondary" onclick={() => window.print()}>
+        <Icon name="print" />
+        <span>{copy.result.savePdf}</span>
+      </button>
+      <button type="button" class="btn btn-secondary" onclick={copyGuide}>
+        <Icon name="copy" />
+        <span>{copy.result.copySteps}</span>
+      </button>
+    </div>
+
+    {#if copyStatus === "copied"}
+      <p class="copy-feedback copy-feedback--ok">{copy.result.copiedVisible}</p>
+    {:else if copyStatus === "failed"}
+      <p class="copy-feedback copy-feedback--error" role="alert">{copy.result.copyFailedVisible}</p>
+    {/if}
   </div>
-  <div class="export-actions">
-    <button type="button" class="btn btn-secondary" onclick={() => window.print()}>{language === "es" ? "Guardar esta guía (PDF)" : "Save this guide (PDF)"}</button>
-    <button type="button" class="btn btn-secondary" onclick={copyGuide}>{language === "es" ? "Copiar pasos" : "Copy steps"}</button>
-  </div>
-  <p>{language === "es" ? "Clara te ayuda a detectar señales. Confirma por un canal oficial antes de actuar." : copy.footerDisclaimer}</p>
-  <button type="button" class="btn btn-secondary" onclick={onBack}>{copy.plan.restartButton}</button>
+
+  <p class="hint-copy result-disclaimer">{copy.result.footerNote}</p>
+
+  <button type="button" class="btn btn-secondary btn-full" onclick={onBack}>
+    <Icon name="back" />
+    <span>{copy.plan.restartButton}</span>
+  </button>
 </section>
 
 <style>
   .result { display: grid; gap: 1.5rem; }
-  .export-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .audio-actions { display: grid; gap: .5rem; justify-items: start; }
-  .result h1, .result h2, .result h3 { margin: 0 0 .5rem; }
-  .result p { margin: 0; }
-  li + li { margin-top: .6rem; }
-  summary { cursor: pointer; min-height: 3rem; font-weight: 700; }
-  .evidence { white-space: pre-wrap; overflow-wrap: anywhere; margin: .75rem 0; }
+  .result-top-bar { display: flex; justify-content: flex-start; }
+  .result-section { display: grid; gap: 0.75rem; }
+  .result h2, .avoid-heading { font-family: var(--font-serif); color: var(--color-ink); }
+  .result h2 { font-size: 1.45rem; line-height: 1.25; margin: 0.25rem 0 0; }
+  .result-summary { margin-top: 0; }
+  .avoid-heading { font-size: 1.15rem; line-height: 1.3; margin: 1.1rem 0 0; }
+  .avoid-list { padding-left: 1.35rem; margin: 0; display: grid; gap: 0.5rem; }
+  .checklist-box h3 { font-size: 1rem; font-weight: 800; color: var(--color-ink); margin-bottom: 0.45rem; }
+
+  .result-details {
+    border: 1.5px solid var(--color-hairline);
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+    padding: 0.25rem 1rem;
+  }
+  .result-details summary {
+    cursor: pointer;
+    min-height: 3rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    list-style: none;
+  }
+  .result-details summary::-webkit-details-marker { display: none; }
+  .result-details summary::after {
+    content: "";
+    margin-left: auto;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 140ms ease;
+  }
+  .result-details[open] summary::after { transform: rotate(-135deg); }
+  .details-body {
+    padding: 0.35rem 0 0.9rem;
+    border-top: 1px solid var(--color-hairline);
+    display: grid;
+    gap: 0.65rem;
+  }
+  .signals-detail-list { padding-left: 1.25rem; display: grid; gap: 0.45rem; margin: 0; }
+  .evidence-header { font-size: 0.88rem; font-weight: 700; color: var(--color-stone); margin: 0.25rem 0 0; }
+  .evidence {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--color-bubble);
+    color: var(--color-ink);
+    line-height: 1.6;
+  }
+  .evidence :global(mark) {
+    background: var(--color-high-mark);
+    color: var(--color-high-ink);
+    padding: 0.05rem 0.25rem;
+    border-bottom: 2px solid var(--color-high);
+  }
+  .evidence :global(mark sup) {
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-left: 0.15rem;
+  }
+
+  .audio-actions { display: grid; gap: 0.65rem; }
+  .audio-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  .speed-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .speed-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-stone);
+  }
+
+  .export-block { display: grid; gap: 0.55rem; }
+  .export-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .copy-feedback {
+    font-size: 0.94rem;
+    font-weight: 700;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.35rem;
+    width: fit-content;
+  }
+  .copy-feedback--ok {
+    background: var(--color-low-soft);
+    color: var(--color-low);
+    border: 1px solid var(--color-low);
+  }
+  .copy-feedback--error {
+    background: var(--color-high-soft);
+    color: var(--color-high-ink);
+    border: 1px solid var(--color-high);
+  }
+  .result-disclaimer { margin-top: 0; }
+
+  :global(html[data-theme="high-contrast"]) .result-details {
+    border: 2px solid #ffffff;
+    background: #000000;
+  }
+  :global(html[data-theme="high-contrast"]) .evidence {
+    border: 2px solid #ffffff;
+  }
+  :global(html[data-theme="high-contrast"]) .evidence :global(mark) {
+    border-bottom: 3px solid #fca5a5;
+    font-weight: 700;
+  }
+  :global(html[data-theme="high-contrast"]) .copy-feedback--ok,
+  :global(html[data-theme="high-contrast"]) .copy-feedback--error {
+    background: #000000;
+    border-width: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .audio-controls-row .btn,
+    .export-actions .btn,
+    .back-top-btn {
+      width: 100%;
+    }
+  }
 </style>

@@ -16,4 +16,12 @@ describe("RecoveryNotice", () => {
     expect(container.querySelector("[role='alert']")).toBeNull();
     expect(container.querySelector("button, a, input, [tabindex]")).toBeNull();
   });
+
+  it("applies distinct level class for high and medium risk", () => {
+    const high = render(RecoveryNotice, { language: "es", level: "high" });
+    expect(high.container.querySelector("section.recovery--high")).toBeInTheDocument();
+
+    const medium = render(RecoveryNotice, { language: "es", level: "medium" });
+    expect(medium.container.querySelector("section.recovery--medium")).toBeInTheDocument();
+  });
 });

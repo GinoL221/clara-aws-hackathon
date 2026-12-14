@@ -44,4 +44,29 @@ describe("safe guide export", () => {
       expect(printed).toContain(line);
     }
   });
+
+  it("uses accurate titles per source, keeps routine low-risk wording, and includes brand & risk SVGs in PrintGuide", () => {
+    const preset = createGuideExport("high", "es", "14/12/2026", { source: "preset", presetTitle: "SMS de cuenta bloqueada" });
+    expect(preset.title).toBe("SMS de cuenta bloqueada");
+    expect(preset.isSample).toBe(true);
+    expect(preset.level).toBe("high");
+
+    const pasted = createGuideExport("medium", "es", "14/12/2026", { source: "paste" });
+    expect(pasted.title).toBe("Guía para revisar un mensaje");
+    expect(pasted.isSample).toBe(false);
+    expect(formatGuideExport(pasted)).not.toContain("Guía de prueba");
+
+    const uploaded = createGuideExport("low", "en", "14/12/2026", { source: "upload" });
+    expect(uploaded.title).toBe("Photo check guide");
+    expect(uploaded.isSample).toBe(false);
+    expect(uploaded.avoid.items.join(" ")).not.toMatch(/passwords, codes or card details/i);
+
+    const { container } = render(PrintGuide, { data: pasted });
+    const article = container.querySelector("article")!;
+    expect(article.querySelector("header svg")).not.toBeNull();
+    expect(article.querySelector(".risk svg[aria-hidden='true']")).not.toBeNull();
+    const printed = article.textContent!.replace(/\s+/g, " ");
+    expect(printed.indexOf(pasted.recovery!.heading)).toBeLessThan(printed.indexOf(pasted.steps.heading));
+    expect(printed.indexOf(pasted.steps.heading)).toBeLessThan(printed.indexOf(pasted.avoid.heading));
+  });
 });

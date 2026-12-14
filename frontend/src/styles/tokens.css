@@ -20,15 +20,16 @@
   --color-divider-lavender: #ddd3f5;
 
   /* Signal tokens (never used for brand or actions) */
-  --color-high: #9a3412;
-  --color-high-ink: #7c2d12;
-  --color-high-soft: #fff1ea;
-  --color-high-mark: #ffe2d3;
+  --color-high: #b91c1c;
+  --color-high-ink: #991b1b;
+  --color-high-soft: #fef2f2;
+  --color-high-mark: #fee2e2;
   --color-high-on-badge: #ffffff;
 
-  --color-medium: #92400e;
+  --color-medium: #78350f;
+  --color-medium-border: #b45309;
   --color-medium-bg: #fef3c7;
-  --color-medium-on-badge: #92400e;
+  --color-medium-on-badge: #78350f;
 
   --color-low: #3f6212;
   --color-low-soft: #f2f7ea;
@@ -111,6 +112,7 @@ html[data-theme="high-contrast"] {
   --color-high-on-badge: #000000;
 
   --color-medium: #fde68a;
+  --color-medium-border: #fde68a;
   --color-medium-bg: #000000;
   --color-medium-on-badge: #fde68a;
 
@@ -124,7 +126,7 @@ html[data-theme="high-contrast"] {
 
   --focus-color: #facc15;
   --focus-width: 4px;
-  --focus-offset: 4px;
+  --focus-offset: 5px;
 
   --linen-texture: none;
   --sheet-shadow: none;

@@ -60,7 +60,9 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     await user.type(screen.getByLabelText(/Pega aquí el texto/i), "clave secreto-sintetico bit.ly/prueba");
     await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
     expect(screen.getByText(/Amazon Polly.*orientación general/i)).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /Velocidad de voz/i })).toBeInTheDocument();
+    const speedGroup = screen.getByRole("group", { name: /Velocidad de voz/i });
+    expect(speedGroup).toBeInTheDocument();
+    expect(screen.getByRole("banner")).not.toContainElement(speedGroup);
     await user.click(screen.getByText("No entiendo esto"));
     expect(screen.getByText(/busca el teléfono en tu tarjeta o factura/i)).toBeVisible();
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -163,10 +165,11 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     expect(window.localStorage.getItem("clara:fontScale")).toBe("2");
   });
 
-  it("selects and persists the voice speed 0.8x / 1x / 1.25x (RF-11)", async () => {
+  it("selects and persists the voice speed 0.8x / 1x / 1.25x (RF-11) on the result screen", async () => {
     const user = userEvent.setup();
     const { container } = render(App);
 
+    await user.click(screen.getByRole("button", { name: /SMS de cuenta bloqueada/i }));
     const group = screen.getByRole("group", { name: /Velocidad de voz/i });
     const slow = screen.getByRole("button", { name: /0,8×/ });
     const normal = screen.getByRole("button", { name: /^1×/ });
@@ -184,6 +187,75 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     await user.click(slow);
     expect(window.localStorage.getItem("clara:speechRate")).toBe("0.8");
     await expectNoAxeViolations(container);
+  });
+
+  it("removes floating HC pill, unifies risk labels, shows specific medical preset actions & tailored help, discloses Textract+Bedrock, shows copy/audio feedback, re-translates pasted text, and returns via top back button", async () => {
+    const user = userEvent.setup();
+    const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    let resolveSpeech!: () => void;
+    speechMock.playText.mockImplementationOnce(
+      async (_text: string, _lang: string, callbacks: { onStart: (fallback: boolean) => void }) =>
+        new Promise<void>((resolve) => {
+          resolveSpeech = () => {
+            callbacks.onStart(false);
+            resolve();
+          };
+        })
+    );
+
+    const { container } = render(App);
+
+    // Unified risk labels on Home preset cards (F5)
+    expect(screen.getByText("Peligro")).toBeInTheDocument();
+    expect(screen.getByText("Cuidado")).toBeInTheDocument();
+    expect(screen.getByText("Trámite habitual")).toBeInTheDocument();
+
+    // No floating .hc-status-pill in High Contrast (F2)
+    await user.click(screen.getByRole("button", { name: /Alto contraste/i }));
+    expect(container.querySelector(".hc-status-pill")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Alto contraste/i }));
+
+    // Photo disclosure mentions Textract and Bedrock (RNF-23 / RNF-25)
+    const create = vi.fn(() => "blob:synthetic");
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }));
+    await user.upload(container.querySelector('input[type="file"]')!, new File(["test"], "synthetic.png", { type: "image/png" }));
+    expect(screen.getByText(/Amazon Textract/i)).toBeInTheDocument();
+    expect(screen.getByText(/Amazon Bedrock/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Cancelar foto/i }));
+    vi.unstubAllGlobals();
+
+    // Routine medical preset renders case-specific actions, checklist, and tailored help (F1, F8)
+    await user.click(screen.getByRole("button", { name: /Turno médico de prueba/i }));
+    expect(screen.getByText(/Llega 15 minutos antes a Av\. Central 450/i)).toBeInTheDocument();
+    expect(screen.getByText("Documento de identidad")).toBeInTheDocument();
+    await user.click(screen.getByText("No entiendo esto"));
+    expect(screen.queryByText(/No uses el enlace del mensaje/i)).not.toBeInTheDocument();
+
+    // Visible copy feedback (F10)
+    await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
+    expect(screen.getByText("Pasos copiados.")).toBeVisible();
+
+    // Loading state while awaiting speech synthesis (F10)
+    await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
+    expect(screen.getByRole("button", { name: /Preparando audio/i })).toHaveAttribute("aria-busy", "true");
+    resolveSpeech();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Detener audio" })).toBeInTheDocument());
+
+    // Top back button returns to Home (F12)
+    await user.click(screen.getByRole("button", { name: /^Volver al inicio$/i }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Sube una foto o pega/i);
+
+    // Pasted text re-translates signals when toggling language (F16)
+    await user.click(screen.getByRole("button", { name: "Pegar texto" }));
+    await user.type(screen.getByLabelText(/Pega aquí el texto/i), "Urgente: cuenta bloqueada bit.ly/test");
+    await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
+    expect(screen.getByText("Peligro", { selector: "strong" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
+    expect(screen.getByText("Danger", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What to do now" })).toBeInTheDocument();
+    expect(screen.getByText(/Shortened link hides the real destination/i)).toBeInTheDocument();
+    clipboard.mockRestore();
   });
 
   it("analyzes pasted text locally and flows to action plan", async () => {

@@ -33,8 +33,25 @@
   let stage = $state<AppStage>("home");
   let activePlan = $state<GuidePlan | null>(null);
   let isPhotoResult = $state(false);
+  let pastedRawText = $state<string | null>(null);
   let resultDate = $state<Date | null>(null);
-  const exportData = $derived(activePlan && resultDate ? createGuideExport(activePlan.riskLevel, prefs.language, resultDate.toLocaleDateString(prefs.language === "es" ? "es-AR" : "en-US")) : null);
+  const exportData = $derived(
+    activePlan && resultDate
+      ? createGuideExport(
+          activePlan.riskLevel,
+          prefs.language,
+          resultDate.toLocaleDateString(prefs.language === "es" ? "es-AR" : "en-US"),
+          {
+            source: isPhotoResult
+              ? "upload"
+              : activePlan.sourceType === "preset"
+                ? "preset"
+                : "paste",
+            presetTitle: activePlan.sourceType === "preset" ? activePlan.title : undefined
+          }
+        )
+      : null
+  );
   let stepIndex = $state(0);
   let answers = $state<Record<string, string | boolean>>({});
   let openHelpOnStep = $state(false);
@@ -43,6 +60,7 @@
   let uploadError = $state<string | null>(null);
 
   let isSpeaking = $state(false);
+  let isSpeechLoading = $state(false);
   let helpResult = $state<ExplainStepResponse | null>(null);
   let helpIsOfflineFallback = $state(false);
   let isHelpLoading = $state(false);
@@ -71,8 +89,21 @@
     }
   });
 
+  const handlePopState = () => {
+    if (stage !== "home") {
+      resetToHome();
+    }
+  };
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("popstate", handlePopState);
+  }
+
   onDestroy(() => {
     speech.stop();
+    if (typeof window !== "undefined") {
+      window.removeEventListener("popstate", handlePopState);
+    }
   });
 
   function focusMainHeading() {
@@ -91,6 +122,7 @@
   function stopSpeech() {
     speech.stop();
     isSpeaking = false;
+    isSpeechLoading = false;
   }
 
   async function handleToggleListen(text: string) {
@@ -100,17 +132,25 @@
       return;
     }
 
-    await speech.playText(text, prefs.language, {
-      onStart: (usedFallback) => {
-        isSpeaking = true;
-        announce(
-          usedFallback ? copy.speech.fallbackAnnouncement : copy.speech.playingAnnouncement
-        );
-      },
-      onEnd: () => {
-        isSpeaking = false;
-      }
-    }, prefs.speechRate);
+    if (isSpeechLoading) return;
+    isSpeechLoading = true;
+    try {
+      await speech.playText(text, prefs.language, {
+        onStart: (usedFallback) => {
+          isSpeechLoading = false;
+          isSpeaking = true;
+          announce(
+            usedFallback ? copy.speech.fallbackAnnouncement : copy.speech.playingAnnouncement
+          );
+        },
+        onEnd: () => {
+          isSpeechLoading = false;
+          isSpeaking = false;
+        }
+      }, prefs.speechRate);
+    } finally {
+      isSpeechLoading = false;
+    }
   }
 
   function handleChangeSpeechRate(rate: SpeakRate) {
@@ -130,6 +170,8 @@
       if (translated) {
         activePlan = translated;
       }
+    } else if (activePlan && !isPhotoResult && pastedRawText !== null) {
+      activePlan = buildPlanFromPastedText(pastedRawText, nextLang);
     }
   }
 
@@ -145,30 +187,56 @@
     prefs = { ...prefs, fontScale: Math.min(2, prefs.fontScale + 1) as FontScale };
   }
 
-  function startGuideWithPlan(plan: GuidePlan) {
+  function startGuideWithPlan(plan: GuidePlan, rawPastedText: string | null = null) {
+    const wasHome = stage === "home";
     stopSpeech();
     uploadError = null;
     activePlan = plan;
     resultDate = new Date();
     isPhotoResult = false;
+    pastedRawText = rawPastedText;
     stepIndex = 0;
     answers = {};
     openHelpOnStep = false;
     helpResult = null;
     helpIsOfflineFallback = false;
     stage = "signals";
+    if (wasHome && typeof window !== "undefined") {
+      try {
+        window.history.pushState({ claraStage: "signals" }, "");
+      } catch {
+        // Ignore history restrictions in constrained environments
+      }
+    }
     focusMainHeading();
   }
 
-  function handleGoHome() {
+  function resetToHome() {
     stopSpeech();
     stage = "home";
     activePlan = null;
+    isPhotoResult = false;
+    pastedRawText = null;
     stepIndex = 0;
     answers = {};
     openHelpOnStep = false;
     helpResult = null;
     focusMainHeading();
+  }
+
+  function handleGoHome() {
+    const hadSignalHistory =
+      stage !== "home" &&
+      typeof window !== "undefined" &&
+      window.history.state?.claraStage === "signals";
+    resetToHome();
+    if (hadSignalHistory) {
+      try {
+        window.history.back();
+      } catch {
+        // Ignore history restrictions in constrained environments
+      }
+    }
   }
 
   async function handleSelectImageFile(file: File) {
@@ -209,7 +277,7 @@
 
   function handleSubmitPastedText(text: string) {
     const plan = buildPlanFromPastedText(text, prefs.language);
-    startGuideWithPlan(plan);
+    startGuideWithPlan(plan, text);
   }
 
   async function handleRequestHelp(step: GuideStep, question?: string) {
@@ -254,13 +322,11 @@
     language={prefs.language}
     highContrast={prefs.highContrast}
     fontScale={prefs.fontScale}
-    speechRate={prefs.speechRate}
     onGoHome={handleGoHome}
     onChangeLanguage={handleChangeLanguage}
     onToggleHighContrast={handleToggleHighContrast}
     onDecreaseFont={handleDecreaseFont}
     onIncreaseFont={handleIncreaseFont}
-    onChangeSpeechRate={handleChangeSpeechRate}
   />
 
   <main class="container">
@@ -283,6 +349,9 @@
         {isPhotoResult}
         {exportData}
         {isSpeaking}
+        {isSpeechLoading}
+        speechRate={prefs.speechRate}
+        onChangeSpeechRate={handleChangeSpeechRate}
         onListen={handleToggleListen}
         onAnnounce={announce}
         onBack={handleGoHome}
@@ -348,11 +417,5 @@
       />
     {/if}
   </main>
-
-  {#if prefs.highContrast}
-    <div class="hc-status-pill" aria-hidden="true">
-      {copy.highContrastBadge}
-    </div>
-  {/if}
 </div>
 {#if exportData && stage === "signals"}<PrintGuide data={exportData} />{/if}

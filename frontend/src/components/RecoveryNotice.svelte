@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Language } from "../types/guide";
 
-  let { language }: { language: Language } = $props();
+  let { language, level = "high" }: { language: Language; level?: "high" | "medium" } = $props();
   const titleId = $props.id();
   const content = {
     es: {
@@ -28,13 +28,13 @@
   let text = $derived(content[language]);
 </script>
 
-<section class="recovery" aria-labelledby={titleId}>
-  <header>
+<section class={`recovery recovery--${level}`} aria-labelledby={titleId}>
+  <div class="recovery__header">
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <circle cx="12" cy="12" r="9.5" /><path d="M12 6.5v7" /><path d="M12 17h.01" stroke-width="3" />
     </svg>
     <h2 id={titleId}>{text.title}</h2>
-  </header>
+  </div>
   <div class="recovery__body">
     <p class="intro">{text.intro}</p>
     {#each text.paths as path}
@@ -48,8 +48,10 @@
 </section>
 
 <style>
-  .recovery { border: 3px solid #b91c1c; border-radius: .35rem; background: #fff; color: #1c1917; overflow-wrap: anywhere; font-family: var(--font-sans, sans-serif); }
-  header { display: flex; align-items: start; gap: .6rem; padding: .7rem .9rem; background: #b91c1c; color: #fff; }
+  .recovery { border: 2px solid #b91c1c; border-radius: .35rem; background: #fff; color: #1c1917; overflow-wrap: anywhere; font-family: var(--font-sans, sans-serif); }
+  .recovery__header { display: flex; align-items: start; gap: .6rem; padding: .7rem .9rem; background: #fef2f2; color: #991b1b; border-bottom: 2px solid #b91c1c; }
+  .recovery--medium { border-color: #b45309; }
+  .recovery--medium .recovery__header { background: #fef3c7; color: #78350f; border-bottom-color: #b45309; }
   svg { flex: none; width: 1.5rem; height: 1.5rem; }
   h2 { margin: 0; font: 700 1.08rem/1.3 var(--font-serif, serif); }
   .recovery__body { padding: .8rem .9rem 1rem; }
@@ -58,10 +60,10 @@
   .path { margin-top: .85rem; }
   h3 { margin: 0 0 .15rem; font-size: 1rem; line-height: 1.3; }
   .footer { margin-top: 1rem; }
-  :global(html[data-theme="high-contrast"]) .recovery { border-color: #facc15; background: #000; color: #fff; }
-  :global(html[data-theme="high-contrast"]) header { background: #facc15; color: #000; }
+  :global(html[data-theme="high-contrast"]) .recovery { border-color: #fff; background: #000; color: #fff; }
+  :global(html[data-theme="high-contrast"]) .recovery__header { background: #000; color: #facc15; border-bottom: 2px solid #facc15; }
   @media (forced-colors: active) {
     .recovery { forced-color-adjust: auto; border-color: CanvasText; }
-    header { border-bottom: 2px solid CanvasText; }
+    .recovery__header { border-bottom: 2px solid CanvasText; }
   }
 </style>

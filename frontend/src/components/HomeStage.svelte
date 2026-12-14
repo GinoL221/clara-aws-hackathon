@@ -128,74 +128,85 @@
       }}
     />
 
-    <div class="actions-row">
-      <button
-        bind:this={choosePhotoEl}
-        type="button"
-        class="btn btn-primary"
-        aria-disabled={isUploading}
-        onclick={() => {
-          if (!isUploading) handleOpenFilePicker();
-        }}
-      >
-        <Icon name="photo" />
-        <span>{copy.home.choosePhoto}</span>
-      </button>
+    {#if !(selectedFile && previewUrl)}
+      <div class="actions-row">
+        <button
+          bind:this={choosePhotoEl}
+          type="button"
+          class="btn btn-primary"
+          aria-disabled={isUploading}
+          onclick={() => {
+            if (!isUploading) handleOpenFilePicker();
+          }}
+        >
+          <Icon name="photo" />
+          <span>{copy.home.choosePhoto}</span>
+        </button>
 
-      <button
-        type="button"
-        class="btn btn-secondary"
-        aria-expanded={showPasteForm}
-        aria-controls="paste-text-form"
-        onclick={handleTogglePaste}
-      >
-        <Icon name="paste" />
-        <span>{copy.home.pasteText}</span>
-      </button>
-    </div>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          aria-expanded={showPasteForm}
+          aria-controls="paste-text-form"
+          onclick={handleTogglePaste}
+        >
+          <Icon name="paste" />
+          <span>{copy.home.pasteText}</span>
+        </button>
+      </div>
 
-    <p class="hint-copy">{copy.home.uploadHint}</p>
+      <p class="hint-copy">{copy.home.uploadHint}</p>
+    {/if}
 
     {#if selectedFile && previewUrl}
-      <section aria-label={copy.home.photoPreview}>
-        <img src={previewUrl} alt={copy.home.photoPreview} width="200" />
+      <section class="photo-preview-card" aria-label={copy.home.photoPreview}>
+        <img src={previewUrl} alt={copy.home.photoPreview} class="photo-preview-img" width="200" />
         <p class="plain-copy">{copy.home.photoDisclosure}</p>
         <div class="actions-row">
           <button bind:this={sendPhotoEl} type="button" class="btn btn-primary" disabled={isUploading} onclick={() => {
             if (selectedFile && !isUploading) onSelectImageFile(selectedFile);
-          }}>{copy.home.sendPhoto}</button>
+          }}>
+            <Icon name="photo" />
+            <span>{copy.home.sendPhoto}</span>
+          </button>
           <button type="button" class="btn btn-secondary" disabled={isUploading} onclick={handleOpenFilePicker}>{copy.home.replacePhoto}</button>
           <button type="button" class="btn btn-subtle" disabled={isUploading} onclick={() => {
             clearPhoto();
-            choosePhotoEl?.focus();
+            window.setTimeout(() => choosePhotoEl?.focus(), 0);
           }}>{copy.home.cancelPhoto}</button>
         </div>
       </section>
     {/if}
 
-    <div
-      class={`dropzone${isDragging ? " is-dragging" : ""}`}
-      role="region"
-      aria-label={copy.home.dropzoneHint}
-      ondragover={(event) => {
-        event.preventDefault();
-        isDragging = true;
-      }}
-      ondragleave={() => {
-        isDragging = false;
-      }}
-      ondrop={handleDrop}
-    >
-      <p class="hint-copy" style="margin-top: 0">
-        {copy.home.dropzoneHint}
-      </p>
-      {#if isUploading}
-        <div role="status" aria-live="polite">
-          <p class="plain-copy">{copy.home.analyzingPhoto}</p>
-          <progress class="upload-progress" aria-label={copy.home.analyzingPhoto}></progress>
-        </div>
-      {/if}
-    </div>
+    {#if isUploading}
+      <div class="status-banner" role="status" aria-live="polite">
+        <p class="plain-copy" style="margin-top: 0">{copy.home.analyzingPhoto}</p>
+        <progress class="upload-progress" aria-label={copy.home.analyzingPhoto}></progress>
+      </div>
+    {/if}
+
+    {#if !(selectedFile && previewUrl)}
+      <button
+        type="button"
+        class={`dropzone${isDragging ? " is-dragging" : ""}`}
+        aria-label={copy.home.dropzoneHint}
+        onclick={() => {
+          if (!isUploading) handleOpenFilePicker();
+        }}
+        ondragover={(event) => {
+          event.preventDefault();
+          isDragging = true;
+        }}
+        ondragleave={() => {
+          isDragging = false;
+        }}
+        ondrop={handleDrop}
+      >
+        <span class="hint-copy" style="margin-top: 0">
+          {copy.home.dropzoneHint}
+        </span>
+      </button>
+    {/if}
 
     {#if uploadError}
       <div class="status-banner status-banner--error" role="alert">
@@ -294,8 +305,8 @@
             <Icon name={cardIconName(preset.cardIcon)} />
           </span>
         </div>
-        <h3>{preset.title}</h3>
-        <p>{preset.cardSummary ?? preset.summary}</p>
+        <span class="practice-card-title">{preset.title}</span>
+        <span class="practice-card-desc">{preset.cardSummary ?? preset.summary}</span>
         <span class="practice-card-cta">{copy.home.openSampleCta}</span>
       </button>
     {/each}
