@@ -69,13 +69,13 @@ test.describe("Clara accessible E2E flows", () => {
     await page.goto("/");
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => document.activeElement ? getComputedStyle(document.activeElement).outlineStyle : "none")).not.toBe("none");
-    await page.getByRole("button", { name: /SMS de cuenta bloqueada/i }).focus();
+    await page.getByRole("button", { name: /Aviso de paquete retenido/i }).focus();
     await page.keyboard.press("Enter");
     await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("main-heading");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "No esperaba este mensaje" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByText(/puedes ignorarlo, borrarlo y bloquear al remitente/i)).toBeVisible();
+    await expect(page.getByText(/Pasos si no lo esperabas/i)).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Sí, esperaba un aviso o envío parecido" })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -89,7 +89,7 @@ test.describe("Clara accessible E2E flows", () => {
     await expect(page.getByText("No entiendo esto")).toBeFocused();
     expect(await page.evaluate(() => document.activeElement ? getComputedStyle(document.activeElement).outlineStyle : "none")).not.toBe("none");
     await page.keyboard.press("Enter");
-    await expect(page.getByText(/teléfono que aparece detrás de tu tarjeta/i)).toBeVisible();
+    await expect(page.getByText(/direcciones inventadas como envio-rapido\.info/i)).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Escuchar la guía" })).toBeFocused();
     await page.keyboard.press("Tab");
