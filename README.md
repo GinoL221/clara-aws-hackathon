@@ -203,6 +203,10 @@ cd frontend && VITE_API_URL=http://localhost:<puerto> npm run dev
 └── plan.md              # Plan de ejecución por fases
 ```
 
+## Licencia
+
+Distribuido bajo la licencia [MIT](LICENSE).
+
 ---
 
 Hecho para el **Hackathon AWS desde Cero 2026 — Reto Impacto social**.
