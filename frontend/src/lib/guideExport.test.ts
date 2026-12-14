@@ -110,5 +110,31 @@ describe("safe guide export", () => {
       evidence: { signalCodes: [], flaggedDomains: [] }
     });
     expect(emptyEvidence.signals).toBeNull();
+    expect(emptyEvidence.steps.items).toHaveLength(2);
+  });
+
+  it("prepends up to 2 concrete closed-catalog steps matching detected signalCodes for family sharing", () => {
+    const data = createGuideExport("high", "es", "14/12/2026", {
+      source: "paste",
+      evidence: {
+        signalCodes: ["SENSITIVE_DATA_REQUEST", "IMPERSONATION_OR_LURE", "URL_SHORTENER"],
+        flaggedDomains: ["bit.ly"]
+      }
+    });
+
+    expect(data.steps.items.length).toBe(4);
+    expect(data.steps.items[0]).toMatch(/códigos de 6 dígitos|acceso remoto/i);
+    expect(data.steps.items[1]).toMatch(/familiar|entidad|número anterior/i);
+
+    const text = formatGuideExport(data);
+    expect(text).toContain(data.steps.items[0]!);
+    expect(text).toContain(data.steps.items[1]!);
+
+    const { container } = render(PrintGuide, { data });
+    const printed = container.querySelector("article")!.textContent!.replace(/\s+/g, " ");
+    expect(printed).toContain(data.steps.items[0]!);
+    expect(printed.indexOf(data.recovery!.heading)).toBeLessThan(
+      printed.indexOf(data.steps.heading)
+    );
   });
 });

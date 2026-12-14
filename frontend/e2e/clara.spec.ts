@@ -160,7 +160,7 @@ test.describe("Clara accessible E2E flows", () => {
       await page.keyboard.press("Tab");
       expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
     }
-    await page.getByRole("button", { name: /SMS de cuenta bloqueada/i }).click();
+    await page.getByRole("button", { name: /Aviso de paquete retenido/i }).click();
     await page.getByRole("button", { name: "No esperaba este mensaje" }).click();
     await expectNoOverflowAndLargeTargets(page);
   });

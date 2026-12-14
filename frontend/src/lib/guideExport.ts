@@ -48,6 +48,57 @@ function sanitizeFlaggedDomain(raw: string): string | null {
   }
 }
 
+const SIGNAL_ACTION_STEPS: Record<Language, Record<ScamSignalCode, string>> = {
+  es: {
+    URL_SHORTENER: "No abras el enlace acortado ni reenvíes el link a otras personas.",
+    SUSPICIOUS_URL: "No abras el enlace del mensaje; busca la página oficial por tu cuenta.",
+    SENSITIVE_DATA_REQUEST:
+      "No entregues claves, códigos de 6 dígitos ni instales aplicaciones de acceso remoto.",
+    IMPERSONATION_OR_LURE:
+      "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+    ARTIFICIAL_URGENCY:
+      "Ignora el apuro o amenaza de bloqueo: las entidades reales no te obligan a pagar en minutos."
+  },
+  en: {
+    URL_SHORTENER: "Do not open the shortened link or forward it to others.",
+    SUSPICIOUS_URL: "Do not open the link in the message; look up the official site on your own.",
+    SENSITIVE_DATA_REQUEST:
+      "Never share passwords, 6-digit codes, or install remote-access apps.",
+    IMPERSONATION_OR_LURE:
+      "If they claim to be family or an agency, call their previous trusted number first.",
+    ARTIFICIAL_URGENCY:
+      "Ignore the deadline threat: real organizations do not force you to pay within minutes."
+  }
+};
+
+function buildStepsSection(
+  level: RiskLevel,
+  language: Language,
+  evidence?: PhotoEvidence
+): Section {
+  const base = copy[language].stepsByRisk[level];
+  if (!evidence || evidence.signalCodes.length === 0) {
+    return base;
+  }
+
+  const extraSteps: string[] = [];
+  const seen = new Set<string>();
+  for (const code of evidence.signalCodes) {
+    if (!VALID_SIGNAL_CODES.has(code)) continue;
+    const step = SIGNAL_ACTION_STEPS[language][code];
+    if (!seen.has(step)) {
+      seen.add(step);
+      extraSteps.push(step);
+      if (extraSteps.length >= 2) break;
+    }
+  }
+
+  return {
+    heading: base.heading,
+    items: [...extraSteps, ...base.items]
+  };
+}
+
 function buildSignalsSection(language: Language, evidence?: PhotoEvidence): Section | null {
   if (!evidence) return null;
   const catalog = COPY[language].result.photoSignals;
@@ -250,7 +301,7 @@ export function createGuideExport(
     signals: buildSignalsSection(language, options?.evidence),
     avoid: words.avoidByRisk[level],
     recovery: level === "low" ? null : words.recovery,
-    steps: words.stepsByRisk[level],
+    steps: buildStepsSection(level, language, options?.evidence),
     footer: words.footer
   };
 }

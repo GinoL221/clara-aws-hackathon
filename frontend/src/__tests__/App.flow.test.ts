@@ -315,7 +315,7 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     clipboard.mockRestore();
   });
 
-  it("shows the optional closed-catalog question only on medium/high risk, refines guidance in memory, and never exports or stores the choice", async () => {
+  it("shows the optional closed-catalog question only on medium risk with real steps for all 3 options, and never exports or stores the choice", async () => {
     const user = userEvent.setup();
     const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     const { container } = render(App);
@@ -325,10 +325,16 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     expect(screen.queryByText(/¿Esperabas este mensaje o aviso\?/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^Volver al inicio$/i }));
 
-    // High risk: optional closed question shown without text/date inputs
+    // High risk: no optional question shown (guidance above already covers it)
     await user.click(screen.getByRole("button", { name: /SMS de cuenta bloqueada/i }));
+    expect(screen.queryByText(/¿Esperabas este mensaje o aviso\?/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Volver al inicio$/i }));
+
+    // Medium risk: optional closed question shown with helper text and real steps for all 3 options
+    await user.click(screen.getByRole("button", { name: /Aviso de paquete retenido/i }));
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.getByText(/¿Esperabas este mensaje o aviso\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/adaptar los pasos a tu situación/i)).toBeVisible();
     expect(screen.getByText("Opcional")).toBeInTheDocument();
 
     const noBtn = screen.getByRole("button", { name: "No esperaba este mensaje" });
@@ -337,28 +343,33 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
 
     await user.click(noBtn);
     expect(noBtn).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(/puedes ignorarlo, borrarlo y bloquear al remitente/i)).toBeVisible();
+    const adjustedNo = container.querySelector<HTMLElement>(".adjusted-guidance")!;
+    expect(within(adjustedNo).getByText(/Pasos si no lo esperabas/i)).toBeVisible();
+    expect(within(adjustedNo).getByText(/Bloquea el número o remitente/i)).toBeVisible();
 
     await user.click(yesBtn);
     expect(yesBtn).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText(/no uses el enlace ni el teléfono del mensaje/i)).toBeVisible();
+    const adjustedYes = container.querySelector<HTMLElement>(".adjusted-guidance")!;
+    expect(within(adjustedYes).getByText(/Pasos si sí esperabas algo parecido/i)).toBeVisible();
+    expect(within(adjustedYes).getByText(/app o el sitio oficial/i)).toBeVisible();
+
+    // Choosing "No sé" now provides concrete cautious steps too
+    await user.click(unsureBtn);
+    expect(unsureBtn).toHaveAttribute("aria-pressed", "true");
+    const adjustedUnsure = container.querySelector<HTMLElement>(".adjusted-guidance")!;
+    expect(within(adjustedUnsure).getByText(/Pasos si tienes dudas/i)).toBeVisible();
+    expect(within(adjustedUnsure).getByText(/persona de confianza/i)).toBeVisible();
 
     // PDF, clipboard, Polly, and localStorage must NEVER receive the user's choice
     const article = container.querySelector("article.print-guide")!;
-    expect(article.textContent).not.toContain("no uses el enlace ni el teléfono del mensaje");
-    expect(article.textContent).not.toContain("Sí, esperaba un aviso o envío parecido");
+    expect(article.textContent).not.toContain("Pasos si tienes dudas");
+    expect(article.textContent).not.toContain("Pasos si sí esperabas algo parecido");
     await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
-    expect(clipboard.mock.calls[0]![0]).not.toContain("Sí, esperaba un aviso o envío parecido");
-    expect(clipboard.mock.calls[0]![0]).not.toContain("no uses el enlace ni el teléfono del mensaje");
+    expect(clipboard.mock.calls[0]![0]).not.toContain("Pasos si tienes dudas");
     speechMock.playText.mockClear();
     await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
-    expect(speechMock.playText.mock.calls[0]![0]).not.toContain("Sí, esperaba un aviso o envío parecido");
+    expect(speechMock.playText.mock.calls[0]![0]).not.toContain("Pasos si tienes dudas");
     expect(Object.keys(window.localStorage).filter((k) => k.includes("expected"))).toEqual([]);
-
-    // Choosing "No sé" clears the adjustment
-    await user.click(unsureBtn);
-    expect(unsureBtn).toHaveAttribute("aria-pressed", "true");
-    expect(screen.queryByText(/no uses el enlace ni el teléfono del mensaje/i)).not.toBeInTheDocument();
     clipboard.mockRestore();
   });
 
@@ -394,18 +405,18 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
       );
       await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
 
-      // Pick optional closed question to ensure its answer stays private
-      await user.click(screen.getByRole("button", { name: "No esperaba este mensaje" }));
+      // High-risk pasted text should not clutter with optional question
+      expect(screen.queryByText(/¿Esperabas este mensaje o aviso\?/i)).not.toBeInTheDocument();
 
-      // Copy steps includes deterministic signal descriptions + bare domain, never path/raw text/choice
+      // Copy steps includes deterministic signal descriptions, tailored signal steps, + bare domain, never path/raw text
       await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
       const copiedText = clipboard.mock.calls[0]![0];
       expect(copiedText).toContain("Señales detectadas");
       expect(copiedText).toContain("Enlace acortado");
       expect(copiedText).toContain("bit.ly");
+      expect(copiedText).toMatch(/códigos de 6 dígitos|acceso remoto|enlace del mensaje/i);
       expect(copiedText).not.toContain("secret-token");
       expect(copiedText).not.toContain("dni=999");
-      expect(copiedText).not.toContain("No esperaba este mensaje");
 
       // Native Web Share button appears when navigator.share is supported
       await user.click(screen.getByRole("button", { name: "Compartir guía" }));

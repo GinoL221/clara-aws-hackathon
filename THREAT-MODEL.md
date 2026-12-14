@@ -80,7 +80,7 @@ Deployment facts:
 - input: pasted text, chosen image
 - invariants:
   - I9 All strings are rendered as text through Svelte interpolation; `{@html}` is not used anywhere in `frontend/src/`. Enforced: `frontend/src/components/HomeStage.svelte`, `SignalsStage.svelte`, `RiskNotice.svelte`, `RecoveryNotice.svelte`, `PrintGuide.svelte`.
-  - I10 Only accessibility preferences are stored in the browser (`clara:language`, `clara:highContrast`, `clara:fontScale`, `clara:speechRate`). Selection of the optional closed-catalog question (`expected-message`, shown only on `medium`/`high`) stays in component memory only. Enforced: `frontend/src/lib/preferences.ts`, `frontend/src/lib/closedQuestions.ts`, `frontend/src/components/SignalsStage.svelte`.
+  - I10 Only accessibility preferences are stored in the browser (`clara:language`, `clara:highContrast`, `clara:fontScale`, `clara:speechRate`). Selection of the optional closed-catalog question (`expected-message`, shown only on `medium` risk) stays in component memory only. Enforced: `frontend/src/lib/preferences.ts`, `frontend/src/lib/closedQuestions.ts`, `frontend/src/components/SignalsStage.svelte`.
   - I11 Pasted text is analysed in the browser with no network call; Polly receives only fixed guidance; PDF/copy/Web Share receive fixed guidance plus closed-catalog signal descriptions and sanitized bare hostnames without URL paths/queries, user-pasted text, OCR/model prose, or closed-question answers. Enforced: `frontend/src/lib/clientScamRules.ts` `buildPlanFromPastedText`, `frontend/src/lib/guideExport.ts` `createGuideExport`, `frontend/src/components/SignalsStage.svelte`.
 - sinks: the screen, the clipboard ("Copiar pasos"), Web Share ("Compartir guía"), the printed PDF (`PrintGuide.svelte`).
 

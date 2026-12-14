@@ -98,9 +98,9 @@
 
   function selectExpectedOption(option: ExpectedMessageOption) {
     selectedExpectedOption = option;
-    const message = getGuidanceAdjustment(option, language);
-    if (message) {
-      onAnnounce(message);
+    const adjustment = getGuidanceAdjustment(option, language);
+    if (adjustment) {
+      onAnnounce(adjustment.heading);
     }
   }
 
@@ -213,6 +213,7 @@
           <h3 id="closed-question-heading">{closedQuestion.prompt}</h3>
           <span class="optional-pill">{closedQuestion.optionalLabel}</span>
         </div>
+        <p class="plain-copy optional-question-helper">{closedQuestion.helperText}</p>
         <div class="choice-row" role="group" aria-labelledby="closed-question-heading">
           {#each closedQuestion.options as option (option.id)}
             <button
@@ -226,7 +227,14 @@
           {/each}
         </div>
         {#if guidanceAdjustment}
-          <p class="adjusted-guidance">{guidanceAdjustment}</p>
+          <div class="adjusted-guidance">
+            <p class="adjusted-guidance-heading">{guidanceAdjustment.heading}</p>
+            <ol class="adjusted-guidance-list">
+              {#each guidanceAdjustment.steps as step}
+                <li>{step}</li>
+              {/each}
+            </ol>
+          </div>
         {/if}
       </div>
     {/if}
@@ -413,6 +421,10 @@
     border-radius: 999px;
     background: var(--color-paper);
   }
+  .optional-question-helper {
+    margin: 0;
+    color: var(--color-stone);
+  }
   .choice-row {
     display: flex;
     flex-wrap: wrap;
@@ -424,13 +436,25 @@
     border-color: var(--color-ink);
   }
   .adjusted-guidance {
-    padding: 0.8rem 0.95rem;
+    padding: 0.9rem 1rem;
     border: 1.5px solid var(--color-brand);
     border-radius: 0.45rem;
     background: var(--color-lavender);
     color: var(--color-ink);
-    font-weight: 700;
-    line-height: 1.5;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .adjusted-guidance-heading {
+    margin: 0;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .adjusted-guidance-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.3rem;
+    line-height: 1.45;
   }
 
   .result-details {
