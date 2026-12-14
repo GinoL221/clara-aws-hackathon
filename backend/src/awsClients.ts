@@ -253,11 +253,63 @@ export function buildPollyPayload(
     : { ssml, voiceId: "Joanna", languageCode: "en-US" };
 }
 
+function stripHtmlTags(text: string): string {
+  const parts: string[] = [];
+  let i = 0;
+  const len = text.length;
+
+  while (i < len) {
+    if (text[i] === "<") {
+      let j = i + 1;
+      if (j < len && text[j] === "/") {
+        j += 1;
+      }
+      if (j < len && /[A-Za-z]/.test(text[j]!)) {
+        j += 1;
+        while (j < len && /[A-Za-z0-9-]/.test(text[j]!)) {
+          j += 1;
+        }
+        const nextChar = text[j];
+        if (
+          nextChar === ">" ||
+          (nextChar === "/" && text[j + 1] === ">") ||
+          (nextChar !== undefined && /\s/.test(nextChar))
+        ) {
+          let k = j;
+          let foundClose = false;
+          while (k < len) {
+            const ch = text[k];
+            if (ch === "<") break;
+            if (ch === ">") {
+              foundClose = true;
+              break;
+            }
+            k += 1;
+          }
+          if (foundClose) {
+            i = k + 1;
+            continue;
+          }
+        }
+      }
+    }
+
+    const nextLt = text.indexOf("<", i + 1);
+    if (nextLt === -1) {
+      parts.push(text.slice(i));
+      break;
+    }
+    parts.push(text.slice(i, nextLt));
+    i = nextLt;
+  }
+
+  return parts.join("");
+}
+
 // Model text is displayed as text, never markup. Reject text that becomes empty
 // by validating the cleaned plan again before returning it.
-function cleanModelText(text: string): string {
-  return text
-    .replace(/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s+[^<>]*?)?\s*\/?>/g, "")
+export function cleanModelText(text: string): string {
+  return stripHtmlTags(text)
     .replace(/!?\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/(^|[^\p{L}\p{N}_])(\*\*|__|\*|_|~~|`)(?=\S)(.+?\S|\S)\2(?![\p{L}\p{N}_])/gu, "$1$3")
     .trim();

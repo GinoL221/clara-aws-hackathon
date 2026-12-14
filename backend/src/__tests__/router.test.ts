@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AwsDependencies } from "../awsClients.js";
+import { cleanModelText } from "../awsClients.js";
 import { handleApiRequest } from "../router.js";
 import { MAX_IMAGE_BYTES, MAX_OCR_CHARS, MAX_SPEAK_CHARS } from "../schemas.js";
 
@@ -493,5 +494,20 @@ describe("handleApiRequest", () => {
 
     expect(res.statusCode).toBe(502);
     expect(JSON.parse(res.body).error.code).toBe("OCR_FAILED");
+  });
+
+  it("strips HTML tags in linear time without ReDoS on pathological unclosed tags and preserves comparisons", () => {
+    expect(cleanModelText('Lee <b>aviso</b><br/>y <a href="https://example.test" target="_blank">link</a></div>.')).toBe(
+      "Lee avisoy link."
+    );
+    expect(cleanModelText("Monto < 100 y > 50 pesos")).toBe("Monto < 100 y > 50 pesos");
+
+    const startedAt = performance.now();
+    const pathological = `${"<a ".repeat(20_000)}final`;
+    const cleaned = cleanModelText(pathological);
+    const elapsedMs = performance.now() - startedAt;
+
+    expect(cleaned).toContain("final");
+    expect(elapsedMs).toBeLessThan(50);
   });
 });

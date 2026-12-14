@@ -1,7 +1,7 @@
 # Threat model: Clara
 <!-- threat-model-format: 1 -->
 
-> Written from the source code on 14/12/2026. Product rules this file protects: [`PRODUCT.md`](PRODUCT.md) §6.2 and §6.5 (`RNF-10`, `RNF-11`, `RNF-24` to `RNF-28`, `D-20`, `D-21`).
+> Written from the source code on 14/12/2026. Product rules this file protects: [`PRODUCT.md`](PRODUCT.md) §6.2 and §6.5 (`RNF-10`, `RNF-11`, `RNF-24` to `RNF-28`, `D-20`, `D-21`, `D-22`).
 
 ## System
 Clara is a public web app that helps people with little digital experience understand a suspicious message before they act.
@@ -12,7 +12,7 @@ Tests, synthetic fixtures, `design/` and `.impeccable/` do not ship.
 Deployment facts:
 - The API is reachable from the internet without authentication. CORS is limited to the CloudFront origin by the `CorsOrigin` parameter at deploy time; CORS does not stop direct calls.
 - Single tenant: every visitor is anonymous and equal. Nothing links two requests.
-- Whether Bedrock model-invocation logging or API Gateway access logging is enabled in the account is not visible in the repository (unknown, see `PRODUCT.md` P-03).
+- Account logging check (`PRODUCT.md` P-03, verified 14/12/2026 in `us-east-2`): Bedrock model-invocation logging is disabled, API Gateway stage access logging is disabled (`AccessLogSettings: null`), and the Lambda CloudWatch log group retains metadata-only structured events for 7 days. Checking the AWS Organizations `AISERVICES_OPT_OUT_POLICY` returned `AccessDeniedException` from the member account, so `RNF-28` remains enforced (the UI makes no AWS retention or deletion promises).
 
 ## Principals
 - P1 Message author: the person who wrote the suspicious SMS, e-mail or letter, usually a scammer. Controls: the text and image content that the user pastes or photographs, which reaches OCR and the Bedrock prompt. Trusted for: nothing.
@@ -52,9 +52,9 @@ Deployment facts:
 - invariants:
   - I1 Only JPEG or PNG images whose decoded size is at most 3 MiB are processed. Enforced: `backend/src/router.ts` `handleApiRequest`, `backend/src/schemas.ts`. Before sending, `HomeStage.svelte` discloses both Amazon Textract and Amazon Bedrock and requires explicit user confirmation.
   - I2 A plan returned to the browser always passes the `GuidePlan` schema with bounded lengths, `kind: "info"` only (no model-generated `input` fields), and at most 12 steps. Enforced: `backend/src/schemas.ts` `AnalyzedGuidePlanSchema`, `backend/src/awsClients.ts` `generateGuidePlanFromOcr`.
-  - I3 The final risk level is never lower than the deterministic level from the rules. Enforced: `backend/src/awsClients.ts` `maxRiskLevel`, `backend/src/scamRules.ts`.
-  - I4 OCR text sent to Bedrock is cut to 8,000 characters. Enforced: `backend/src/awsClients.ts` `generateGuidePlanFromOcr`.
-- sinks: Textract and Bedrock calls (cost, A3); the generated plan returned by the API (A1, A2). Note: in the result-first UI (`SignalsStage.svelte`), photo results show fixed guidance without rendering model/OCR prose (`D-21`).
+  - I3 The final risk level is never lower than the deterministic level from the rules, and `photoEvidence` (`signalCodes` + `flaggedDomains`) is computed deterministically from `analyzeScamSignals` (overwriting any model-supplied value). Enforced: `backend/src/awsClients.ts` `generateGuidePlanFromOcr`, `backend/src/scamRules.ts`.
+  - I4 OCR text sent to Bedrock is cut to 8,000 characters, and all cleaned model fields pass linear single-pass HTML tag stripping (`stripHtmlTags`) without regex backtracking. Enforced: `backend/src/awsClients.ts` `generateGuidePlanFromOcr`, `cleanModelText`.
+- sinks: Textract and Bedrock calls (cost, A3); the generated plan returned by the API (A1, A2). Note: in the result-first UI (`SignalsStage.svelte`), photo results show fixed guidance plus Clara's localized descriptions for `photoEvidence` without rendering OCR or raw model prose (`D-21`, `D-22`).
 
 ### S2 Step help (`POST /api/explain-step`, backend endpoint only)
 - paths: `backend/src/router.ts`, `backend/src/schemas.ts`, `backend/src/awsClients.ts`
@@ -80,8 +80,8 @@ Deployment facts:
 - input: pasted text, chosen image
 - invariants:
   - I9 All strings are rendered as text through Svelte interpolation; `{@html}` is not used anywhere in `frontend/src/`. Enforced: `frontend/src/components/HomeStage.svelte`, `SignalsStage.svelte`, `RiskNotice.svelte`, `RecoveryNotice.svelte`, `PrintGuide.svelte`.
-  - I10 Only accessibility preferences are stored in the browser (`clara:language`, `clara:highContrast`, `clara:fontScale`, `clara:speechRate`). Enforced: `frontend/src/lib/preferences.ts`.
-  - I11 Pasted text is analysed in the browser with no network call, and PDF/copy/Polly receive only fixed guidance without user-pasted text or model prose. Enforced: `frontend/src/lib/clientScamRules.ts` `buildPlanFromPastedText`, `frontend/src/lib/guideExport.ts` `createGuideExport`, `frontend/src/components/SignalsStage.svelte`.
+  - I10 Only accessibility preferences are stored in the browser (`clara:language`, `clara:highContrast`, `clara:fontScale`, `clara:speechRate`). Selection of the optional closed-catalog question (`expected-message`, shown only on `medium`/`high`) stays in component memory only. Enforced: `frontend/src/lib/preferences.ts`, `frontend/src/lib/closedQuestions.ts`, `frontend/src/components/SignalsStage.svelte`.
+  - I11 Pasted text is analysed in the browser with no network call, and PDF/copy/Polly receive only fixed guidance without user-pasted text, model prose, or closed-question answers. Enforced: `frontend/src/lib/clientScamRules.ts` `buildPlanFromPastedText`, `frontend/src/lib/guideExport.ts` `createGuideExport`, `frontend/src/components/SignalsStage.svelte`.
 - sinks: the screen, the clipboard ("Copiar pasos"), the printed PDF (`PrintGuide.svelte`).
 
 ### S5 Infrastructure
