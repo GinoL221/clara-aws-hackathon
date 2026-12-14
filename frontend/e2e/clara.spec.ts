@@ -73,6 +73,14 @@ test.describe("Clara accessible E2E flows", () => {
     await page.keyboard.press("Enter");
     await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("main-heading");
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "No esperaba este mensaje" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText(/puedes ignorarlo, borrarlo y bloquear al remitente/i)).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Sí, esperaba un aviso o envío parecido" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "No sé" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByText("Ver señales y mensaje")).toBeFocused();
     expect(await page.evaluate(() => document.activeElement ? getComputedStyle(document.activeElement).outlineStyle : "none")).not.toBe("none");
     await page.keyboard.press("Enter");
@@ -153,6 +161,7 @@ test.describe("Clara accessible E2E flows", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
     }
     await page.getByRole("button", { name: /SMS de cuenta bloqueada/i }).click();
+    await page.getByRole("button", { name: "No esperaba este mensaje" }).click();
     await expectNoOverflowAndLargeTargets(page);
   });
 

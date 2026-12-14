@@ -309,6 +309,53 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     clipboard.mockRestore();
   });
 
+  it("shows the optional closed-catalog question only on medium/high risk, refines guidance in memory, and never exports or stores the choice", async () => {
+    const user = userEvent.setup();
+    const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const { container } = render(App);
+
+    // Low risk: no optional question shown
+    await user.click(screen.getByRole("button", { name: /Turno médico de prueba/i }));
+    expect(screen.queryByText(/¿Esperabas este mensaje o aviso\?/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Volver al inicio$/i }));
+
+    // High risk: optional closed question shown without text/date inputs
+    await user.click(screen.getByRole("button", { name: /SMS de cuenta bloqueada/i }));
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByText(/¿Esperabas este mensaje o aviso\?/i)).toBeInTheDocument();
+    expect(screen.getByText("Opcional")).toBeInTheDocument();
+
+    const noBtn = screen.getByRole("button", { name: "No esperaba este mensaje" });
+    const yesBtn = screen.getByRole("button", { name: "Sí, esperaba un aviso o envío parecido" });
+    const unsureBtn = screen.getByRole("button", { name: "No sé" });
+
+    await user.click(noBtn);
+    expect(noBtn).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/puedes ignorarlo, borrarlo y bloquear al remitente/i)).toBeVisible();
+
+    await user.click(yesBtn);
+    expect(yesBtn).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(/no uses el enlace ni el teléfono del mensaje/i)).toBeVisible();
+
+    // PDF, clipboard, Polly, and localStorage must NEVER receive the user's choice
+    const article = container.querySelector("article.print-guide")!;
+    expect(article.textContent).not.toContain("no uses el enlace ni el teléfono del mensaje");
+    expect(article.textContent).not.toContain("Sí, esperaba un aviso o envío parecido");
+    await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
+    expect(clipboard.mock.calls[0]![0]).not.toContain("Sí, esperaba un aviso o envío parecido");
+    expect(clipboard.mock.calls[0]![0]).not.toContain("no uses el enlace ni el teléfono del mensaje");
+    speechMock.playText.mockClear();
+    await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
+    expect(speechMock.playText.mock.calls[0]![0]).not.toContain("Sí, esperaba un aviso o envío parecido");
+    expect(Object.keys(window.localStorage).filter((k) => k.includes("expected"))).toEqual([]);
+
+    // Choosing "No sé" clears the adjustment
+    await user.click(unsureBtn);
+    expect(unsureBtn).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByText(/no uses el enlace ni el teléfono del mensaje/i)).not.toBeInTheDocument();
+    clipboard.mockRestore();
+  });
+
   it("analyzes pasted text locally and flows to action plan", async () => {
     const user = userEvent.setup();
     render(App);

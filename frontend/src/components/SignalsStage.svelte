@@ -3,6 +3,11 @@
   import { SPEECH_RATES } from "../lib/preferences";
   import type { GuidePlan, Language, SampleHighlight, SpeakRate } from "../types/guide";
   import { createGuideExport, formatGuideExport, type GuideExport } from "../lib/guideExport";
+  import {
+    getClosedQuestionForRisk,
+    getGuidanceAdjustment,
+    type ExpectedMessageOption
+  } from "../lib/closedQuestions";
   import Icon from "./Icon.svelte";
   import RiskNotice from "./RiskNotice.svelte";
   import RecoveryNotice from "./RecoveryNotice.svelte";
@@ -36,8 +41,11 @@
   } = $props();
 
   let copyStatus = $state<"idle" | "copied" | "failed">("idle");
+  let selectedExpectedOption = $state<ExpectedMessageOption | null>(null);
 
   const guidance = $derived(createGuideExport(plan.riskLevel, language, ""));
+  const closedQuestion = $derived(getClosedQuestionForRisk(plan.riskLevel, language));
+  const guidanceAdjustment = $derived(getGuidanceAdjustment(selectedExpectedOption, language));
   const actionItems = $derived(
     !isPhotoResult && plan.recommendedActions.length > 0
       ? plan.recommendedActions
@@ -75,9 +83,22 @@
 
   $effect(() => {
     plan.id;
+    copyStatus = "idle";
+    selectedExpectedOption = null;
+  });
+
+  $effect(() => {
     language;
     copyStatus = "idle";
   });
+
+  function selectExpectedOption(option: ExpectedMessageOption) {
+    selectedExpectedOption = option;
+    const message = getGuidanceAdjustment(option, language);
+    if (message) {
+      onAnnounce(message);
+    }
+  }
 
   async function copyGuide() {
     if (!exportData) return;
@@ -160,6 +181,30 @@
           <li>{item}</li>
         {/each}
       </ul>
+    {/if}
+
+    {#if closedQuestion}
+      <div class="optional-question">
+        <div class="optional-question-head">
+          <h3 id="closed-question-heading">{closedQuestion.prompt}</h3>
+          <span class="optional-pill">{closedQuestion.optionalLabel}</span>
+        </div>
+        <div class="choice-row" role="group" aria-labelledby="closed-question-heading">
+          {#each closedQuestion.options as option (option.id)}
+            <button
+              type="button"
+              class="btn btn-subtle choice-btn"
+              aria-pressed={selectedExpectedOption === option.id}
+              onclick={() => selectExpectedOption(option.id)}
+            >
+              {option.label}
+            </button>
+          {/each}
+        </div>
+        {#if guidanceAdjustment}
+          <p class="adjusted-guidance">{guidanceAdjustment}</p>
+        {/if}
+      </div>
     {/if}
   </section>
 
@@ -300,6 +345,58 @@
   .avoid-list { padding-left: 1.35rem; margin: 0; display: grid; gap: 0.5rem; }
   .checklist-box h3 { font-size: 1rem; font-weight: 800; color: var(--color-ink); margin-bottom: 0.45rem; }
 
+  .optional-question {
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1.5px solid var(--color-hairline);
+    border-radius: 0.5rem;
+    background: var(--color-linen);
+    display: grid;
+    gap: 0.75rem;
+  }
+  .optional-question-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+  }
+  .optional-question-head h3 {
+    font-size: 1.05rem;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .optional-pill {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-stone);
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-paper);
+  }
+  .choice-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .choice-btn[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+  .adjusted-guidance {
+    padding: 0.8rem 0.95rem;
+    border: 1.5px solid var(--color-brand);
+    border-radius: 0.45rem;
+    background: var(--color-lavender);
+    color: var(--color-ink);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
   .result-details {
     border: 1.5px solid var(--color-hairline);
     border-radius: 0.5rem;
@@ -422,16 +519,29 @@
   }
   :global(html[data-theme="high-contrast"]) .copy-feedback--ok,
   :global(html[data-theme="high-contrast"]) .copy-feedback--error,
-  :global(html[data-theme="high-contrast"]) .photo-domain-chip {
+  :global(html[data-theme="high-contrast"]) .photo-domain-chip,
+  :global(html[data-theme="high-contrast"]) .optional-question,
+  :global(html[data-theme="high-contrast"]) .optional-pill {
     background: #000000;
     border-width: 2px;
     border-color: #ffffff;
     color: #ffffff;
   }
+  :global(html[data-theme="high-contrast"]) .choice-btn[aria-pressed="true"] {
+    background: #facc15;
+    color: #000000;
+    border-color: #facc15;
+  }
+  :global(html[data-theme="high-contrast"]) .adjusted-guidance {
+    background: #000000;
+    color: #ffffff;
+    border: 2px solid #facc15;
+  }
 
   @media (max-width: 640px) {
     .audio-controls-row .btn,
     .export-actions .btn,
+    .choice-btn,
     .back-top-btn {
       width: 100%;
     }
