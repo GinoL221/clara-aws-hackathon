@@ -60,6 +60,20 @@ export const GuideStepSchema = z
 
 export type GuideStep = z.infer<typeof GuideStepSchema>;
 
+export const ScamSignalCodeSchema = z.enum([
+  "URL_SHORTENER",
+  "SUSPICIOUS_URL",
+  "SENSITIVE_DATA_REQUEST",
+  "ARTIFICIAL_URGENCY"
+]);
+export type ScamSignalCode = z.infer<typeof ScamSignalCodeSchema>;
+
+export const PhotoEvidenceSchema = z.object({
+  signalCodes: z.array(ScamSignalCodeSchema).max(4),
+  flaggedDomains: z.array(z.string().min(1).max(160)).max(8)
+});
+export type PhotoEvidence = z.infer<typeof PhotoEvidenceSchema>;
+
 export const GuidePlanSchema = z.object({
   id: z.string().trim().min(1).max(80),
   sourceType: z.enum(["preset", "upload"]),
@@ -72,7 +86,8 @@ export const GuidePlanSchema = z.object({
   detectedDomains: z.array(z.string().trim().min(1).max(160)).max(8),
   recommendedActions: z.array(z.string().trim().min(1).max(240)).min(1).max(8),
   checklistRequirements: z.array(z.string().trim().min(1).max(200)).max(12),
-  steps: z.array(GuideStepSchema).min(1).max(12)
+  steps: z.array(GuideStepSchema).min(1).max(12),
+  photoEvidence: PhotoEvidenceSchema.optional()
 });
 
 export type GuidePlan = z.infer<typeof GuidePlanSchema>;

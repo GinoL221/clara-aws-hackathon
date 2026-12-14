@@ -1,4 +1,4 @@
-import type { Language, RiskLevel } from "../types/guide";
+import type { Language, RiskLevel, ScamSignalCode } from "../types/guide";
 
 export interface UiCopy {
   skipToContent: string;
@@ -60,6 +60,10 @@ export interface UiCopy {
     backToHome: string;
     checklistHeading: string;
     seeSignalsAndMessage: string;
+    seePhotoSignals: string;
+    photoDomainsLabel: string;
+    photoEvidencePrivacyNote: string;
+    photoSignals: Record<ScamSignalCode, { title: string; detail: string }>;
     dontUnderstand: string;
     helpByRisk: Record<RiskLevel, string>;
     listenGuide: string;
@@ -157,6 +161,28 @@ export const COPY: Record<Language, UiCopy> = {
       backToHome: "Volver al inicio",
       checklistHeading: "Qué llevar o tener a mano",
       seeSignalsAndMessage: "Ver señales y mensaje",
+      seePhotoSignals: "Ver señales encontradas",
+      photoDomainsLabel: "Dominios o enlaces señalados",
+      photoEvidencePrivacyNote:
+        "Mostramos solo señales automáticas detectadas en la imagen, sin reproducir el texto completo de tu foto.",
+      photoSignals: {
+        URL_SHORTENER: {
+          title: "Enlace acortado",
+          detail: "Oculta la dirección real adonde te lleva el mensaje."
+        },
+        SUSPICIOUS_URL: {
+          title: "Enlace o dominio sospechoso",
+          detail: "La dirección web no coincide con un canal oficial habitual."
+        },
+        SENSITIVE_DATA_REQUEST: {
+          title: "Pedido de datos sensibles",
+          detail: "Menciona claves, códigos SMS, datos de tarjeta o un pago urgente."
+        },
+        ARTIFICIAL_URGENCY: {
+          title: "Apuro o amenaza",
+          detail: "Presiona con plazos cortos o advertencias de bloqueo inmediato."
+        }
+      },
       dontUnderstand: "No entiendo esto",
       helpByRisk: {
         high: "Para verificar, busca el teléfono en tu tarjeta o factura, o entra al sitio oficial que ya conoces. No uses el enlace del mensaje.",
@@ -258,6 +284,28 @@ export const COPY: Record<Language, UiCopy> = {
       backToHome: "Back to start",
       checklistHeading: "What to bring or keep handy",
       seeSignalsAndMessage: "See signals and message",
+      seePhotoSignals: "See signals found",
+      photoDomainsLabel: "Flagged domains or links",
+      photoEvidencePrivacyNote:
+        "We only show automatic warning signs detected in the image without reproducing your photo's full text.",
+      photoSignals: {
+        URL_SHORTENER: {
+          title: "Shortened link",
+          detail: "Hides the real website address the link leads to."
+        },
+        SUSPICIOUS_URL: {
+          title: "Suspicious link or domain",
+          detail: "The web address does not match a typical official channel."
+        },
+        SENSITIVE_DATA_REQUEST: {
+          title: "Sensitive data request",
+          detail: "Mentions passwords, SMS codes, card details, or an urgent payment."
+        },
+        ARTIFICIAL_URGENCY: {
+          title: "Urgency pressure",
+          detail: "Pressures you with short deadlines or immediate lock threats."
+        }
+      },
       dontUnderstand: "I don't understand this",
       helpByRisk: {
         high: "To verify, look for the phone number on your card or bill, or visit the official website you already know. Do not use the link in the message.",

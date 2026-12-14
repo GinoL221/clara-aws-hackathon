@@ -8,14 +8,18 @@ const speechMock = vi.hoisted(() => ({
   playText: vi.fn(async (_text: string, _language: string, callbacks: { onStart: (fallback: boolean) => void }) => { callbacks.onStart(false); }),
   stop: vi.fn()
 }));
+const analyzeMock = vi.hoisted(() =>
+  vi.fn(async () => ({
+    id: "synthetic-photo", sourceType: "upload" as const, language: "es" as const, title: "titulo-modelo-sintetico",
+    summary: "", riskLevel: "high" as const, riskSummary: "", redFlags: [] as string[], detectedDomains: [] as string[],
+    recommendedActions: [] as string[], checklistRequirements: [] as string[], steps: [],
+    photoEvidence: undefined as undefined | { signalCodes: string[]; flaggedDomains: string[] }
+  }))
+);
 vi.mock("../lib/speech", () => ({ createSpeechController: () => speechMock }));
 vi.mock("../lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/api")>()),
-  analyzeDocumentApi: vi.fn(async () => ({
-    id: "synthetic-photo", sourceType: "upload", language: "es", title: "titulo-modelo-sintetico",
-    summary: "", riskLevel: "high", riskSummary: "", redFlags: [], detectedDomains: [],
-    recommendedActions: [], checklistRequirements: [], steps: []
-  }))
+  analyzeDocumentApi: analyzeMock
 }));
 vi.mock("../lib/imageResize", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/imageResize")>()),
@@ -48,6 +52,53 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
     await waitFor(() => expect(document.title).toContain("Photo result"));
     expect(document.title).not.toContain("titulo-modelo-sintetico");
+    vi.unstubAllGlobals();
+  });
+
+  it("shows deterministic photoEvidence without raw OCR or raw model prose and translates it across ES/EN", async () => {
+    const user = userEvent.setup();
+    const create = vi.fn(() => "blob:synthetic");
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }));
+    analyzeMock.mockResolvedValueOnce({
+      id: "synthetic-photo-evidence",
+      sourceType: "upload",
+      language: "es",
+      title: "titulo-modelo-sintetico",
+      summary: "RESUMEN_CRUDO_MODELO",
+      riskLevel: "high",
+      riskSummary: "DIAGNOSTICO_CRUDO_MODELO",
+      redFlags: ["PROSA_CRUDA_MODELO"],
+      detectedDomains: ["benign-leaked.example"],
+      recommendedActions: ["ACCION_CRUDA_MODELO"],
+      checklistRequirements: [],
+      steps: [],
+      photoEvidence: {
+        signalCodes: ["URL_SHORTENER", "SENSITIVE_DATA_REQUEST"],
+        flaggedDomains: ["bit.ly"]
+      }
+    });
+
+    const { container } = render(App);
+    await user.upload(container.querySelector('input[type="file"]')!, new File(["test"], "synthetic.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: /enviar foto/i }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Resultado de la foto"));
+
+    const toggle = screen.getByText("Ver señales encontradas");
+    await user.click(toggle);
+    expect(screen.getByText(/Enlace acortado/i)).toBeVisible();
+    expect(screen.getByText(/Pedido de datos sensibles/i)).toBeVisible();
+    expect(screen.getByText("bit.ly")).toBeVisible();
+
+    for (const leaked of ["titulo-modelo-sintetico", "RESUMEN_CRUDO_MODELO", "DIAGNOSTICO_CRUDO_MODELO", "PROSA_CRUDA_MODELO", "ACCION_CRUDA_MODELO", "benign-leaked.example"]) {
+      expect(container.textContent).not.toContain(leaked);
+    }
+
+    await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
+    expect(screen.getByText("See signals found")).toBeInTheDocument();
+    expect(screen.getByText(/Shortened link/i)).toBeVisible();
+    expect(screen.getByText(/Sensitive data request/i)).toBeVisible();
+    expect(screen.getByText("bit.ly")).toBeVisible();
     vi.unstubAllGlobals();
   });
   it("offers local contextual help and reads only fixed guidance with a Polly disclosure", async () => {

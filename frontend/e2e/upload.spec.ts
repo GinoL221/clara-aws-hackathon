@@ -72,6 +72,10 @@ test.describe("Clara photo upload and OCR pipeline", () => {
             "Llama al número impreso en tu tarjeta bancaria."
           ],
           checklistRequirements: ["Teléfono oficial de tu tarjeta"],
+          photoEvidence: {
+            signalCodes: ["URL_SHORTENER", "SENSITIVE_DATA_REQUEST"],
+            flaggedDomains: ["bit.ly"]
+          },
           steps: [
             {
               id: "u1",
@@ -116,6 +120,8 @@ test.describe("Clara photo upload and OCR pipeline", () => {
     await expect(page.getByText("Por qué frenar antes de actuar")).toHaveCount(0);
     await expect(page.getByText("No abras bit.ly/c-banco ni ingreses tu PIN.")).toHaveCount(0);
     await expect(page.getByLabel("¿Tocaste el enlace del mensaje?")).toHaveCount(0);
+    await page.locator("summary").filter({ hasText: /^Ver señales encontradas$/ }).click();
+    await expect(page.getByText("bit.ly")).toBeVisible();
   });
 
   test("rejects unsupported non-image files with a human message", async ({ page }) => {

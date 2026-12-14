@@ -16,6 +16,7 @@ export interface ScamSignal {
 export interface DeterministicScamAnalysis {
   baselineRisk: RiskLevel;
   detectedDomains: string[];
+  flaggedDomains: string[];
   signals: ScamSignal[];
 }
 
@@ -60,14 +61,20 @@ export function maxRiskLevel(a: RiskLevel, b: RiskLevel): RiskLevel {
   return RISK_ORDER[a] >= RISK_ORDER[b] ? a : b;
 }
 
-function extractDomainsAndUrls(text: string): { domains: string[]; hasHttpOnly: boolean } {
+function extractDomainsAndUrls(text: string): {
+  domains: string[];
+  httpHosts: string[];
+  hasHttpOnly: boolean;
+} {
   const matches = text.match(URL_EXTRACT_RE) ?? [];
   const domains = new Set<string>();
+  const httpHosts = new Set<string>();
   let hasHttpOnly = false;
 
   for (const rawMatch of matches) {
     const cleaned = rawMatch.replace(/[.,;:!?)]+$/, "");
-    if (/^http:\/\//i.test(cleaned)) {
+    const isHttp = /^http:\/\//i.test(cleaned);
+    if (isHttp) {
       hasHttpOnly = true;
     }
     const candidateUrl = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
@@ -75,20 +82,23 @@ function extractDomainsAndUrls(text: string): { domains: string[]; hasHttpOnly: 
       const host = new URL(candidateUrl).hostname.toLowerCase().replace(/^www\./, "");
       if (host) {
         domains.add(host);
+        if (isHttp) {
+          httpHosts.add(host);
+        }
       }
     } catch {
       // Ignore malformed tokens that do not parse as hostnames
     }
   }
 
-  return { domains: [...domains].slice(0, 8), hasHttpOnly };
+  return { domains: [...domains].slice(0, 8), httpHosts: [...httpHosts].slice(0, 8), hasHttpOnly };
 }
 
 /**
  * Runs pure deterministic anti-scam heuristics over extracted OCR text before calling Bedrock.
  */
 export function analyzeScamSignals(text: string): DeterministicScamAnalysis {
-  const { domains, hasHttpOnly } = extractDomainsAndUrls(text);
+  const { domains, httpHosts, hasHttpOnly } = extractDomainsAndUrls(text);
   const normalizedText = normalizeForMatching(text);
   const signals: ScamSignal[] = [];
 
@@ -147,9 +157,14 @@ export function analyzeScamSignals(text: string): DeterministicScamAnalysis {
     baselineRisk = "medium";
   }
 
+  const flaggedDomains = [
+    ...new Set([...shorteners, ...suspiciousHosts, ...(hasHttpOnly ? httpHosts : [])])
+  ].slice(0, 8);
+
   return {
     baselineRisk,
     detectedDomains: domains,
+    flaggedDomains,
     signals
   };
 }

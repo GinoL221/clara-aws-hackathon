@@ -344,6 +344,65 @@ describe("handleApiRequest", () => {
     expect(body.riskSummary).not.toContain("No se detectaron");
   });
 
+  it("returns deterministic photoEvidence only (ignoring any model-supplied photoEvidence or OCR prose)", async () => {
+    const poisonedPlan = {
+      ...makeValidPlan("es"),
+      photoEvidence: {
+        signalCodes: ["ARTIFICIAL_URGENCY"],
+        flaggedDomains: ["raw-ocr-leak.example/secret?id=123"]
+      }
+    };
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "es"
+        })
+      },
+      createMockDeps({
+        extractTextFromImage: vi.fn(
+          async () =>
+            "Visite https://hospital.org/info y confirme su PIN en https://bit.ly/estafa?dni=999"
+        ),
+        invokeConverseTool: vi.fn(async () => poisonedPlan)
+      })
+    );
+
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.photoEvidence).toEqual({
+      signalCodes: ["URL_SHORTENER", "SENSITIVE_DATA_REQUEST"],
+      flaggedDomains: ["bit.ly"]
+    });
+  });
+
+  it("returns empty photoEvidence for routine low-risk OCR text", async () => {
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "es"
+        })
+      },
+      createMockDeps({
+        extractTextFromImage: vi.fn(
+          async () => "Centro de Salud Norte: turno martes 22 a las 09:30 hs con orden médica."
+        )
+      })
+    );
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).photoEvidence).toEqual({
+      signalCodes: [],
+      flaggedDomains: []
+    });
+  });
+
   it("falls back to Bedrock multimodal OCR when Textract throws AccessDeniedException (RF-05)", async () => {
     const extractTextFromImageMultimodal = vi.fn(
       async () => "Cuenta bloqueada. Ingrese a bit.ly/c-banco antes de 2 horas y confirme su PIN."

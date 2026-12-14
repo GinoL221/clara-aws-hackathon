@@ -50,5 +50,14 @@ describe("scamRules deterministic detection", () => {
     expect(result.baselineRisk).toBe("high");
     expect(result.detectedDomains).toContain("envio-rapido.info");
     expect(result.signals.map((s) => s.code)).toContain("SUSPICIOUS_URL");
+    expect(result.flaggedDomains).toEqual(["envio-rapido.info"]);
+  });
+
+  it("exposes only flagged bare domains and excludes benign HTTPS domains", () => {
+    const result = analyzeScamSignals(
+      "Consulte https://hospitalcentral.org/turno o abra bit.ly/ruta?token=privado"
+    );
+    expect(result.detectedDomains).toEqual(["hospitalcentral.org", "bit.ly"]);
+    expect(result.flaggedDomains).toEqual(["bit.ly"]);
   });
 });

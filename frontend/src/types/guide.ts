@@ -1,5 +1,15 @@
 export type Language = "es" | "en";
 export type RiskLevel = "low" | "medium" | "high";
+export type ScamSignalCode =
+  | "URL_SHORTENER"
+  | "SUSPICIOUS_URL"
+  | "SENSITIVE_DATA_REQUEST"
+  | "ARTIFICIAL_URGENCY";
+
+export interface PhotoEvidence {
+  signalCodes: ScamSignalCode[];
+  flaggedDomains: string[];
+}
 export type StepKind = "info" | "input";
 export type FieldInputType = "select" | "checkbox";
 export type SpeakRate = 0.8 | 1 | 1.25;
@@ -66,4 +76,5 @@ export interface GuidePlan {
   signalDetails?: SignalDetail[];
   sampleMessage?: SampleMessagePreview;
   offlineStepHelp?: Record<string, ExplainStepResponse>;
+  photoEvidence?: PhotoEvidence;
 }

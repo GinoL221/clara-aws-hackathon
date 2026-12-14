@@ -373,7 +373,11 @@ export async function generateGuidePlanFromOcr(
             ? fallbackElevatedSummary
             : plan.riskSummary,
         redFlags: mergedFlags,
-        detectedDomains: mergedDomains
+        detectedDomains: mergedDomains,
+        photoEvidence: {
+          signalCodes: deterministic.signals.map((signal) => signal.code),
+          flaggedDomains: deterministic.flaggedDomains
+        }
       };
     }
 

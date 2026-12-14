@@ -47,6 +47,11 @@
     !isPhotoResult && plan.sourceType === "preset" ? plan.checklistRequirements : []
   );
   const showAvoidSection = $derived(plan.riskLevel !== "low" || isPhotoResult);
+  const hasPhotoEvidence = $derived(
+    isPhotoResult &&
+      ((plan.photoEvidence?.signalCodes.length ?? 0) > 0 ||
+        (plan.photoEvidence?.flaggedDomains.length ?? 0) > 0)
+  );
   const localHelp = $derived.by(() => {
     if (!isPhotoResult && plan.sourceType === "preset") {
       const firstId = plan.steps[0]?.id;
@@ -158,7 +163,32 @@
     {/if}
   </section>
 
-  {#if !isPhotoResult && (plan.sampleMessage || plan.signalDetails?.length)}
+  {#if hasPhotoEvidence && plan.photoEvidence}
+    <details class="result-details">
+      <summary><Icon name="look" />{copy.result.seePhotoSignals}</summary>
+      <div class="details-body">
+        {#if plan.photoEvidence.signalCodes.length > 0}
+          <ol class="signals-detail-list">
+            {#each plan.photoEvidence.signalCodes as code}
+              {@const entry = copy.result.photoSignals[code]}
+              <li><strong>{entry.title}:</strong> {entry.detail}</li>
+            {/each}
+          </ol>
+        {/if}
+        {#if plan.photoEvidence.flaggedDomains.length > 0}
+          <div class="photo-domains">
+            <p class="evidence-header">{copy.result.photoDomainsLabel}</p>
+            <ul class="photo-domains-list">
+              {#each plan.photoEvidence.flaggedDomains as domain}
+                <li class="photo-domain-chip">{domain}</li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
+        <p class="hint-copy">{copy.result.photoEvidencePrivacyNote}</p>
+      </div>
+    </details>
+  {:else if !isPhotoResult && (plan.sampleMessage || plan.signalDetails?.length)}
     <details class="result-details">
       <summary><Icon name="look" />{copy.result.seeSignalsAndMessage}</summary>
       <div class="details-body">
@@ -305,6 +335,17 @@
     gap: 0.65rem;
   }
   .signals-detail-list { padding-left: 1.25rem; display: grid; gap: 0.45rem; margin: 0; }
+  .photo-domains { display: grid; gap: 0.4rem; }
+  .photo-domains-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .photo-domain-chip {
+    padding: 0.25rem 0.65rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-linen);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
   .evidence-header { font-size: 0.88rem; font-weight: 700; color: var(--color-stone); margin: 0.25rem 0 0; }
   .evidence {
     white-space: pre-wrap;
@@ -380,9 +421,12 @@
     font-weight: 700;
   }
   :global(html[data-theme="high-contrast"]) .copy-feedback--ok,
-  :global(html[data-theme="high-contrast"]) .copy-feedback--error {
+  :global(html[data-theme="high-contrast"]) .copy-feedback--error,
+  :global(html[data-theme="high-contrast"]) .photo-domain-chip {
     background: #000000;
     border-width: 2px;
+    border-color: #ffffff;
+    color: #ffffff;
   }
 
   @media (max-width: 640px) {
