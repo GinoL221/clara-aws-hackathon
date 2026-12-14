@@ -151,7 +151,7 @@ test.describe("Clara accessible E2E flows", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "No esperaba este mensaje" })).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByText(/Pasos si no lo esperabas/i)).toBeVisible();
+    await expect(page.getByRole("main").getByText("Pasos si no lo esperabas", { exact: true })).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Sí, esperaba un aviso o envío parecido" })).toBeFocused();
     await page.keyboard.press("Tab");

@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Language } from "../types/guide";
 
-  let { language, level = "high" }: { language: Language; level?: "high" | "medium" } = $props();
+  let { language, level = "high", recovery = null }: { language: Language; level?: "high" | "medium"; recovery?: { heading: string; items: readonly string[] } | null } = $props();
   const titleId = $props.id();
   const content = {
     es: {
@@ -37,10 +37,11 @@
   </div>
   <div class="recovery__body">
     <p class="intro">{text.intro}</p>
-    {#each text.paths as path}
+    {#each recovery ? recovery.items : text.paths.map((path) => `${path.title}: ${path.action}`) as item}
+      {@const separator = item.indexOf(": ")}
       <div class="path">
-        <h3>{path.title}</h3>
-        <p>{path.action}</p>
+        <h3>{item.slice(0, separator)}</h3>
+        <p>{item.slice(separator + 2)}</p>
       </div>
     {/each}
     <p class="footer">{text.footer}</p>

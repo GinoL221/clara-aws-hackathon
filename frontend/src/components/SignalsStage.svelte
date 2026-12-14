@@ -2,7 +2,7 @@
   import type { UiCopy } from "../i18n/copy";
   import { SPEECH_RATES } from "../lib/preferences";
   import type { GuidePlan, Language, SampleHighlight, SpeakRate } from "../types/guide";
-  import { createGuideExport, formatGuideExport, type GuideExport } from "../lib/guideExport";
+  import { formatGuideExport, type GuideExport } from "../lib/guideExport";
   import {
     getClosedQuestionForRisk,
     getGuidanceAdjustment,
@@ -47,14 +47,10 @@
   let selectedExpectedOption = $state<ExpectedMessageOption | null>(null);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  const guidance = $derived(createGuideExport(plan.riskLevel, language, ""));
+  const guidance = $derived(exportData!);
   const closedQuestion = $derived(getClosedQuestionForRisk(plan.riskLevel, language));
   const guidanceAdjustment = $derived(getGuidanceAdjustment(selectedExpectedOption, language));
-  const actionItems = $derived(
-    !isPhotoResult && plan.recommendedActions.length > 0
-      ? plan.recommendedActions
-      : [...guidance.steps.items]
-  );
+  const actionItems = $derived(guidance.steps.items);
   const checklistItems = $derived(
     !isPhotoResult && plan.sourceType === "preset" ? plan.checklistRequirements : []
   );
@@ -172,7 +168,7 @@
   <RiskNotice level={plan.riskLevel} {language} />
 
   {#if plan.riskLevel !== "low"}
-    <RecoveryNotice {language} level={plan.riskLevel} />
+    <RecoveryNotice {language} level={plan.riskLevel} recovery={guidance.recovery} />
   {/if}
 
   <section class="result-section" aria-labelledby="result-actions">
@@ -188,6 +184,13 @@
         </li>
       {/each}
     </ol>
+
+    {#if !isPhotoResult && plan.sourceType === "preset" && plan.id === "turno-medico-prueba"}
+      <div class="checklist-box">
+        <h3>{language === "es" ? "Detalles del ejemplo" : "Example details"}</h3>
+        <ul>{#each plan.recommendedActions as item}<li>{item}</li>{/each}</ul>
+      </div>
+    {/if}
 
     {#if checklistItems.length > 0}
       <div class="checklist-box">

@@ -13,6 +13,34 @@ const cases = [
 ] as const;
 
 describe("safe guide export", () => {
+  it.each([["es", /acceso remoto/i], ["en", /remote access/i]] as const)(
+    "retains precaution against giving remote access in %s",
+    (language, precaution) => {
+      const guide = createGuideExport("high", language, "14/12/2026", {
+        source: "paste", evidence: { signalCodes: ["SENSITIVE_DATA_REQUEST"] }
+      });
+      expect(guide.steps.items[0]).toMatch(precaution);
+      expect(formatGuideExport(guide)).toMatch(precaution);
+      const result = render(PrintGuide, { data: guide });
+      expect(within(result.container).getByText(precaution)).toBeInTheDocument();
+    }
+  );
+  it("prioritizes validated signals independently of ordering and never exports host or free title", () => {
+    const make = (signalCodes: any[]) => createGuideExport("medium", "es", "14/12/2026", {
+      source: "preset", presetTitle: "PRIVATE_TITLE", evidence: {
+        signalCodes, flaggedDomains: ["https://PERSONAL-ID.private-sentinel.example/path?token=secret"]
+      }
+    });
+    const first = make(["SENSITIVE_DATA_REQUEST", "IMPERSONATION_OR_LURE", "SUSPICIOUS_URL", "SENSITIVE_DATA_REQUEST"]);
+    const second = make(["SUSPICIOUS_URL", "IMPERSONATION_OR_LURE", "SENSITIVE_DATA_REQUEST"]);
+    expect(first.steps.items).toEqual(second.steps.items);
+    expect(first.steps.items[0]).toMatch(/llama.*número/i);
+    expect(first.steps.items.join(" ")).toMatch(/códigos/i);
+    expect(first.steps.items.join(" ")).toMatch(/dinero/i);
+    expect(formatGuideExport(first)).not.toMatch(/PRIVATE_TITLE|PERSONAL-ID|private-sentinel|token=secret/i);
+    const noLink = make(["SENSITIVE_DATA_REQUEST"]);
+    expect(noLink.steps.items.join(" ")).not.toMatch(/enlace/i);
+  });
   it.each([
     ["es", "Sin señales claras", "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje."],
     ["en", "No clear warning signs", "This does not confirm authenticity. Verify through an official channel you already know, independently of the message."]
@@ -62,7 +90,7 @@ describe("safe guide export", () => {
 
   it("uses accurate titles per source, keeps routine low-risk wording, and includes brand & risk SVGs in PrintGuide", () => {
     const preset = createGuideExport("high", "es", "14/12/2026", { source: "preset", presetTitle: "SMS de cuenta bloqueada" });
-    expect(preset.title).toBe("SMS de cuenta bloqueada");
+    expect(preset.title).toBe("Guía de prueba");
     expect(preset.isSample).toBe(true);
     expect(preset.level).toBe("high");
 
@@ -97,13 +125,12 @@ describe("safe guide export", () => {
     expect(withEvidence.signals?.heading).toBe("Señales detectadas");
     expect(withEvidence.signals?.items).toEqual([
       "Enlace acortado: Oculta la dirección real adonde te lleva el mensaje.",
-      "Pedido de datos sensibles: Menciona claves, códigos SMS, datos de tarjeta o un pago urgente.",
-      "Dominios o enlaces señalados: bit.ly, evil.xyz"
+      "Pedido de datos sensibles: Menciona claves, códigos SMS, datos de tarjeta o un pago urgente."
     ]);
 
     const text = formatGuideExport(withEvidence);
     expect(text).toContain("Señales detectadas");
-    expect(text).toContain("bit.ly, evil.xyz");
+    expect(text).not.toMatch(/bit\.ly|evil\.xyz/);
     expect(text).not.toContain("phish");
     expect(text).not.toContain("dni=123");
     expect(text).not.toContain("UNKNOWN_CODE");
@@ -111,7 +138,7 @@ describe("safe guide export", () => {
     const { container } = render(PrintGuide, { data: withEvidence });
     const printed = container.querySelector("article")!.textContent!.replace(/\s+/g, " ");
     expect(printed).toContain("Señales detectadas");
-    expect(printed).toContain("bit.ly, evil.xyz");
+    expect(printed).not.toMatch(/bit\.ly|evil\.xyz/);
     expect(printed.indexOf(withEvidence.signals!.heading)).toBeLessThan(
       printed.indexOf(withEvidence.recovery!.heading)
     );
@@ -137,9 +164,9 @@ describe("safe guide export", () => {
       }
     });
 
-    expect(data.steps.items.length).toBe(4);
-    expect(data.steps.items[0]).toMatch(/códigos de 6 dígitos|acceso remoto/i);
-    expect(data.steps.items[1]).toMatch(/familiar|entidad|número anterior/i);
+    expect(data.steps.items.length).toBe(5);
+    expect(data.steps.items[0]).toMatch(/familiar|entidad|número anterior/i);
+    expect(data.steps.items[1]).toMatch(/códigos/i);
 
     const text = formatGuideExport(data);
     expect(text).toContain(data.steps.items[0]!);

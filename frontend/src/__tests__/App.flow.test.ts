@@ -38,6 +38,41 @@ async function expectNoAxeViolations(container: HTMLElement) {
 }
 
 describe("Clara accessible end-to-end flows (Svelte 5)", () => {
+  it.each(["preset", "paste", "photo"] as const)("shares the first safe action across %s consumers", async (source) => {
+    const user = userEvent.setup();
+    const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    speechMock.playText.mockClear();
+    const { container } = render(App);
+    if (source === "preset") {
+      await user.click(screen.getByRole("button", { name: /SMS de cuenta bloqueada/i }));
+    } else if (source === "paste") {
+      await user.click(screen.getByRole("button", { name: "Pegar texto" }));
+      await user.type(screen.getByLabelText(/Pega aquí el texto/i), "Pásame tu código de verificación urgente bit.ly/test");
+      await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
+    } else {
+      vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:synthetic"), revokeObjectURL: vi.fn() }));
+      analyzeMock.mockResolvedValueOnce({ id: "PRIVATE_ID", sourceType: "upload", language: "es", title: "PRIVATE_TITLE", summary: "PRIVATE_RAW", riskLevel: "high", riskSummary: "", redFlags: [], detectedDomains: [], recommendedActions: [], checklistRequirements: [], steps: [], photoEvidence: { signalCodes: ["IMPERSONATION_OR_LURE", "SENSITIVE_DATA_REQUEST"], flaggedDomains: ["PERSONAL-ID.private-sentinel.example"] } });
+      await user.upload(container.querySelector('input[type="file"]')!, new File(["test"], "test.png", { type: "image/png" }));
+      await user.click(screen.getByRole("button", { name: /enviar foto/i }));
+      await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Resultado de la foto"));
+    }
+    const first = container.querySelector(".plan-list .action-text")!.textContent!;
+    expect(container.querySelector("article.print-guide section ol li")!.textContent).toBe(first);
+    await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
+    expect(clipboard.mock.calls[0]![0]).toContain(first);
+    await user.click(screen.getByRole("button", { name: "Compartir guía" }));
+    expect(share.mock.calls[0]![0].text).toContain(first);
+    await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
+    expect(speechMock.playText.mock.calls[0]![0]).toContain(first);
+    for (const output of [clipboard.mock.calls[0]![0], share.mock.calls[0]![0].text, speechMock.playText.mock.calls[0]![0], container.querySelector("article.print-guide")!.textContent!]) {
+      expect(output).not.toMatch(/PRIVATE_ID|PRIVATE_TITLE|PRIVATE_RAW|PERSONAL-ID|private-sentinel|bit\.ly/i);
+    }
+    Reflect.deleteProperty(navigator, "share");
+    clipboard.mockRestore();
+    vi.unstubAllGlobals();
+  });
   it("uses a fixed localized document title for photo results", async () => {
     const user = userEvent.setup();
     const create = vi.fn(() => "blob:synthetic");
@@ -323,6 +358,8 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
   it("shows the optional closed-catalog question only on medium risk with real steps for all 3 options, and never exports or stores the choice", async () => {
     const user = userEvent.setup();
     const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
     const { container } = render(App);
 
     // Low risk: no optional question shown
@@ -346,13 +383,28 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     const yesBtn = screen.getByRole("button", { name: "Sí, esperaba un aviso o envío parecido" });
     const unsureBtn = screen.getByRole("button", { name: "No sé" });
 
+    const firstAction = container.querySelector(".plan-list .action-text")!.textContent!;
+    const assertLocalChoice = async (heading: string) => {
+      expect(container.querySelector(".plan-list .action-text")!.textContent).toBe(firstAction);
+      expect(container.querySelector("article.print-guide")!.textContent).not.toContain(heading);
+      await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
+      expect(clipboard.mock.lastCall![0]).not.toContain(heading);
+      await user.click(screen.getByRole("button", { name: "Compartir guía" }));
+      expect(share.mock.lastCall![0].text).not.toContain(heading);
+      speechMock.playText.mockClear();
+      await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
+      expect(speechMock.playText.mock.lastCall![0]).not.toContain(heading);
+      await user.click(screen.getByRole("button", { name: "Detener audio" }));
+    };
     await user.click(noBtn);
+    await assertLocalChoice("Pasos si no lo esperabas");
     expect(noBtn).toHaveAttribute("aria-pressed", "true");
     const adjustedNo = container.querySelector<HTMLElement>(".adjusted-guidance")!;
     expect(within(adjustedNo).getByText(/Pasos si no lo esperabas/i)).toBeVisible();
     expect(within(adjustedNo).getByText(/Bloquea el número o remitente/i)).toBeVisible();
 
     await user.click(yesBtn);
+    await assertLocalChoice("Pasos si sí esperabas algo parecido");
     expect(yesBtn).toHaveAttribute("aria-pressed", "true");
     const adjustedYes = container.querySelector<HTMLElement>(".adjusted-guidance")!;
     expect(within(adjustedYes).getByText(/Pasos si sí esperabas algo parecido/i)).toBeVisible();
@@ -360,6 +412,7 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
 
     // Choosing "No sé" now provides concrete cautious steps too
     await user.click(unsureBtn);
+    await assertLocalChoice("Pasos si tienes dudas");
     expect(unsureBtn).toHaveAttribute("aria-pressed", "true");
     const adjustedUnsure = container.querySelector<HTMLElement>(".adjusted-guidance")!;
     expect(within(adjustedUnsure).getByText(/Pasos si tienes dudas/i)).toBeVisible();
@@ -370,11 +423,12 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     expect(article.textContent).not.toContain("Pasos si tienes dudas");
     expect(article.textContent).not.toContain("Pasos si sí esperabas algo parecido");
     await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
-    expect(clipboard.mock.calls[0]![0]).not.toContain("Pasos si tienes dudas");
+    expect(clipboard.mock.lastCall![0]).not.toContain("Pasos si tienes dudas");
     speechMock.playText.mockClear();
     await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
     expect(speechMock.playText.mock.calls[0]![0]).not.toContain("Pasos si tienes dudas");
     expect(Object.keys(window.localStorage).filter((k) => k.includes("expected"))).toEqual([]);
+    Reflect.deleteProperty(navigator, "share");
     clipboard.mockRestore();
   });
 
@@ -418,8 +472,8 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
       const copiedText = clipboard.mock.calls[0]![0];
       expect(copiedText).toContain("Señales detectadas");
       expect(copiedText).toContain("Enlace acortado");
-      expect(copiedText).toContain("bit.ly");
-      expect(copiedText).toMatch(/códigos de 6 dígitos|acceso remoto|enlace del mensaje/i);
+      expect(copiedText).not.toContain("bit.ly");
+      expect(copiedText).toMatch(/códigos/i);
       expect(copiedText).not.toContain("secret-token");
       expect(copiedText).not.toContain("dni=999");
 
@@ -478,7 +532,7 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
     const copiedText = clipboard.mock.calls[0]![0];
     expect(copiedText).toContain("Enlace acortado");
-    expect(copiedText).toContain("bit.ly");
+    expect(copiedText).not.toContain("bit.ly");
     expect(copiedText).not.toContain("PROSA_MODELO_PRIVADA");
     expect(copiedText).not.toContain("benign-leaked.example");
     clipboard.mockRestore();

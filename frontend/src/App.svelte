@@ -45,8 +45,8 @@
               : activePlan.sourceType === "preset"
                 ? "preset"
                 : "paste",
-            presetTitle: activePlan.sourceType === "preset" ? activePlan.title : undefined,
-            evidence: isPhotoResult ? activePlan.photoEvidence : activePlan.detectedEvidence
+            presetId: !isPhotoResult && activePlan.sourceType === "preset" ? activePlan.id : undefined,
+            evidence: { signalCodes: (isPhotoResult ? activePlan.photoEvidence : activePlan.detectedEvidence)?.signalCodes ?? [] }
           }
         )
       : null
