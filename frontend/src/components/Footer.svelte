@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { UiCopy } from "../i18n/copy";
+  import { followMainHeading } from "../lib/mainHeading";
   import Icon from "./Icon.svelte";
 
   interface Props {
@@ -27,7 +28,7 @@
 
     <div class="footer-meta-row">
       <p class="footer-disclaimer">{copy.footerDisclaimer}</p>
-      <a href="#main-heading" class="footer-top-link">{copy.footer.backToTop}</a>
+      <a href="#main-heading" class="footer-top-link" onclick={followMainHeading}>{copy.footer.backToTop}</a>
     </div>
   </div>
 </footer>

@@ -62,6 +62,81 @@ test.describe("Clara accessible E2E flows", () => {
     await expect(page.getByLabel(/^Appointment date$/i)).toHaveCount(0);
   });
 
+  test("replaces the medium-risk tailored plan for each optional answer", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Aviso de paquete retenido/i }).click();
+    const plan = page.locator(".adjusted-guidance");
+    await expect(plan).toHaveCount(0);
+    const choices = [
+      { button: "No esperaba este mensaje", heading: "Pasos si no lo esperabas", steps: [
+        "Ignora el mensaje: no respondas ni abras ningún enlace.",
+        "Borra el aviso de tu teléfono o correo para evitar tocarlo por error.",
+        "Bloquea el número o remitente si sigue insistiendo."
+      ] },
+      { button: "Sí, esperaba un aviso o envío parecido", heading: "Pasos si sí esperabas algo parecido", steps: [
+        "No uses el enlace ni el teléfono que figura en este aviso.",
+        "Abre directamente la app o el sitio oficial donde hiciste la compra o trámite.",
+        "Revisa el estado real desde allí o llama al teléfono impreso en tu comprobante."
+      ] },
+      { button: "No sé", heading: "Pasos si tienes dudas", steps: [
+        "Frena por ahora: no toques enlaces ni hagas ningún pago.",
+        "Consulta antes con un familiar o una persona de confianza.",
+        "Si decides verificar, busca el canal oficial por fuera de este mensaje."
+      ] }
+    ];
+    for (const choice of choices) {
+      await page.getByRole("button", { name: choice.button, exact: true }).click();
+      await expect(page.getByRole("button", { name: choice.button, exact: true })).toHaveAttribute("aria-pressed", "true");
+      await expect(plan).toHaveCount(1);
+      await expect(plan.getByText(choice.heading, { exact: true })).toBeVisible();
+      await expect(plan.locator("li")).toHaveText(choice.steps);
+      for (const other of choices.filter((item) => item !== choice)) {
+        await expect(plan.getByText(other.heading, { exact: true })).toHaveCount(0);
+      }
+    }
+  });
+
+  test("prioritizes visible recovery actions for a synthetic high-risk message", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Pegar texto" }).click();
+    await page.getByLabel(/Pega aquí el texto/i).fill("Urgente: cuenta bloqueada. Ingrese su clave en bit.ly/prueba");
+    await page.getByRole("button", { name: "Revisar este texto" }).click();
+    await expect(page.locator(".interactive-app").getByText("Peligro", { exact: true })).toBeVisible();
+    const recovery = page.getByRole("region", { name: "¿Ya entraste al enlace, diste datos o pagaste?" });
+    await expect(recovery).toBeVisible();
+    for (const action of [
+      "No ingreses más datos ni descargues nada.",
+      "Cambia la contraseña desde la aplicación o web oficial.",
+      "Contacta a tu banco por un número oficial y consulta cómo proteger tu tarjeta."
+    ]) await expect(recovery.getByText(action, { exact: true })).toBeVisible();
+    const generalHeading = page.getByRole("heading", { name: "Qué hacer ahora" });
+    await expect(generalHeading).toBeVisible();
+    expect(await recovery.evaluate((element, heading) => Boolean(element.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING), await generalHeading.elementHandle())).toBe(true);
+  });
+
+  test("keeps the result when using the in-page heading links and still allows browser Back", async ({ page }) => {
+    await page.goto("/");
+    const heading = page.getByRole("main").getByRole("heading", { level: 1 });
+    await page.getByRole("button", { name: /SMS de cuenta bloqueada/i }).click();
+    await expect(heading).toHaveText("SMS de cuenta bloqueada");
+    const resultUrl = page.url();
+
+    await page.getByRole("link", { name: "Volver arriba" }).click();
+    await expect(heading).toHaveText("SMS de cuenta bloqueada");
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport();
+    await expect(page).toHaveURL(resultUrl);
+
+    await page.getByRole("link", { name: "Saltar al contenido principal" }).press("Enter");
+    await expect(heading).toHaveText("SMS de cuenta bloqueada");
+    await expect(heading).toBeFocused();
+    await expect(page).toHaveURL(resultUrl);
+
+    await page.goBack();
+    await expect(heading).toHaveText(/¿Recibiste un mensaje o aviso dudoso\?/);
+    await expect(heading).toBeFocused();
+  });
+
   test("supports keyboard-only navigation, heading focus, and visible focus outlines", async ({ page }) => {
     await page.addInitScript(() => {
       window.print = () => { document.documentElement.dataset.printCalled = "yes"; };

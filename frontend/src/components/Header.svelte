@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { UiCopy } from "../i18n/copy";
+  import { followMainHeading } from "../lib/mainHeading";
   import type { FontScale } from "../lib/preferences";
   import type { Language } from "../types/guide";
   import ClaraSymbol from "./ClaraSymbol.svelte";
@@ -34,7 +35,7 @@
 </script>
 
 <header class="site-header container">
-  <a href="#main-heading" class="skip-link visually-hidden">
+  <a href="#main-heading" class="skip-link visually-hidden" onclick={followMainHeading}>
     {copy.skipToContent}
   </a>
 
