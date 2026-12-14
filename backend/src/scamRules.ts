@@ -30,10 +30,10 @@ const URL_SHORTENERS = new Set([
   "is.gd"
 ]);
 
-const HIGH_RISK_TLDS = new Set(["xyz", "top", "click", "loan", "buzz", "gq", "tk", "ml", "cf", "work"]);
+const HIGH_RISK_TLDS = new Set(["info", "xyz", "top", "click", "loan", "buzz", "gq", "tk", "ml", "cf", "work"]);
 
 const URL_EXTRACT_RE =
-  /(?:https?:\/\/|www\.)[^\s<>"')]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:ly|com|net|org|xyz|top|click|loan|buzz|gq|tk|ml|cf|work)(?:\/[^\s<>"')]*)?/gi;
+  /(?:https?:\/\/|www\.)[^\s<>"')]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:ly|com|net|org|info|xyz|top|click|loan|buzz|gq|tk|ml|cf|work)(?:\/[^\s<>"')]*)?/gi;
 
 const IPV4_HOST_RE = /^(?:\d{1,3}\.){3}\d{1,3}$/;
 

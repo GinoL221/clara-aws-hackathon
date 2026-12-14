@@ -34,6 +34,10 @@ export interface ConverseRequest {
 
 export interface AwsDependencies {
   extractTextFromImage(imageBytes: Buffer): Promise<string>;
+  extractTextFromImageMultimodal?(
+    imageBytes: Buffer,
+    mimeType: "image/jpeg" | "image/png"
+  ): Promise<string>;
   invokeConverseTool(req: ConverseRequest): Promise<unknown>;
   synthesizeSpeech(params: {
     ssml: string;
@@ -139,6 +143,46 @@ export function createAwsDependencies(): AwsDependencies {
         .map((block) => block.Text!.trim())
         .filter(Boolean);
       return lines.join("\n").slice(0, MAX_OCR_CHARS);
+    },
+
+    async extractTextFromImageMultimodal(
+      imageBytes: Buffer,
+      mimeType: "image/jpeg" | "image/png"
+    ): Promise<string> {
+      const response = await bedrock.send(
+        new ConverseCommand({
+          modelId,
+          system: [
+            {
+              text: "You are an accurate OCR transcriber. Transcribe all visible text verbatim from the image. Preserve URLs, domains, phone numbers, dates, and codes exactly without adding spaces inside links or words. Output only the extracted text."
+            }
+          ],
+          messages: [
+            {
+              role: "user",
+              content: [
+                { text: "Transcribe all visible text from this image verbatim." },
+                {
+                  image: {
+                    format: mimeType === "image/png" ? "png" : "jpeg",
+                    source: { bytes: imageBytes }
+                  }
+                }
+              ]
+            }
+          ],
+          inferenceConfig: {
+            maxTokens: 1200,
+            temperature: 0
+          }
+        })
+      );
+
+      const textParts = (response.output?.message?.content ?? [])
+        .filter((block): block is { text: string } => "text" in block && typeof block.text === "string")
+        .map((block) => block.text.trim())
+        .filter(Boolean);
+      return textParts.join("\n").slice(0, MAX_OCR_CHARS);
     },
 
     async invokeConverseTool(req: ConverseRequest): Promise<unknown> {

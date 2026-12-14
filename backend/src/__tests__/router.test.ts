@@ -296,4 +296,96 @@ describe("handleApiRequest", () => {
     expect(body.redFlags.length).toBeGreaterThanOrEqual(2);
     expect(body.riskSummary).not.toContain("No se detectaron");
   });
+
+  it("falls back to Bedrock multimodal OCR when Textract throws AccessDeniedException (RF-05)", async () => {
+    const extractTextFromImageMultimodal = vi.fn(
+      async () => "Cuenta bloqueada. Ingrese a bit.ly/c-banco antes de 2 horas y confirme su PIN."
+    );
+    const deps = createMockDeps({
+      extractTextFromImage: vi.fn(async () => {
+        throw new Error("AccessDeniedException: explicit deny in SCP");
+      }),
+      extractTextFromImageMultimodal,
+      invokeConverseTool: vi.fn<AwsDependencies["invokeConverseTool"]>(async () => makeValidPlan("es"))
+    });
+
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "es"
+        })
+      },
+      deps
+    );
+
+    expect(res.statusCode).toBe(200);
+    expect(extractTextFromImageMultimodal).toHaveBeenCalledWith(expect.any(Buffer), "image/png");
+    const body = JSON.parse(res.body);
+    expect(body.riskLevel).toBe("high");
+    expect(body.detectedDomains).toContain("bit.ly");
+  });
+
+  it("uses Bedrock multimodal OCR when Textract returns fewer than 20 words (RF-05)", async () => {
+    const extractTextFromImageMultimodal = vi.fn(
+      async () =>
+        "Clinica del Parque ejemplo ficticio. Recordatorio de turno de oftalmologia para el martes 22 a las 09:30 hs en Av Central 450 piso 2 con documento."
+    );
+    const invokeConverseTool = vi.fn<AwsDependencies["invokeConverseTool"]>(async () =>
+      makeValidPlan("es")
+    );
+    const deps = createMockDeps({
+      extractTextFromImage: vi.fn(async () => "Turno medico"),
+      extractTextFromImageMultimodal,
+      invokeConverseTool
+    });
+
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/jpeg",
+          language: "es"
+        })
+      },
+      deps
+    );
+
+    expect(res.statusCode).toBe(200);
+    expect(extractTextFromImageMultimodal).toHaveBeenCalledWith(expect.any(Buffer), "image/jpeg");
+    const promptText = invokeConverseTool.mock.calls[0]?.[0]?.messages[0]?.content?.[0]?.text ?? "";
+    expect(promptText).toContain("Clinica del Parque ejemplo ficticio");
+  });
+
+  it("returns OCR_FAILED (502) when both Textract and multimodal fallback fail", async () => {
+    const deps = createMockDeps({
+      extractTextFromImage: vi.fn(async () => {
+        throw new Error("Textract denied");
+      }),
+      extractTextFromImageMultimodal: vi.fn(async () => {
+        throw new Error("Bedrock multimodal failed");
+      })
+    });
+
+    const res = await handleApiRequest(
+      {
+        method: "POST",
+        path: "/api/analyze-document",
+        body: JSON.stringify({
+          imageBase64: SMALL_PNG_B64,
+          mimeType: "image/png",
+          language: "es"
+        })
+      },
+      deps
+    );
+
+    expect(res.statusCode).toBe(502);
+    expect(JSON.parse(res.body).error.code).toBe("OCR_FAILED");
+  });
 });

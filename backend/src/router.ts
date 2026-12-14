@@ -82,6 +82,50 @@ function detectLanguageHint(rawBody: string | null): Language {
   }
 }
 
+function countWords(text: string): number {
+  const trimmed = text.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+const MIN_PRIMARY_OCR_WORDS = 20;
+
+async function extractOcrWithFallback(
+  imageBytes: Buffer,
+  mimeType: "image/jpeg" | "image/png",
+  language: Language,
+  deps: AwsDependencies
+): Promise<string> {
+  let primaryText = "";
+  let primaryFailed = false;
+
+  try {
+    primaryText = await deps.extractTextFromImage(imageBytes);
+  } catch {
+    primaryFailed = true;
+  }
+
+  const needsFallback = primaryFailed || countWords(primaryText) < MIN_PRIMARY_OCR_WORDS;
+  if (needsFallback && deps.extractTextFromImageMultimodal) {
+    try {
+      const fallbackText = await deps.extractTextFromImageMultimodal(imageBytes, mimeType);
+      if (primaryFailed || countWords(fallbackText) > countWords(primaryText)) {
+        return fallbackText;
+      }
+      return primaryText;
+    } catch {
+      if (primaryFailed) {
+        throw new AppError("OCR_FAILED", 502, language);
+      }
+      return primaryText;
+    }
+  }
+
+  if (primaryFailed) {
+    throw new AppError("OCR_FAILED", 502, language);
+  }
+  return primaryText;
+}
+
 /**
  * Handles Clara HTTP API routes across AWS Lambda and the local dev server.
  */
@@ -122,12 +166,7 @@ export async function handleApiRequest(
         throw new AppError("IMAGE_TOO_LARGE", 413, language);
       }
 
-      let ocrText: string;
-      try {
-        ocrText = await deps.extractTextFromImage(imageBytes);
-      } catch {
-        throw new AppError("OCR_FAILED", 502, language);
-      }
+      const ocrText = await extractOcrWithFallback(imageBytes, mimeType, language, deps);
 
       if (!ocrText.trim()) {
         throw new AppError("OCR_EMPTY", 422, language);

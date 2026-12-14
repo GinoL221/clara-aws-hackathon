@@ -42,4 +42,13 @@ describe("scamRules deterministic detection", () => {
     expect(maxRiskLevel("medium", "low")).toBe("medium");
     expect(maxRiskLevel("high", "medium")).toBe("high");
   });
+
+  it("flags held-parcel fee phishing with .info domain as high risk", () => {
+    const result = analyzeScamSignals(
+      "Su paquete #AR-4029 está retenido en depósito por falta de tasa aduanera de USD 1,90. Abone hoy en envio-rapido.info/pagar para liberar el envío."
+    );
+    expect(result.baselineRisk).toBe("high");
+    expect(result.detectedDomains).toContain("envio-rapido.info");
+    expect(result.signals.map((s) => s.code)).toContain("SUSPICIOUS_URL");
+  });
 });

@@ -174,7 +174,7 @@ Turnos médicos, becas, boletas de servicios y prospectos de medicamentos depend
 | **RF-02** | Casos precargados | Debe | Hay 3 `GuidePlan` estáticos con datos ficticios (*SMS falso de bloqueo bancario* [alto riesgo], *Aviso de paquete retenido con enlace sospechoso* [precaución/alto riesgo] y *Turno médico legítimo de prueba* [sin señales de alerta]) que **funcionan de punta a punta sin llamar a la API** | FUN, IMP |
 | **RF-03** | Subir foto de documento | Debe | Acepta JPG/PNG, lo redimensiona en el navegador a ≤ 1600 px y ≤ 3 MB y muestra el aviso de no subir datos reales antes de enviar. Si el archivo no es válido, muestra un mensaje humano | AWS, INN |
 | **RF-04** | Analizar documento | Debe | `POST /api/analyze-document` extrae el texto con **Textract**, aplica reglas deterministas de señales de estafa (`scamRules`) y **Bedrock** devuelve un `GuidePlan` con `riskLevel`, `redFlags`, `detectedDomains` y `recommendedActions` validado contra el esquema (≤ 12 pasos, al menos 1 `info` y 1 `input`, respetando el piso mínimo de riesgo determinista). Si falla, muestra un error humano y sugiere los casos precargados | AWS, INN |
-| **RF-05** | Respaldo de lectura | Podría | Si Textract falla o devuelve < 20 palabras, la imagen se envía a Bedrock multimodal para obtener el texto | AWS |
+| **RF-05** | Respaldo de lectura | **Debe** *(D-18)* | Si Textract falla o devuelve < 20 palabras, la imagen se envía a Bedrock multimodal (`amazon.nova-lite-v1:0`) para obtener el texto | AWS |
 | **RF-06** | Resumen previo | Debe | Antes del paso 1 se muestran un resumen de 2-3 líneas y el checklist de lo que se va a necesitar, ambos con botón "Escuchar" | IMP |
 | **RF-07** | Un paso por pantalla | Debe | Un único paso visible, progreso "Paso N de M", botones "Atrás" y "Siguiente". No se puede avanzar de un paso `input` obligatorio sin completarlo | IMP, FUN |
 | **RF-08** | Pasos de dato (`input`) | Debe | Un solo campo con etiqueta, ejemplo concreto y validación con mensaje humano (*"Falta elegir una fecha para continuar"*) | IMP |
@@ -221,7 +221,7 @@ Turnos médicos, becas, boletas de servicios y prospectos de medicamentos depend
 | **RNF-15** | Presupuesto | Debe | AWS Budgets de USD 10 con alertas por email al 50% y 80% |
 | **RNF-16** | Límites de IA | Debe | Texto de OCR a Bedrock ≤ 8.000 caracteres; `maxTokens` de 1.500 (plan) y 400 (explicación) |
 | **RNF-17** | Límites de voz | Debe | ≤ 1.500 caracteres por llamada a Polly |
-| **RNF-18** | Throttling | Debe | API Gateway con 5 req/s y ráfaga de 10; Lambda con concurrencia reservada de 5 |
+| **RNF-18** | Throttling | Debe | API Gateway con 5 req/s y ráfaga de 10; Lambda con concurrencia reservada de 5 *(en cuenta nueva con cuota de 10 sin reserva se usa `ReservedConcurrency=-1` per `plan.md §2.3`)* |
 
 ### 6.4 Rendimiento, operación y disponibilidad
 
@@ -422,6 +422,7 @@ La entrega está lista cuando **todo** lo siguiente es verdadero:
 
 | D-16 | 13/12 | Identidad visual Warm Linen Reading Desk con violeta y logo Mensaje resaltado | Dirección comp-led aprobada; conserva alto contraste negro/amarillo de RNF-02 (ver Identidad visual aprobada) |
 | D-17 | 13/12 | Frontend migrado a Svelte 5 + Vite + TypeScript (reemplaza React) | Menor bundle JS para dispositivos modestos, compilación directa al DOM real y control limpio de foco/accesibilidad manteniendo los mismos estilos D-16 y tests E2E Playwright + axe-core |
+| D-18 | 14/12 | Promovido RF-05 (respaldo OCR multimodal con Bedrock Nova Lite) y documentada cuota Lambda en cuenta nueva | En el proyecto AWS de cuenta nueva, una SCP de AWS Organizations deniega `textract:DetectDocumentText` y la cuota Lambda es 10/10 sin reserva; el fallback multimodal con Nova Lite + `ReservedConcurrency=-1` mantiene el flujo completo operativo |
 
 ---
 
