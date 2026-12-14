@@ -7,18 +7,12 @@ export interface UiCopy {
   toolbarLabel: string;
   languageLabel: string;
   highContrastLabel: string;
-  highContrastBadge: string;
   decreaseFontLabel: string;
   increaseFontLabel: string;
   speechRateLabel: string;
   speechRateOptions: Record<"0.8" | "1" | "1.25", { short: string; description: string }>;
-  progressLabel: string;
-  stages: [string, string, string, string];
-  stepOfFour: (n: 1 | 2 | 3 | 4) => string;
-  subStepProgress: (current: number, total: number) => string;
   riskLabels: Record<RiskLevel, string>;
   lowRiskNuance: string;
-  noSignalsHeading: string;
   footerDisclaimer: string;
   home: {
     pageTitle: string;
@@ -53,59 +47,13 @@ export interface UiCopy {
   };
   signals: {
     pageTitle: (title: string) => string;
-    signalsHeading: string;
-    domainsLabel: string;
-    checklistHeading: string;
     sampleMessageHeader: string;
     pastedMessageHeader: string;
-    listenQuestion: string;
-    listenButton: string;
-    pauseButton: string;
-    notUnderstandButton: string;
-    backButton: string;
-    nextButton: string;
-  };
-  explanation: {
-    pageTitle: (title: string) => string;
-    whatItSaysLabel: string;
-    watchOutLabel: string;
-    yourAnswerLabel: string;
-    selectPlaceholder: string;
-    requiredBadge: string;
-    helpPanelTitle: string;
-    helpExampleLabel: string;
-    helpFallbackNote: string;
-    freeQuestionLabel: string;
-    freeQuestionHint: string;
-    freeQuestionPlaceholder: string;
-    askAnotherButton: string;
-    loadingHelp: string;
-    listenButton: string;
-    pauseButton: string;
-    notUnderstandButton: string;
-    hideHelpButton: string;
-    backButton: string;
-    nextStepButton: string;
-    nextToPlanButton: string;
-    validationFallback: string;
   };
   plan: {
-    pageTitle: (title: string) => string;
-    heading: string;
-    testGuideLabel: string;
-    answersHeading: string;
-    noAnswersNote: string;
-    paperCardKicker: string;
-    printButton: string;
-    listenPlanButton: string;
-    pausePlanButton: string;
-    copyFamilyButton: string;
     copiedAnnouncement: string;
     copyFailedAnnouncement: string;
-    paperHelperNote: string;
-    backButton: string;
     restartButton: string;
-    familyShareHeader: (title: string, risk: string) => string;
   };
   result: {
     photoTitle: string;
@@ -144,7 +92,6 @@ export const COPY: Record<Language, UiCopy> = {
     toolbarLabel: "Controles de accesibilidad e idioma",
     languageLabel: "Idioma",
     highContrastLabel: "Alto contraste",
-    highContrastBadge: "Alto contraste activado · negro / amarillo",
     decreaseFontLabel: "Reducir tamaño de letra",
     increaseFontLabel: "Aumentar tamaño de letra",
     speechRateLabel: "Velocidad de voz",
@@ -153,15 +100,6 @@ export const COPY: Record<Language, UiCopy> = {
       "1": { short: "1×", description: "Normal" },
       "1.25": { short: "1,25×", description: "Más rápida" }
     },
-    progressLabel: "Progreso de la guía",
-    stages: [
-      "1 · Sube o pega",
-      "2 · Señales de alerta",
-      "3 · Explicación",
-      "4 · Qué hacer ahora"
-    ],
-    stepOfFour: (n) => `Paso ${n} de 4`,
-    subStepProgress: (current, total) => `Paso ${current} de ${total}`,
     riskLabels: {
       high: "Peligro",
       medium: "Cuidado",
@@ -169,7 +107,6 @@ export const COPY: Record<Language, UiCopy> = {
     },
     lowRiskNuance:
       "No encontramos señales de alerta en este mensaje. Si tienes dudas, verifica por un canal oficial.",
-    noSignalsHeading: "No se detectaron señales de alerta automáticas",
     footerDisclaimer: "Clara señala señales de alerta, pero la decisión final es tuya.",
     home: {
       pageTitle: "Clara — Entiende antes de actuar",
@@ -206,61 +143,14 @@ export const COPY: Record<Language, UiCopy> = {
     },
     signals: {
       pageTitle: (title) => `Señales de alerta: ${title} — Clara`,
-      signalsHeading: "Señales encontradas",
-      domainsLabel: "Enlaces o dominios detectados",
-      checklistHeading: "Qué vas a necesitar para revisarlo",
       sampleMessageHeader: "Mensaje de ejemplo",
-      pastedMessageHeader: "Mensaje que pegaste",
-      listenQuestion: "¿Prefieres oírlo o necesitas otra explicación?",
-      listenButton: "Escuchar explicación",
-      pauseButton: "Pausar audio",
-      notUnderstandButton: "No entiendo esto",
-      backButton: "Volver",
-      nextButton: "Siguiente: explicación"
-    },
-    explanation: {
-      pageTitle: (title) => `Explicación: ${title} — Clara`,
-      whatItSaysLabel: "Qué dice",
-      watchOutLabel: "Ten en cuenta",
-      yourAnswerLabel: "Tu respuesta",
-      selectPlaceholder: "Elige una opción...",
-      requiredBadge: "Obligatorio",
-      helpPanelTitle: "Explicado más simple",
-      helpExampleLabel: "Ejemplo cotidiano",
-      helpFallbackNote: "Explicación en modo sin conexión.",
-      freeQuestionLabel: "¿Tienes otra duda sobre este paso? (opcional)",
-      freeQuestionHint: "Escribe tu duda con palabras simples y Clara la aclara.",
-      freeQuestionPlaceholder: "Ej.: ¿Qué pasa si ya abrí el enlace?",
-      askAnotherButton: "Pedir otra explicación",
-      loadingHelp: "Buscando una explicación más simple...",
-      listenButton: "Escuchar explicación",
-      pauseButton: "Pausar audio",
-      notUnderstandButton: "No entiendo esto",
-      hideHelpButton: "Ocultar ayuda",
-      backButton: "Volver",
-      nextStepButton: "Siguiente paso",
-      nextToPlanButton: "Siguiente: qué hacer ahora",
-      validationFallback: "Falta completar este dato para continuar."
+      pastedMessageHeader: "Mensaje que pegaste"
     },
     plan: {
-      pageTitle: (title) => `Qué hacer ahora: ${title} — Clara`,
-      heading: "Qué hacer ahora",
-      testGuideLabel: "Guía de prueba · Revisa con un canal oficial antes de actuar.",
-      answersHeading: "Lo que anotaste en la guía",
-      noAnswersNote: "No hizo falta anotar datos adicionales en esta guía.",
-      paperCardKicker: "Tu plan en papel",
-      printButton: "Imprimir / Guardar PDF",
-      listenPlanButton: "Escuchar el plan",
-      pausePlanButton: "Pausar audio",
-      copyFamilyButton: "Copiar mensaje para avisar a un familiar",
       copiedAnnouncement: "Plan copiado al portapapeles para compartir.",
       copyFailedAnnouncement:
         "No se pudo copiar automáticamente. Puedes usar Imprimir o guardar el PDF.",
-      paperHelperNote: "Puedes llevarlo al banco, a la clínica o mostrárselo a alguien de confianza.",
-      backButton: "Volver",
-      restartButton: "Revisar otro mensaje",
-      familyShareHeader: (title, risk) =>
-        `Resumen de Clara (guía de prueba)\nCaso: ${title}\nNivel de alerta: ${risk}\nQué hacer ahora:`
+      restartButton: "Revisar otro mensaje"
     },
     result: {
       photoTitle: "Resultado de la foto",
@@ -303,7 +193,6 @@ export const COPY: Record<Language, UiCopy> = {
     toolbarLabel: "Accessibility and language controls",
     languageLabel: "Language",
     highContrastLabel: "High contrast",
-    highContrastBadge: "High contrast active · black / yellow",
     decreaseFontLabel: "Decrease text size",
     increaseFontLabel: "Increase text size",
     speechRateLabel: "Voice speed",
@@ -312,15 +201,6 @@ export const COPY: Record<Language, UiCopy> = {
       "1": { short: "1×", description: "Normal" },
       "1.25": { short: "1.25×", description: "Faster" }
     },
-    progressLabel: "Guide progress",
-    stages: [
-      "1 · Upload or paste",
-      "2 · Warning signs",
-      "3 · Explanation",
-      "4 · What to do now"
-    ],
-    stepOfFour: (n) => `Step ${n} of 4`,
-    subStepProgress: (current, total) => `Part ${current} of ${total}`,
     riskLabels: {
       high: "Danger",
       medium: "Caution",
@@ -328,7 +208,6 @@ export const COPY: Record<Language, UiCopy> = {
     },
     lowRiskNuance:
       "We did not find warning signs in this message. If you have any doubts, verify through an official channel.",
-    noSignalsHeading: "No automatic warning signs were found",
     footerDisclaimer: "Clara points out warning signs, but the final decision is yours.",
     home: {
       pageTitle: "Clara — Understand before you act",
@@ -365,61 +244,14 @@ export const COPY: Record<Language, UiCopy> = {
     },
     signals: {
       pageTitle: (title) => `Warning signs: ${title} — Clara`,
-      signalsHeading: "Signs found",
-      domainsLabel: "Detected links or domains",
-      checklistHeading: "What you will need to check this",
       sampleMessageHeader: "Sample message",
-      pastedMessageHeader: "Message you pasted",
-      listenQuestion: "Prefer to listen or need another explanation?",
-      listenButton: "Listen to explanation",
-      pauseButton: "Pause audio",
-      notUnderstandButton: "I don't understand this",
-      backButton: "Back",
-      nextButton: "Next: explanation"
-    },
-    explanation: {
-      pageTitle: (title) => `Explanation: ${title} — Clara`,
-      whatItSaysLabel: "What it says",
-      watchOutLabel: "Keep in mind",
-      yourAnswerLabel: "Your answer",
-      selectPlaceholder: "Choose an option...",
-      requiredBadge: "Required",
-      helpPanelTitle: "Explained more simply",
-      helpExampleLabel: "Everyday example",
-      helpFallbackNote: "Offline simple explanation.",
-      freeQuestionLabel: "Have another question about this step? (optional)",
-      freeQuestionHint: "Ask in simple words and Clara will clarify it.",
-      freeQuestionPlaceholder: "Example: What if I already tapped the link?",
-      askAnotherButton: "Ask for another explanation",
-      loadingHelp: "Preparing a simpler explanation...",
-      listenButton: "Listen to explanation",
-      pauseButton: "Pause audio",
-      notUnderstandButton: "I don't understand this",
-      hideHelpButton: "Hide help",
-      backButton: "Back",
-      nextStepButton: "Next step",
-      nextToPlanButton: "Next: what to do now",
-      validationFallback: "Please complete this field to continue."
+      pastedMessageHeader: "Message you pasted"
     },
     plan: {
-      pageTitle: (title) => `What to do now: ${title} — Clara`,
-      heading: "What to do now",
-      testGuideLabel: "Sample test guide · Verify through an official channel before acting.",
-      answersHeading: "What you noted in this guide",
-      noAnswersNote: "No extra notes were needed for this guide.",
-      paperCardKicker: "Your plan on paper",
-      printButton: "Print / Save PDF",
-      listenPlanButton: "Listen to the plan",
-      pausePlanButton: "Pause audio",
-      copyFamilyButton: "Copy message to tell a family member",
       copiedAnnouncement: "Plan copied to clipboard for sharing.",
       copyFailedAnnouncement:
         "Could not copy automatically. You can use Print or Save PDF instead.",
-      paperHelperNote: "You can take this to your bank, clinic, or show it to someone you trust.",
-      backButton: "Back",
-      restartButton: "Check another message",
-      familyShareHeader: (title, risk) =>
-        `Clara Summary (test guide)\nCase: ${title}\nAlert level: ${risk}\nWhat to do now:`
+      restartButton: "Check another message"
     },
     result: {
       photoTitle: "Photo result",

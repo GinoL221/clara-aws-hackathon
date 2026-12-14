@@ -232,39 +232,6 @@ svg.ic {
   cursor: not-allowed;
 }
 
-/* Progress rail (4 steps) */
-.progress-nav {
-  width: 100%;
-  max-width: 58rem;
-  margin: 0.25rem auto 0;
-}
-
-.progress-list {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.progress-step {
-  font-size: 0.83rem;
-  font-weight: 700;
-  color: var(--color-stone);
-  padding-top: 0.55rem;
-  border-top: 5px solid var(--progress-pending);
-}
-
-.progress-step.done {
-  border-top-color: var(--progress-done);
-  color: var(--color-low);
-}
-
-.progress-step.current {
-  border-top-color: var(--progress-current);
-  color: var(--color-ink);
-}
-
 /* Main reading desk layout */
 .desk-grid {
   display: grid;
@@ -323,21 +290,6 @@ svg.ic {
   border-top: 1px solid var(--color-hairline);
 }
 
-.sheet-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-  gap: 2.25rem;
-  align-items: start;
-}
-
-.sheet-split--wide-aside {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 23.5rem);
-}
-
-.sheet-split--plan {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 19.5rem);
-}
-
 .sheet h1,
 .sheet-title {
   font-family: var(--font-serif);
@@ -381,13 +333,6 @@ svg.ic {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.5rem;
-}
-
-.actions-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  margin-top: 0.85rem;
 }
 
 .btn {
@@ -533,24 +478,6 @@ textarea.field-control {
   line-height: 1.5;
 }
 
-.checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-block-size: 3rem;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--color-border);
-  border-radius: 0.5rem;
-  background: var(--color-surface);
-}
-
-.checkbox-row input[type="checkbox"] {
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: none;
-  accent-color: var(--color-brand);
-}
-
 .field-error {
   margin-top: 0.55rem;
   padding: 0.6rem 0.85rem;
@@ -578,20 +505,6 @@ textarea.field-control {
   background: var(--color-high-soft);
   border-color: var(--color-high);
   color: var(--color-high-ink);
-}
-
-.status-banner--low {
-  background: var(--color-low-soft);
-  border: 1.5px solid var(--color-low);
-  color: var(--color-ink);
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-}
-
-.status-banner--low svg {
-  color: var(--color-low);
-  margin-top: 0.15rem;
 }
 
 progress.upload-progress {
@@ -803,111 +716,12 @@ progress.upload-progress {
   color: var(--color-low-on-badge);
 }
 
-.sheet-top-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem 0.95rem;
-  margin-bottom: 0.8rem;
-}
-
-.step-kicker {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-stone);
-}
-
-/* Signals list */
-.signals-list {
-  list-style: none;
-  padding: 0;
-  margin-top: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.signal-item {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0.85rem;
-  align-items: center;
-  padding: 0.75rem 0.95rem;
-  border: 1px solid var(--color-hairline);
-  border-radius: 0.5rem;
-  background: var(--color-surface);
-}
-
-.signal-icon-wrap {
-  width: 2.45rem;
-  height: 2.45rem;
-  border-radius: 50%;
-  background: var(--color-high-soft);
-  color: var(--color-high);
-  display: grid;
-  place-items: center;
-  position: relative;
-}
-
-.signal-icon-wrap--medium {
-  background: var(--color-medium-bg);
-  color: var(--color-medium);
-}
-
-.signal-num {
-  position: absolute;
-  top: -0.35rem;
-  right: -0.35rem;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 50%;
-  background: var(--color-high);
-  color: var(--color-high-on-badge);
-  font-style: normal;
-  font-size: 0.72rem;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-}
-
-.signal-num--medium {
-  background: var(--color-medium);
-  color: #ffffff;
-}
-
-.domain-chips {
-  margin-top: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.domain-chip {
-  padding: 0.25rem 0.65rem;
-  border-radius: 0.35rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-linen);
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
 .checklist-box {
   margin-top: 1.2rem;
   padding: 0.95rem 1.1rem;
   border: 1px solid var(--color-hairline);
   border-radius: 0.5rem;
   background: var(--color-linen);
-}
-
-.checklist-box h2 {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--color-ink);
-  margin-bottom: 0.45rem;
 }
 
 .checklist-box ul {
@@ -917,142 +731,7 @@ progress.upload-progress {
   gap: 0.3rem;
 }
 
-/* Sample message slip */
-.slip-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-rule);
-  border-radius: 0.4rem;
-  padding: 1.15rem 1.3rem;
-  transform: rotate(0.5deg);
-  box-shadow: var(--slip-shadow);
-}
-
-.slip-header {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-stone);
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.slip-bubble {
-  margin-top: 0.75rem;
-  background: var(--color-bubble);
-  border-radius: 0.9rem 0.9rem 0.9rem 0.25rem;
-  padding: 0.95rem 1.05rem;
-  font-size: 1.02rem;
-  line-height: 1.6;
-  color: var(--color-ink);
-}
-
-.slip-bubble mark {
-  background: var(--color-high-mark);
-  color: var(--color-high-ink);
-  padding: 0.05rem 0.25rem;
-  border-radius: 0.2rem;
-  border-bottom: 2px solid var(--color-high);
-}
-
-.slip-bubble mark sup {
-  font-size: 0.7rem;
-  font-weight: 800;
-  margin-left: 0.15rem;
-}
-
-.slip-from {
-  margin-top: 0.7rem;
-  font-size: 0.83rem;
-  color: var(--color-stone);
-}
-
-.aside-ask {
-  margin-top: 1.3rem;
-  font-size: 0.94rem;
-  color: var(--color-stone);
-}
-
-/* Step 3 Explanation & Input Step */
-.qa-stack {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
-.qa-card {
-  padding: 0.95rem 1.1rem;
-  border-radius: 0.5rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-hairline);
-}
-
-.qa-card-label {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-stone);
-  margin-bottom: 0.25rem;
-}
-
-.qa-card p {
-  font-size: 1.04rem;
-  line-height: 1.5;
-  color: var(--color-ink);
-}
-
-.qa-card--alert {
-  border-left: 6px solid var(--color-high);
-}
-
-.qa-card--input {
-  border-left: 6px solid var(--color-brand);
-}
-
-/* Lavender help panel ("Explicado más simple") */
-.help-panel {
-  background: var(--color-lavender);
-  border-radius: 0.6rem;
-  padding: 1.15rem 1.25rem;
-  border: 2px solid var(--color-brand);
-}
-
-.help-panel-heading {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-weight: 800;
-  color: var(--color-brand-strong);
-  font-size: 0.95rem;
-}
-
-.help-panel p {
-  font-size: 1.04rem;
-  line-height: 1.55;
-  margin-top: 0.55rem;
-  color: var(--color-ink);
-}
-
-.help-panel-example {
-  margin-top: 0.75rem;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--color-rule);
-  font-size: 0.94rem;
-  color: var(--color-ink);
-}
-
-.help-question-form {
-  margin-top: 0.95rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-/* Step 4 Action Plan */
+/* Action Plan list */
 .plan-list {
   list-style: none;
   padding: 0;
@@ -1092,107 +771,6 @@ progress.upload-progress {
   color: var(--color-ink);
 }
 
-.answers-summary {
-  margin-top: 1.25rem;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--color-hairline);
-  border-radius: 0.5rem;
-  background: var(--color-linen);
-}
-
-.answers-summary h2 {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--color-ink);
-  margin-bottom: 0.6rem;
-}
-
-.answers-dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.55rem;
-}
-
-.answers-dl dt {
-  font-size: 0.83rem;
-  font-weight: 700;
-  color: var(--color-stone);
-}
-
-.answers-dl dd {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
-.print-card {
-  background: var(--color-surface);
-  border: 1.5px dashed var(--color-border);
-  border-radius: 0.55rem;
-  padding: 1.2rem;
-}
-
-.print-card-kicker {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-stone);
-}
-
-.print-mini {
-  margin-top: 0.75rem;
-  border: 1px solid var(--color-hairline);
-  border-radius: 0.35rem;
-  padding: 0.8rem;
-  background: var(--color-paper);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--color-stone);
-}
-
-.print-mini strong {
-  display: block;
-  color: var(--color-ink);
-  font-size: 0.85rem;
-  margin-bottom: 0.35rem;
-  font-family: var(--font-serif);
-}
-
-.print-mini-bar {
-  display: block;
-  height: 0.4rem;
-  background: var(--color-rule);
-  border-radius: 999px;
-  margin: 0.35rem 0;
-}
-
-.test-guide-note {
-  margin-top: 0.85rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-stone);
-}
-
-/* Footer navigation */
-.stage-footer {
-  width: 100%;
-  max-width: 58rem;
-  margin: 1.15rem auto 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.85rem;
-}
-
-.stage-footer-note {
-  font-size: 0.85rem;
-  color: var(--color-stone);
-  text-align: center;
-  flex: 1 1 14rem;
-}
-
 /* High contrast specific overrides matching GUIA-DE-MARCA.md & v5-hc */
 html[data-theme="high-contrast"] .brand-name,
 html[data-theme="high-contrast"] .brand-tagline,
@@ -1203,20 +781,12 @@ html[data-theme="high-contrast"] .margin-note {
 
 html[data-theme="high-contrast"] .sheet,
 html[data-theme="high-contrast"] .practice-card,
-html[data-theme="high-contrast"] .signal-item,
-html[data-theme="high-contrast"] .qa-card,
 html[data-theme="high-contrast"] .action-item,
-html[data-theme="high-contrast"] .slip-card,
-html[data-theme="high-contrast"] .print-card,
-html[data-theme="high-contrast"] .print-mini,
-html[data-theme="high-contrast"] .slip-bubble,
 html[data-theme="high-contrast"] .checklist-box,
-html[data-theme="high-contrast"] .answers-summary,
 html[data-theme="high-contrast"] .paste-form,
 html[data-theme="high-contrast"] .photo-preview-card,
 html[data-theme="high-contrast"] .dropzone,
-html[data-theme="high-contrast"] .field-control,
-html[data-theme="high-contrast"] .checkbox-row {
+html[data-theme="high-contrast"] .field-control {
   border: 2px solid #ffffff;
   border-radius: 0.4rem;
 }
@@ -1269,44 +839,6 @@ html[data-theme="high-contrast"] .risk-badge--high::after {
   border-color: rgba(0, 0, 0, 0.55);
 }
 
-html[data-theme="high-contrast"] .signal-icon-wrap {
-  border: 2px solid var(--color-high);
-}
-
-html[data-theme="high-contrast"] .signal-icon-wrap--medium {
-  border: 2px solid var(--color-medium);
-}
-
-html[data-theme="high-contrast"] .signal-num--medium {
-  color: #000000;
-}
-
-html[data-theme="high-contrast"] .slip-bubble mark {
-  border-bottom: 3px solid #fca5a5;
-  font-weight: 700;
-}
-
-html[data-theme="high-contrast"] .progress-step {
-  border-top-width: 6px;
-  font-weight: 800;
-}
-
-html[data-theme="high-contrast"] .progress-step.current {
-  text-decoration: underline;
-}
-
-html[data-theme="high-contrast"] .progress-step:not(.done):not(.current) {
-  border-top-style: dashed;
-}
-
-html[data-theme="high-contrast"] .help-panel {
-  border: 3px solid #facc15;
-}
-
-html[data-theme="high-contrast"] .help-panel-heading {
-  color: #facc15;
-}
-
 /* Reduced motion (RNF-07) */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1318,7 +850,6 @@ html[data-theme="high-contrast"] .help-panel-heading {
     scroll-behavior: auto !important;
   }
 
-  .slip-card,
   .practice-card:hover {
     transform: none;
   }
@@ -1337,13 +868,6 @@ html[data-theme="high-contrast"] .help-panel-heading {
   .margin-note {
     order: 2;
     padding-top: 0;
-  }
-
-  .sheet-split,
-  .sheet-split--wide-aside,
-  .sheet-split--plan {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
   }
 
   .samples-grid {
@@ -1370,10 +894,6 @@ html[data-theme="high-contrast"] .help-panel-heading {
     justify-content: flex-start;
   }
 
-  .progress-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .sheet,
   .desk-grid .sheet {
     padding: 1.2rem 1rem;
@@ -1388,23 +908,8 @@ html[data-theme="high-contrast"] .help-panel-heading {
     font-size: 1.55rem;
   }
 
-  .actions-row .btn,
-  .stage-footer .btn {
+  .actions-row .btn {
     width: 100%;
-  }
-
-  .stage-footer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .stage-footer-note {
-    order: 3;
-    flex: none;
-  }
-
-  .slip-card {
-    transform: none;
   }
 }
 

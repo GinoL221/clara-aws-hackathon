@@ -50,26 +50,6 @@ export const PAQUETE_RETENIDO: Record<Language, GuidePlan> = {
         plainExplanation:
           "Muchas estafas inventan un envío retenido y piden un monto muy bajo para conseguir los números de tu tarjeta.",
         alertText: "No pagues desde el enlace del mensaje sin revisar primero donde compraste."
-      },
-      {
-        id: "pkg-2",
-        kind: "input",
-        title: "Revisa si realmente esperas un envío",
-        plainExplanation:
-          "Si no hiciste ninguna compra hace poco, puedes descartar este mensaje de inmediato.",
-        field: {
-          name: "expectingParcel",
-          label: "¿Esperabas algún paquete esta semana?",
-          inputType: "select",
-          example: "Por ejemplo: No esperaba ningún paquete",
-          options: [
-            "No esperaba ningún paquete",
-            "Sí, hice una compra y tengo número de seguimiento",
-            "No estoy seguro y quiero verificarlo"
-          ],
-          required: true,
-          validationHint: "Elige una opción para continuar con tu plan."
-        }
       }
     ],
     recommendedActions: [
@@ -83,12 +63,6 @@ export const PAQUETE_RETENIDO: Record<Language, GuidePlan> = {
           "Piden poco dinero a propósito para que no sospeches, pero el objetivo suele ser copiar los datos de tu tarjeta.",
         example:
           "Un correo oficial nunca usa direcciones inventadas como envio-rapido.info para cobrar tasas."
-      },
-      "pkg-2": {
-        explanation:
-          "Recordar si compraste algo te evita caer en avisos falsos enviados al azar.",
-        example:
-          "Si compraste en una tienda conocida, mira el estado del envío dentro de esa misma app."
       }
     }
   },
@@ -141,26 +115,6 @@ export const PAQUETE_RETENIDO: Record<Language, GuidePlan> = {
         plainExplanation:
           "Scammers often invent a held delivery with a very small fee just to collect your bank card numbers.",
         alertText: "Do not pay from the text link before checking where you actually ordered."
-      },
-      {
-        id: "pkg-2",
-        kind: "input",
-        title: "Check whether you are expecting a delivery",
-        plainExplanation:
-          "If you did not buy anything recently, you can ignore and delete this message right away.",
-        field: {
-          name: "expectingParcel",
-          label: "Were you expecting a package this week?",
-          inputType: "select",
-          example: "For example: I am not expecting any package",
-          options: [
-            "I am not expecting any package",
-            "Yes, I placed an order and have a tracking number",
-            "I am not sure and want to check"
-          ],
-          required: true,
-          validationHint: "Choose an option to continue to your plan."
-        }
       }
     ],
     recommendedActions: [
@@ -174,11 +128,6 @@ export const PAQUETE_RETENIDO: Record<Language, GuidePlan> = {
           "They ask for a very small amount so you drop your guard, but their real goal is getting your card details.",
         example:
           "Official carriers use their real website domain, not random .info links sent by text."
-      },
-      "pkg-2": {
-        explanation:
-          "Checking if you actually placed an order quickly rules out mass scam texts.",
-        example: "Open the store where you bought the item and look at your order status there."
       }
     }
   }

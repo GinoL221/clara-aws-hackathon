@@ -57,26 +57,6 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
         plainExplanation:
           "El texto dice que tu cuenta fue bloqueada y que debes entrar a un enlace en 2 horas. En realidad parece una estafa: alguien se hace pasar por tu banco para obtener tu PIN.",
         alertText: "No abras el enlace, no respondas y no compartas tu PIN ni tus claves."
-      },
-      {
-        id: "sms-2",
-        kind: "input",
-        title: "Cuéntanos si ya interactuaste con el mensaje",
-        plainExplanation:
-          "Saber si tocaste el enlace o escribiste algún dato nos ayuda a dejarte el paso exacto en tu plan.",
-        field: {
-          name: "actionTaken",
-          label: "¿Llegaste a abrir el enlace o compartir algún dato?",
-          inputType: "select",
-          example: "Por ejemplo: Todavía no abrí nada",
-          options: [
-            "Todavía no abrí el enlace ni compartí mi PIN",
-            "Abrí el enlace, pero cerré la página sin escribir datos",
-            "Ya escribí mi PIN o contraseña en la página"
-          ],
-          required: true,
-          validationHint: "Elige una opción para preparar tu plan de acción."
-        }
       }
     ],
     recommendedActions: [
@@ -91,12 +71,6 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
           "Tu banco nunca te pide el PIN por mensaje. Si alguien te apura con un enlace raro, no es tu banco.",
         example:
           "Si tienes dudas, cierra el mensaje y llama al teléfono que aparece detrás de tu tarjeta."
-      },
-      "sms-2": {
-        explanation:
-          "Si todavía no tocaste nada, estás a salvo. Si ya escribiste tu PIN, avisar hoy al banco protege tu dinero.",
-        example:
-          "Elige la opción que mejor describa lo que pasó para incluirla en tu hoja imprimible."
       }
     }
   },
@@ -156,26 +130,6 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
         plainExplanation:
           "The text claims your account is locked and tells you to open a link within 2 hours. It looks like a scam: someone is pretending to be your bank to steal your PIN.",
         alertText: "Do not open the link, do not reply, and never share your PIN or passwords."
-      },
-      {
-        id: "sms-2",
-        kind: "input",
-        title: "Tell us if you already tapped anything",
-        plainExplanation:
-          "Knowing whether you opened the link or entered details helps include the right reminder on your plan.",
-        field: {
-          name: "actionTaken",
-          label: "Did you already open the link or share any details?",
-          inputType: "select",
-          example: "For example: I have not opened anything yet",
-          options: [
-            "I did not open the link or share my PIN",
-            "I opened the link, but closed it without typing anything",
-            "I already typed my PIN or password on that page"
-          ],
-          required: true,
-          validationHint: "Please choose one option to continue to your action plan."
-        }
       }
     ],
     recommendedActions: [
@@ -190,11 +144,6 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
           "Your bank never asks for your PIN by text. Anyone rushing you with a strange link is not your bank.",
         example:
           "If you are worried, ignore the text and call the phone number printed on your bank card."
-      },
-      "sms-2": {
-        explanation:
-          "If you have not tapped anything, your account is safe. If you did type your PIN, calling your bank today protects your money.",
-        example: "Choose the option that matches what happened so it appears on your printed plan."
       }
     }
   }

@@ -16,7 +16,7 @@ describe("clientScamRules", () => {
     expect(plan.detectedDomains).toContain("bit.ly");
     expect(plan.redFlags.length).toBeGreaterThanOrEqual(2);
     expect(plan.steps.some((s) => s.kind === "info")).toBe(true);
-    expect(plan.steps.some((s) => s.kind === "input")).toBe(true);
+    expect(plan.steps.some((s) => s.kind === "input")).toBe(false);
   });
 
   it("includes official channel nuance on low-risk pasted text", () => {
@@ -72,13 +72,13 @@ describe("imageResize validation", () => {
 });
 
 describe("presets integrity", () => {
-  it("provides all 3 bilingual presets with info and input steps", () => {
+  it("provides all 3 bilingual presets with info steps only and no forbidden input fields", () => {
     for (const lang of ["es", "en"] as const) {
       const presets = getPresets(lang);
       expect(presets).toHaveLength(3);
       for (const preset of presets) {
         expect(preset.steps.some((s) => s.kind === "info")).toBe(true);
-        expect(preset.steps.some((s) => s.kind === "input")).toBe(true);
+        expect(preset.steps.some((s) => s.kind === "input")).toBe(false);
         expect(preset.recommendedActions.length).toBeGreaterThanOrEqual(1);
       }
     }

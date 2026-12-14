@@ -62,12 +62,6 @@
     );
   --sheet-shadow: 0 1px 0 #e7e0d2, 0 18px 40px -20px rgba(80, 60, 30, 0.35);
   --card-shadow: 0 8px 18px -14px rgba(80, 60, 30, 0.4);
-  --slip-shadow: 0 10px 24px -18px rgba(60, 40, 20, 0.5);
-
-  /* Progress rail */
-  --progress-pending: #e2dacb;
-  --progress-done: #3f6212;
-  --progress-current: #6d28d9;
 }
 
 /* 3-level rem scale (RNF-03): 18px / 20px / 22px root size */
@@ -131,11 +125,6 @@ html[data-theme="high-contrast"] {
   --linen-texture: none;
   --sheet-shadow: none;
   --card-shadow: none;
-  --slip-shadow: none;
-
-  --progress-pending: #ffffff;
-  --progress-done: #86efac;
-  --progress-current: #facc15;
 }
 
 @media (forced-colors: active) {
@@ -144,7 +133,6 @@ html[data-theme="high-contrast"] {
     --linen-texture: none;
     --sheet-shadow: none;
     --card-shadow: none;
-    --slip-shadow: none;
   }
 
   .btn-primary,
@@ -152,12 +140,7 @@ html[data-theme="high-contrast"] {
   .tool-btn,
   .sheet,
   .practice-card,
-  .signal-item,
-  .qa-card,
-  .help-panel,
-  .slip-card,
-  .action-item,
-  .print-card {
+  .action-item {
     border: 2px solid ButtonText;
     forced-color-adjust: auto;
   }

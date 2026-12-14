@@ -260,35 +260,6 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
             : isEs
               ? "No respondas ni toques enlaces hasta confirmar por tu cuenta."
               : "Do not reply or tap links until you verify independently."
-      },
-      {
-        id: "paste-2",
-        kind: "input",
-        title: isEs ? "Tu situación con este mensaje" : "Your situation with this message",
-        plainExplanation: isEs
-          ? "Anota qué vas a hacer o si ya respondiste para que quede en tu hoja final."
-          : "Note what you plan to do or whether you already replied so it stays on your final sheet.",
-        field: {
-          name: "pastedFollowUp",
-          label: isEs ? "¿Qué decides hacer con este mensaje?" : "What do you decide to do with this message?",
-          inputType: "select",
-          example: isEs ? "Ej.: Verificar por canal oficial" : "Example: Verify via official channel",
-          options: isEs
-            ? [
-                "No toqué ningún enlace y voy a verificar por canal oficial",
-                "Ya respondí o abrí el enlace y necesito avisar hoy",
-                "Lo voy a ignorar y borrar"
-              ]
-            : [
-                "I did not tap any link and will verify via official channel",
-                "I already replied or opened a link and need to report today",
-                "I will ignore and delete it"
-              ],
-          required: true,
-          validationHint: isEs
-            ? "Elige una opción para generar tu plan final."
-            : "Choose an option to build your final plan."
-        }
       }
     ],
     offlineStepHelp: {
@@ -304,14 +275,6 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
         example: isEs
           ? "Busca el teléfono en tu factura, tarjeta o sitio oficial que ya conoces."
           : "Look up the phone number on your card, bill, or official site you already know."
-      },
-      "paste-2": {
-        explanation: isEs
-          ? "Elegir una opción deja tu próximo paso por escrito para imprimir o compartir."
-          : "Choosing an option puts your next step in writing to print or share.",
-        example: isEs
-          ? "Si no hiciste clic, elegir verificar por canal oficial es la opción más segura."
-          : "If you have not clicked, choosing to verify via an official channel is the safest step."
       }
     }
   };

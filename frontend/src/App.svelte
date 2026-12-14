@@ -1,14 +1,12 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import ActionPlanStage from "./components/ActionPlanStage.svelte";
-  import ExplanationStage from "./components/ExplanationStage.svelte";
   import Header from "./components/Header.svelte";
   import HomeStage from "./components/HomeStage.svelte";
   import PrintGuide from "./components/PrintGuide.svelte";
   import { createGuideExport } from "./lib/guideExport";
   import SignalsStage from "./components/SignalsStage.svelte";
   import { COPY } from "./i18n/copy";
-  import { analyzeDocumentApi, explainStepApi } from "./lib/api";
+  import { analyzeDocumentApi } from "./lib/api";
   import { buildPlanFromPastedText } from "./lib/clientScamRules";
   import { isSupportedImageFile, prepareImageForUpload } from "./lib/imageResize";
   import {
@@ -22,9 +20,7 @@
   import { getPresetById, getPresets } from "./presets";
   import type {
     AppStage,
-    ExplainStepResponse,
     GuidePlan,
-    GuideStep,
     Language,
     SpeakRate
   } from "./types/guide";
@@ -52,18 +48,12 @@
         )
       : null
   );
-  let stepIndex = $state(0);
-  let answers = $state<Record<string, string | boolean>>({});
-  let openHelpOnStep = $state(false);
 
   let isUploading = $state(false);
   let uploadError = $state<string | null>(null);
 
   let isSpeaking = $state(false);
   let isSpeechLoading = $state(false);
-  let helpResult = $state<ExplainStepResponse | null>(null);
-  let helpIsOfflineFallback = $state(false);
-  let isHelpLoading = $state(false);
   let announcement = $state("");
 
   const speech = createSpeechController();
@@ -79,13 +69,9 @@
     if (stage === "home" || !activePlan) {
       document.title = copy.home.pageTitle;
     } else if (isPhotoResult) {
-      document.title = `${prefs.language === "es" ? "Resultado de la foto" : "Photo result"} — Clara`;
-    } else if (stage === "signals") {
-      document.title = copy.signals.pageTitle(activePlan.title);
-    } else if (stage === "explanation") {
-      document.title = copy.explanation.pageTitle(activePlan.title);
+      document.title = `${copy.result.photoTitle} — Clara`;
     } else {
-      document.title = copy.plan.pageTitle(activePlan.title);
+      document.title = copy.signals.pageTitle(activePlan.title);
     }
   });
 
@@ -195,11 +181,6 @@
     resultDate = new Date();
     isPhotoResult = false;
     pastedRawText = rawPastedText;
-    stepIndex = 0;
-    answers = {};
-    openHelpOnStep = false;
-    helpResult = null;
-    helpIsOfflineFallback = false;
     stage = "signals";
     if (wasHome && typeof window !== "undefined") {
       try {
@@ -217,10 +198,6 @@
     activePlan = null;
     isPhotoResult = false;
     pastedRawText = null;
-    stepIndex = 0;
-    answers = {};
-    openHelpOnStep = false;
-    helpResult = null;
     focusMainHeading();
   }
 
@@ -279,37 +256,6 @@
     const plan = buildPlanFromPastedText(text, prefs.language);
     startGuideWithPlan(plan, text);
   }
-
-  async function handleRequestHelp(step: GuideStep, question?: string) {
-    if (!activePlan) return;
-    isHelpLoading = true;
-    helpIsOfflineFallback = false;
-
-    const offlineAnswer = activePlan.offlineStepHelp?.[step.id] ?? {
-      explanation: step.plainExplanation,
-      example:
-        step.alertText ||
-        (prefs.language === "es"
-          ? "Si tienes dudas, consulta por el teléfono oficial de la entidad."
-          : "If you have doubts, check using the organization's official phone number.")
-    };
-
-    try {
-      const result = await explainStepApi({
-        step,
-        planTitle: activePlan.title,
-        question,
-        language: prefs.language
-      });
-      helpResult = result;
-      helpIsOfflineFallback = false;
-    } catch {
-      helpResult = offlineAnswer;
-      helpIsOfflineFallback = true;
-    } finally {
-      isHelpLoading = false;
-    }
-  }
 </script>
 
 <div class="app-shell interactive-app">
@@ -341,7 +287,7 @@
         onClearUploadError={() => { uploadError = null; }}
         onSubmitPastedText={handleSubmitPastedText}
       />
-    {:else if stage === "signals"}
+    {:else}
       <SignalsStage
         {copy}
         plan={activePlan}
@@ -355,65 +301,6 @@
         onListen={handleToggleListen}
         onAnnounce={announce}
         onBack={handleGoHome}
-      />
-    {:else if stage === "explanation"}
-      <ExplanationStage
-        {copy}
-        plan={activePlan}
-        {stepIndex}
-        {answers}
-        initialHelpOpen={openHelpOnStep}
-        {isSpeaking}
-        {helpResult}
-        {helpIsOfflineFallback}
-        {isHelpLoading}
-        onAnswerChange={(fieldName, value) => {
-          answers = { ...answers, [fieldName]: value };
-        }}
-        onListen={handleToggleListen}
-        onRequestHelp={handleRequestHelp}
-        onClearHelp={() => {
-          helpResult = null;
-          helpIsOfflineFallback = false;
-        }}
-        onAnnounce={announce}
-        onBack={() => {
-          stopSpeech();
-          openHelpOnStep = false;
-          if (stepIndex > 0) {
-            stepIndex -= 1;
-          } else {
-            stage = "signals";
-          }
-          focusMainHeading();
-        }}
-        onNext={() => {
-          stopSpeech();
-          openHelpOnStep = false;
-          if (activePlan && stepIndex < activePlan.steps.length - 1) {
-            stepIndex += 1;
-          } else {
-            stage = "plan";
-          }
-          focusMainHeading();
-        }}
-      />
-    {:else if stage === "plan"}
-      <ActionPlanStage
-        {copy}
-        plan={activePlan}
-        {answers}
-        {isSpeaking}
-        onListen={handleToggleListen}
-        onAnnounce={announce}
-        onBack={() => {
-          stopSpeech();
-          stepIndex = Math.max(0, activePlan ? activePlan.steps.length - 1 : 0);
-          openHelpOnStep = false;
-          stage = "explanation";
-          focusMainHeading();
-        }}
-        onRestart={handleGoHome}
       />
     {/if}
   </main>

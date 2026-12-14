@@ -1,9 +1,9 @@
 export type Language = "es" | "en";
 export type RiskLevel = "low" | "medium" | "high";
 export type StepKind = "info" | "input";
-export type FieldInputType = "text" | "date" | "select" | "checkbox";
+export type FieldInputType = "select" | "checkbox";
 export type SpeakRate = 0.8 | 1 | 1.25;
-export type AppStage = "home" | "signals" | "explanation" | "plan";
+export type AppStage = "home" | "signals";
 
 export interface GuideField {
   name: string;
