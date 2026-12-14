@@ -131,13 +131,32 @@ Clara se diseñó para **WCAG 2.2 AA** desde el primer día:
 |---|---|---|
 | Backend | Vitest | Reglas antiestafa, router, validación de esquemas, respaldo OCR y SSML de Polly. |
 | Frontend | Vitest + Testing Library + axe-core | Flujos completos de los 3 casos, preferencias, voz y accesibilidad. |
-| E2E | Playwright + `@axe-core/playwright` | Chromium y Firefox: casos ES/EN, teclado, 360 px con `A+`, alto contraste, SEO y subida real de fotos sintéticas contra la demo. |
+| E2E | Playwright + `@axe-core/playwright` | Chromium, Firefox y WebKit: casos ES/EN, teclado, 360 px con `A+`, alto contraste, SEO y subida simulada. Las pruebas contra la demo usan únicamente fotos sintéticas. |
 
 ```bash
 cd backend && npm test
-cd frontend && npm test && npm run test:e2e
+cd frontend
+npx playwright install chromium firefox webkit
+npm test
+npm run build
+npm run test:e2e
+# Solo WebKit (no reemplaza una prueba en Safari real):
+npm run test:e2e -- --project=webkit
 # Contra la demo desplegada:
 PLAYWRIGHT_BASE_URL=https://d1azp2zk5c2nay.cloudfront.net npm run test:e2e
+```
+
+Si WebKit no arranca en tu distribución Linux por dependencias del sistema, podés correr las pruebas locales con la imagen oficial. Desde `frontend/`, con Vite escuchando en `127.0.0.1:4178` (por ejemplo, `npm run dev -- --host 127.0.0.1 --port 4178`):
+
+```bash
+PW_VERSION=$(node -p 'require("@playwright/test/package.json").version')
+docker run --rm --network host --user "$(id -u):$(id -g)" \
+  --cap-drop ALL --security-opt no-new-privileges \
+  --mount "type=bind,source=$(realpath ..),target=/clara,readonly" \
+  -w /clara/frontend -e PLAYWRIGHT_BASE_URL=http://127.0.0.1:4178 \
+  "mcr.microsoft.com/playwright:v${PW_VERSION}-noble" \
+  node node_modules/@playwright/test/cli.js test --project=webkit \
+  --grep-invert 'Live AWS' --workers=1 --reporter=list --output=/tmp/clara-webkit-output
 ```
 
 ## Despliegue reproducible
