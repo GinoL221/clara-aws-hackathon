@@ -1,5 +1,12 @@
 import { COPY } from "../i18n/copy";
-import type { GuidePlan, Language, RiskLevel, SampleHighlight, SignalDetail } from "../types/guide";
+import type {
+  GuidePlan,
+  Language,
+  RiskLevel,
+  SampleHighlight,
+  ScamSignalCode,
+  SignalDetail
+} from "../types/guide";
 
 const URL_SHORTENERS = new Set([
   "bit.ly",
@@ -50,13 +57,15 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
   const matches = cleanText.match(URL_EXTRACT_RE) ?? [];
 
   const domains = new Set<string>();
+  const httpHosts = new Set<string>();
   const shortenerUrls: string[] = [];
   const otherUrls: string[] = [];
   let hasHttpOnly = false;
 
   for (const match of matches) {
     const cleaned = match.replace(/[.,;:!?)]+$/, "");
-    if (/^http:\/\//i.test(cleaned)) {
+    const isHttp = /^http:\/\//i.test(cleaned);
+    if (isHttp) {
       hasHttpOnly = true;
     }
     const candidate = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
@@ -64,6 +73,9 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
       const host = new URL(candidate).hostname.toLowerCase().replace(/^www\./, "");
       if (host) {
         domains.add(host);
+        if (isHttp) {
+          httpHosts.add(host);
+        }
         if (URL_SHORTENERS.has(host)) {
           shortenerUrls.push(cleaned);
         } else {
@@ -83,15 +95,18 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
     const tld = host.split(".").pop() ?? "";
     return HIGH_RISK_TLDS.has(tld);
   });
+  const flaggedDomains = [...new Set([...shorteners, ...suspiciousHosts, ...httpHosts])].slice(0, 8);
 
   const redFlags: string[] = [];
   const signalDetails: SignalDetail[] = [];
+  const signalCodes: ScamSignalCode[] = [];
   const highlights: SampleHighlight[] = [];
   let highCount = 0;
   let mediumCount = 0;
 
   if (shorteners.length > 0) {
     highCount += 1;
+    signalCodes.push("URL_SHORTENER");
     const idx = signalDetails.length + 1;
     const label =
       language === "es"
@@ -110,6 +125,7 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
 
   if (suspiciousHosts.length > 0 || (hasHttpOnly && detectedDomains.length > 0)) {
     highCount += 1;
+    signalCodes.push("SUSPICIOUS_URL");
     const idx = signalDetails.length + 1;
     const listed =
       suspiciousHosts.length > 0 ? suspiciousHosts.join(", ") : detectedDomains.join(", ");
@@ -131,6 +147,7 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
   const sensitiveMatch = normalized.match(SENSITIVE_DATA_RE);
   if (sensitiveMatch) {
     highCount += 1;
+    signalCodes.push("SENSITIVE_DATA_REQUEST");
     const idx = signalDetails.length + 1;
     const label =
       language === "es"
@@ -148,6 +165,7 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
   const urgencyMatch = normalized.match(ARTIFICIAL_URGENCY_RE);
   if (urgencyMatch) {
     mediumCount += 1;
+    signalCodes.push("ARTIFICIAL_URGENCY");
     const idx = signalDetails.length + 1;
     const label =
       language === "es"
@@ -236,6 +254,7 @@ export function buildPlanFromPastedText(rawText: string, language: Language): Gu
               : "Official phone number or channel in case you want to confirm details"
           ],
     signalDetails,
+    detectedEvidence: { signalCodes, flaggedDomains },
     sampleMessage: {
       text: cleanText,
       sender: isEs ? "Texto pegado por ti" : "Text pasted by you",

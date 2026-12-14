@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen, waitFor, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
@@ -84,21 +84,22 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     await user.click(screen.getByRole("button", { name: /enviar foto/i }));
     await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Resultado de la foto"));
 
-    const toggle = screen.getByText("Ver señales encontradas");
+    const details = container.querySelector<HTMLElement>("details.result-details")!;
+    const toggle = within(details).getByText("Ver señales encontradas");
     await user.click(toggle);
-    expect(screen.getByText(/Enlace acortado/i)).toBeVisible();
-    expect(screen.getByText(/Pedido de datos sensibles/i)).toBeVisible();
-    expect(screen.getByText("bit.ly")).toBeVisible();
+    expect(within(details).getByText(/Enlace acortado/i)).toBeVisible();
+    expect(within(details).getByText(/Pedido de datos sensibles/i)).toBeVisible();
+    expect(within(details).getByText("bit.ly")).toBeVisible();
 
     for (const leaked of ["titulo-modelo-sintetico", "RESUMEN_CRUDO_MODELO", "DIAGNOSTICO_CRUDO_MODELO", "PROSA_CRUDA_MODELO", "ACCION_CRUDA_MODELO", "benign-leaked.example"]) {
       expect(container.textContent).not.toContain(leaked);
     }
 
     await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
-    expect(screen.getByText("See signals found")).toBeInTheDocument();
-    expect(screen.getByText(/Shortened link/i)).toBeVisible();
-    expect(screen.getByText(/Sensitive data request/i)).toBeVisible();
-    expect(screen.getByText("bit.ly")).toBeVisible();
+    expect(within(details).getByText("See signals found")).toBeInTheDocument();
+    expect(within(details).getByText(/Shortened link/i)).toBeVisible();
+    expect(within(details).getByText(/Sensitive data request/i)).toBeVisible();
+    expect(within(details).getByText("bit.ly")).toBeVisible();
     vi.unstubAllGlobals();
   });
   it("offers local contextual help and reads only fixed guidance with a Polly disclosure", async () => {
@@ -376,5 +377,95 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
 
     expect(screen.getByText("Peligro", { selector: "strong" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Qué hacer ahora" })).toBeInTheDocument();
+  });
+
+  it("includes deterministic safe signal summaries and bare domains in export/share without leaking paths, raw text, or Polly evidence", async () => {
+    const user = userEvent.setup();
+    const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const shareSpy = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", { value: shareSpy, configurable: true });
+
+    try {
+      render(App);
+      await user.click(screen.getByRole("button", { name: "Pegar texto" }));
+      await user.type(
+        screen.getByLabelText(/Pega aquí el texto/i),
+        "Urgente: cuenta bloqueada. Ingresa clave en bit.ly/secret-token?dni=999"
+      );
+      await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
+
+      // Pick optional closed question to ensure its answer stays private
+      await user.click(screen.getByRole("button", { name: "No esperaba este mensaje" }));
+
+      // Copy steps includes deterministic signal descriptions + bare domain, never path/raw text/choice
+      await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
+      const copiedText = clipboard.mock.calls[0]![0];
+      expect(copiedText).toContain("Señales detectadas");
+      expect(copiedText).toContain("Enlace acortado");
+      expect(copiedText).toContain("bit.ly");
+      expect(copiedText).not.toContain("secret-token");
+      expect(copiedText).not.toContain("dni=999");
+      expect(copiedText).not.toContain("No esperaba este mensaje");
+
+      // Native Web Share button appears when navigator.share is supported
+      await user.click(screen.getByRole("button", { name: "Compartir guía" }));
+      expect(shareSpy).toHaveBeenCalledWith({
+        title: "Guía para revisar un mensaje",
+        text: copiedText
+      });
+      expect(screen.getByText("Guía lista para compartir.")).toBeVisible();
+
+      // Polly stays strictly fixed without user-derived domains
+      speechMock.playText.mockClear();
+      await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
+      expect(speechMock.playText.mock.calls[0]![0]).not.toContain("bit.ly");
+      expect(speechMock.playText.mock.calls[0]![0]).not.toContain("Señales detectadas");
+    } finally {
+      Reflect.deleteProperty(navigator, "share");
+      clipboard.mockRestore();
+    }
+  });
+
+  it("includes photoEvidence safely in copy without model prose and hides share button when navigator.share is absent", async () => {
+    const user = userEvent.setup();
+    const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const create = vi.fn(() => "blob:synthetic");
+    const revoke = vi.fn();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke }));
+    Reflect.deleteProperty(navigator, "share");
+
+    analyzeMock.mockResolvedValueOnce({
+      id: "upload-share-mock",
+      sourceType: "upload",
+      language: "es",
+      title: "TITULO_MODELO_PRIVADO",
+      summary: "",
+      riskLevel: "high",
+      riskSummary: "",
+      redFlags: ["PROSA_MODELO_PRIVADA"],
+      detectedDomains: ["benign-leaked.example"],
+      recommendedActions: ["ACCION_MODELO_PRIVADA"],
+      checklistRequirements: [],
+      steps: [],
+      photoEvidence: {
+        signalCodes: ["URL_SHORTENER"],
+        flaggedDomains: ["bit.ly"]
+      }
+    });
+
+    const { container } = render(App);
+    await user.upload(container.querySelector('input[type="file"]')!, new File(["test"], "synthetic.png", { type: "image/png" }));
+    await user.click(screen.getByRole("button", { name: /enviar foto/i }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Resultado de la foto"));
+
+    expect(screen.queryByRole("button", { name: "Compartir guía" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
+    const copiedText = clipboard.mock.calls[0]![0];
+    expect(copiedText).toContain("Enlace acortado");
+    expect(copiedText).toContain("bit.ly");
+    expect(copiedText).not.toContain("PROSA_MODELO_PRIVADA");
+    expect(copiedText).not.toContain("benign-leaked.example");
+    clipboard.mockRestore();
+    vi.unstubAllGlobals();
   });
 });

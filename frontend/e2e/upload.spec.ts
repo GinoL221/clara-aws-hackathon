@@ -121,7 +121,7 @@ test.describe("Clara photo upload and OCR pipeline", () => {
     await expect(page.getByText("No abras bit.ly/c-banco ni ingreses tu PIN.")).toHaveCount(0);
     await expect(page.getByLabel("¿Tocaste el enlace del mensaje?")).toHaveCount(0);
     await page.locator("summary").filter({ hasText: /^Ver señales encontradas$/ }).click();
-    await expect(page.getByText("bit.ly")).toBeVisible();
+    await expect(page.locator("details.result-details").getByText("bit.ly")).toBeVisible();
   });
 
   test("rejects unsupported non-image files with a human message", async ({ page }) => {

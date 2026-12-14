@@ -36,6 +36,10 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
       }
     ],
     detectedDomains: ["bit.ly"],
+    detectedEvidence: {
+      signalCodes: ["URL_SHORTENER", "ARTIFICIAL_URGENCY", "SENSITIVE_DATA_REQUEST"],
+      flaggedDomains: ["bit.ly"]
+    },
     checklistRequirements: [
       "El número oficial impreso al dorso de tu tarjeta bancaria",
       "No borrar todavía si necesitas avisar al banco, o tomar captura sin tocar el enlace"
@@ -109,6 +113,10 @@ export const SMS_CUENTA_BLOQUEADA: Record<Language, GuidePlan> = {
       }
     ],
     detectedDomains: ["bit.ly"],
+    detectedEvidence: {
+      signalCodes: ["URL_SHORTENER", "ARTIFICIAL_URGENCY", "SENSITIVE_DATA_REQUEST"],
+      flaggedDomains: ["bit.ly"]
+    },
     checklistRequirements: [
       "The official phone number printed on the back of your bank card",
       "Do not tap any links in the message"

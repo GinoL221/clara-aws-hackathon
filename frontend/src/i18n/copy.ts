@@ -53,6 +53,8 @@ export interface UiCopy {
   plan: {
     copiedAnnouncement: string;
     copyFailedAnnouncement: string;
+    sharedAnnouncement: string;
+    shareFailedAnnouncement: string;
     restartButton: string;
   };
   result: {
@@ -72,8 +74,12 @@ export interface UiCopy {
     pollyDisclosure: string;
     savePdf: string;
     copySteps: string;
+    shareGuide: string;
     copiedVisible: string;
     copyFailedVisible: string;
+    sharedVisible: string;
+    shareFailedVisible: string;
+    shareFamilyHint: string;
     footerNote: string;
   };
   errors: {
@@ -154,6 +160,8 @@ export const COPY: Record<Language, UiCopy> = {
       copiedAnnouncement: "Plan copiado al portapapeles para compartir.",
       copyFailedAnnouncement:
         "No se pudo copiar automáticamente. Puedes usar Imprimir o guardar el PDF.",
+      sharedAnnouncement: "Guía lista para compartir.",
+      shareFailedAnnouncement: "No se pudo abrir el menú de compartir. Puedes usar Copiar pasos.",
       restartButton: "Revisar otro mensaje"
     },
     result: {
@@ -195,8 +203,13 @@ export const COPY: Record<Language, UiCopy> = {
       pollyDisclosure: "Para generar la voz, se envía a Amazon Polly solo esta orientación general; no se envía tu mensaje. Si no está disponible, se usa la voz del navegador cuando sea posible.",
       savePdf: "Guardar esta guía (PDF)",
       copySteps: "Copiar pasos",
+      shareGuide: "Compartir guía",
       copiedVisible: "Pasos copiados.",
       copyFailedVisible: "No se pudo copiar automáticamente. Usa Guardar esta guía (PDF).",
+      sharedVisible: "Guía lista para compartir.",
+      shareFailedVisible: "No pudimos abrir el menú de compartir. Puedes usar «Copiar pasos».",
+      shareFamilyHint:
+        "Puedes copiar, guardar o compartir esta guía sin datos personales para enviarla a un familiar.",
       footerNote: "Clara te ayuda a detectar señales. Confirma por un canal oficial antes de actuar."
     },
     errors: {
@@ -277,6 +290,8 @@ export const COPY: Record<Language, UiCopy> = {
       copiedAnnouncement: "Plan copied to clipboard for sharing.",
       copyFailedAnnouncement:
         "Could not copy automatically. You can use Print or Save PDF instead.",
+      sharedAnnouncement: "Guide ready to share.",
+      shareFailedAnnouncement: "Could not open the share sheet. You can use Copy steps.",
       restartButton: "Check another message"
     },
     result: {
@@ -318,8 +333,13 @@ export const COPY: Record<Language, UiCopy> = {
       pollyDisclosure: "To generate speech, only this general guidance is sent to Amazon Polly; your message is not sent. If unavailable, your browser's voice is used when possible.",
       savePdf: "Save this guide (PDF)",
       copySteps: "Copy steps",
+      shareGuide: "Share guide",
       copiedVisible: "Steps copied.",
       copyFailedVisible: "Could not copy automatically. Use Save this guide (PDF) instead.",
+      sharedVisible: "Guide shared.",
+      shareFailedVisible: "We could not open the share sheet. You can use 'Copy steps'.",
+      shareFamilyHint:
+        "You can copy, save, or share this guide without personal data to send to a family member.",
       footerNote: "Clara points out warning signs. Confirm through an official channel before acting."
     },
     errors: {

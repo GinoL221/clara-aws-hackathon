@@ -1,4 +1,5 @@
-import type { Language, RiskLevel } from "../types/guide";
+import { COPY } from "../i18n/copy";
+import type { Language, PhotoEvidence, RiskLevel, ScamSignalCode } from "../types/guide";
 
 type Section = { heading: string; items: readonly string[] };
 export type ExportSource = "preset" | "paste" | "upload";
@@ -13,6 +14,7 @@ export interface GuideExport {
   scope: string;
   risk: string;
   reason: string;
+  signals: Section | null;
   avoid: Section;
   recovery: Section | null;
   steps: Section;
@@ -22,6 +24,59 @@ export interface GuideExport {
 export interface CreateGuideExportOptions {
   source?: ExportSource;
   presetTitle?: string;
+  evidence?: PhotoEvidence;
+}
+
+const VALID_SIGNAL_CODES = new Set<ScamSignalCode>([
+  "URL_SHORTENER",
+  "SUSPICIOUS_URL",
+  "SENSITIVE_DATA_REQUEST",
+  "ARTIFICIAL_URGENCY"
+]);
+const BARE_DOMAIN_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+
+function sanitizeFlaggedDomain(raw: string): string | null {
+  const trimmed = raw.trim().toLowerCase();
+  if (!trimmed) return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const host = new URL(candidate).hostname.toLowerCase().replace(/^www\./, "");
+    return BARE_DOMAIN_RE.test(host) ? host : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildSignalsSection(language: Language, evidence?: PhotoEvidence): Section | null {
+  if (!evidence) return null;
+  const catalog = COPY[language].result.photoSignals;
+  const items: string[] = [];
+  const seenCodes = new Set<ScamSignalCode>();
+
+  for (const code of evidence.signalCodes) {
+    if (!VALID_SIGNAL_CODES.has(code) || seenCodes.has(code)) continue;
+    seenCodes.add(code);
+    const entry = catalog[code];
+    items.push(`${entry.title}: ${entry.detail}`);
+  }
+
+  const safeDomains = [
+    ...new Set(
+      evidence.flaggedDomains
+        .map(sanitizeFlaggedDomain)
+        .filter((domain): domain is string => domain !== null)
+    )
+  ].slice(0, 8);
+
+  if (safeDomains.length > 0) {
+    items.push(`${COPY[language].result.photoDomainsLabel}: ${safeDomains.join(", ")}`);
+  }
+
+  if (items.length === 0) return null;
+  return {
+    heading: language === "es" ? "Señales detectadas" : "Detected warning signs",
+    items
+  };
 }
 
 const copy = {
@@ -191,6 +246,7 @@ export function createGuideExport(
     scope: words.scope,
     risk: words.levels[level][0],
     reason: words.levels[level][1],
+    signals: buildSignalsSection(language, options?.evidence),
     avoid: words.avoidByRisk[level],
     recovery: level === "low" ? null : words.recovery,
     steps: words.stepsByRisk[level],
@@ -206,6 +262,7 @@ export function formatGuideExport(data: GuideExport): string {
     data.scope,
     data.risk,
     data.reason,
+    ...(data.signals ? section(data.signals) : []),
     ...(data.recovery ? section(data.recovery) : []),
     ...section(data.steps),
     ...section(data.avoid),

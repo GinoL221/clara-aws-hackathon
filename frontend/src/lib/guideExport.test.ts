@@ -69,4 +69,46 @@ describe("safe guide export", () => {
     expect(printed.indexOf(pasted.recovery!.heading)).toBeLessThan(printed.indexOf(pasted.steps.heading));
     expect(printed.indexOf(pasted.steps.heading)).toBeLessThan(printed.indexOf(pasted.avoid.heading));
   });
+
+  it("includes deterministic signal summaries and sanitized bare domains without URL paths, query strings, or raw prose", () => {
+    const withEvidence = createGuideExport("high", "es", "14/12/2026", {
+      source: "paste",
+      evidence: {
+        signalCodes: ["URL_SHORTENER", "SENSITIVE_DATA_REQUEST", "UNKNOWN_CODE" as never],
+        flaggedDomains: ["bit.ly", "https://evil.xyz/phish?dni=123&token=abc", "not a domain!!"]
+      }
+    });
+
+    expect(withEvidence.signals?.heading).toBe("Señales detectadas");
+    expect(withEvidence.signals?.items).toEqual([
+      "Enlace acortado: Oculta la dirección real adonde te lleva el mensaje.",
+      "Pedido de datos sensibles: Menciona claves, códigos SMS, datos de tarjeta o un pago urgente.",
+      "Dominios o enlaces señalados: bit.ly, evil.xyz"
+    ]);
+
+    const text = formatGuideExport(withEvidence);
+    expect(text).toContain("Señales detectadas");
+    expect(text).toContain("bit.ly, evil.xyz");
+    expect(text).not.toContain("phish");
+    expect(text).not.toContain("dni=123");
+    expect(text).not.toContain("UNKNOWN_CODE");
+
+    const { container } = render(PrintGuide, { data: withEvidence });
+    const printed = container.querySelector("article")!.textContent!.replace(/\s+/g, " ");
+    expect(printed).toContain("Señales detectadas");
+    expect(printed).toContain("bit.ly, evil.xyz");
+    expect(printed.indexOf(withEvidence.signals!.heading)).toBeLessThan(
+      printed.indexOf(withEvidence.recovery!.heading)
+    );
+    expect(printed.indexOf(withEvidence.recovery!.heading)).toBeLessThan(
+      printed.indexOf(withEvidence.steps.heading)
+    );
+
+    const emptyEvidence = createGuideExport("low", "en", "14/12/2026", {
+      source: "preset",
+      presetTitle: "Sample",
+      evidence: { signalCodes: [], flaggedDomains: [] }
+    });
+    expect(emptyEvidence.signals).toBeNull();
+  });
 });

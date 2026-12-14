@@ -43,7 +43,8 @@
               : activePlan.sourceType === "preset"
                 ? "preset"
                 : "paste",
-            presetTitle: activePlan.sourceType === "preset" ? activePlan.title : undefined
+            presetTitle: activePlan.sourceType === "preset" ? activePlan.title : undefined,
+            evidence: isPhotoResult ? activePlan.photoEvidence : activePlan.detectedEvidence
           }
         )
       : null

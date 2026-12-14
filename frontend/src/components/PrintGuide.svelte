@@ -33,6 +33,13 @@
   </p>
   <p>{data.reason}</p>
 
+  {#if data.signals}
+    <section class="signals">
+      <h2>{data.signals.heading}</h2>
+      <ul>{#each data.signals.items as item}<li>{item}</li>{/each}</ul>
+    </section>
+  {/if}
+
   {#if data.recovery}
     <section class="recovery">
       <h2>{data.recovery.heading}</h2>

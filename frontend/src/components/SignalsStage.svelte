@@ -41,7 +41,9 @@
   } = $props();
 
   let copyStatus = $state<"idle" | "copied" | "failed">("idle");
+  let shareStatus = $state<"idle" | "shared" | "failed">("idle");
   let selectedExpectedOption = $state<ExpectedMessageOption | null>(null);
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const guidance = $derived(createGuideExport(plan.riskLevel, language, ""));
   const closedQuestion = $derived(getClosedQuestionForRisk(plan.riskLevel, language));
@@ -84,12 +86,14 @@
   $effect(() => {
     plan.id;
     copyStatus = "idle";
+    shareStatus = "idle";
     selectedExpectedOption = null;
   });
 
   $effect(() => {
     language;
     copyStatus = "idle";
+    shareStatus = "idle";
   });
 
   function selectExpectedOption(option: ExpectedMessageOption) {
@@ -102,6 +106,7 @@
 
   async function copyGuide() {
     if (!exportData) return;
+    shareStatus = "idle";
     try {
       await navigator.clipboard.writeText(formatGuideExport(exportData));
       copyStatus = "copied";
@@ -109,6 +114,25 @@
     } catch {
       copyStatus = "failed";
       onAnnounce(copy.plan.copyFailedAnnouncement);
+    }
+  }
+
+  async function shareGuide() {
+    if (!exportData || !canShare) return;
+    copyStatus = "idle";
+    try {
+      await navigator.share({
+        title: exportData.title,
+        text: formatGuideExport(exportData)
+      });
+      shareStatus = "shared";
+      onAnnounce(copy.plan.sharedAnnouncement);
+    } catch (error) {
+      if ((error as { name?: string } | null)?.name === "AbortError") {
+        return;
+      }
+      shareStatus = "failed";
+      onAnnounce(copy.plan.shareFailedAnnouncement);
     }
   }
 
@@ -317,12 +341,24 @@
         <Icon name="copy" />
         <span>{copy.result.copySteps}</span>
       </button>
+      {#if canShare}
+        <button type="button" class="btn btn-secondary" onclick={shareGuide}>
+          <Icon name="share" />
+          <span>{copy.result.shareGuide}</span>
+        </button>
+      {/if}
     </div>
+
+    <p class="hint-copy export-family-hint">{copy.result.shareFamilyHint}</p>
 
     {#if copyStatus === "copied"}
       <p class="copy-feedback copy-feedback--ok">{copy.result.copiedVisible}</p>
     {:else if copyStatus === "failed"}
       <p class="copy-feedback copy-feedback--error" role="alert">{copy.result.copyFailedVisible}</p>
+    {:else if shareStatus === "shared"}
+      <p class="copy-feedback copy-feedback--ok">{copy.result.sharedVisible}</p>
+    {:else if shareStatus === "failed"}
+      <p class="copy-feedback copy-feedback--error" role="alert">{copy.result.shareFailedVisible}</p>
     {/if}
   </div>
 
@@ -487,6 +523,7 @@
 
   .export-block { display: grid; gap: 0.55rem; }
   .export-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .export-family-hint { margin-top: 0; }
   .copy-feedback {
     font-size: 0.94rem;
     font-weight: 700;

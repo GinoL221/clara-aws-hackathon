@@ -15,6 +15,7 @@ export const TURNO_MEDICO_PRUEBA: Record<Language, GuidePlan> = {
       "No encontramos señales de alerta en este mensaje. Si tienes dudas, verifica por un canal oficial.",
     redFlags: [],
     detectedDomains: [],
+    detectedEvidence: { signalCodes: [], flaggedDomains: [] },
     checklistRequirements: [
       "Documento de identidad",
       "Orden médica o derivación impresa",
@@ -61,6 +62,7 @@ export const TURNO_MEDICO_PRUEBA: Record<Language, GuidePlan> = {
       "We did not find warning signs in this message. If you have any doubts, verify through an official channel.",
     redFlags: [],
     detectedDomains: [],
+    detectedEvidence: { signalCodes: [], flaggedDomains: [] },
     checklistRequirements: [
       "Photo ID",
       "Printed medical referral or order",

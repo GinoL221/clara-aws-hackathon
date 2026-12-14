@@ -30,6 +30,10 @@ export const PAQUETE_RETENIDO: Record<Language, GuidePlan> = {
       }
     ],
     detectedDomains: ["envio-rapido.info"],
+    detectedEvidence: {
+      signalCodes: ["SUSPICIOUS_URL", "SENSITIVE_DATA_REQUEST"],
+      flaggedDomains: ["envio-rapido.info"]
+    },
     checklistRequirements: [
       "El número de seguimiento de la tienda donde compraste (si esperas algo)",
       "El sitio o aplicación oficial donde hiciste la compra"
@@ -95,6 +99,10 @@ export const PAQUETE_RETENIDO: Record<Language, GuidePlan> = {
       }
     ],
     detectedDomains: ["fast-parcel.info"],
+    detectedEvidence: {
+      signalCodes: ["SUSPICIOUS_URL", "SENSITIVE_DATA_REQUEST"],
+      flaggedDomains: ["fast-parcel.info"]
+    },
     checklistRequirements: [
       "Your real tracking number from the store where you shopped",
       "The official store website or app"

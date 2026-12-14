@@ -77,4 +77,5 @@ export interface GuidePlan {
   sampleMessage?: SampleMessagePreview;
   offlineStepHelp?: Record<string, ExplainStepResponse>;
   photoEvidence?: PhotoEvidence;
+  detectedEvidence?: PhotoEvidence;
 }

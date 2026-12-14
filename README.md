@@ -24,7 +24,7 @@ Turnos médicos, avisos de paquetes, boletas y SMS bancarios llegan escritos en 
 
 1. **Pegá el texto, elegí una foto o probá un ejemplo ficticio.** El texto pegado se analiza en el dispositivo. Si elegís una foto, Clara la muestra y te pide tapar datos sensibles antes de confirmar su envío a AWS (Amazon Textract y Amazon Bedrock) para analizarla.
 2. **Leé primero el resultado.** Clara muestra el nivel de alerta (`Peligro`, `Cuidado` o `Trámite habitual`) y qué hacer ahora; si hay alertas, indica qué hacer si ya abriste el enlace, compartiste datos o pagaste, y ofrece una pregunta opcional de catálogo cerrado (*"¿Esperabas este mensaje o aviso?"*) para afinar la orientación en memoria. En ejemplos y texto pegado, las señales y el mensaje resaltado quedan aparte en `"Ver señales y mensaje"`; en fotos subidas, `"Ver señales encontradas"` muestra solo categorías deterministas y dominios señalados sin exponer OCR ni texto libre del modelo.
-3. **Guardá o copiá solo la guía.** El PDF y el portapapeles incluyen orientación de Clara, no la foto, el mensaje original ni datos personales.
+3. **Guardá, copiá o compartí solo la guía.** El PDF, el portapapeles y el botón **"Compartir guía"** (cuando el navegador soporta Web Share) incluyen orientación fija de Clara más las señales de catálogo cerrado y dominios base sanitizados, sin la foto, el mensaje original, rutas/parámetros URL ni datos personales.
 
 La guía se puede **escuchar en voz alta** (Amazon Polly, con respaldo en la voz del navegador) a **0,8× / 1× / 1,25×** junto al botón de audio, en **español o inglés**. Para generar ese audio, Clara envía a Polly solo la orientación general fija, no el mensaje original. La ayuda contextual (`"No entiendo esto"`) funciona en el navegador sin enviar tu texto ni pedir una pregunta libre.
 
@@ -43,7 +43,7 @@ flowchart LR
         UC5["Ver señales y ayuda<br/>'No entiendo esto'"]
         UC6["Escuchar guía en voz alta<br/>0,8× · 1× · 1,25×"]
         UC7["Ajustar accesibilidad<br/>idioma · contraste · A−/A+"]
-        UC8["Guardar PDF o copiar pasos<br/>sin datos personales"]
+        UC8["Guardar PDF, copiar o compartir<br/>guía sin datos personales"]
     end
 
     U --> UC1 & UC2 & UC3
