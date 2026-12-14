@@ -1,0 +1,100 @@
+# Threat model: Clara
+<!-- threat-model-format: 1 -->
+
+> Draft written from the source code on 14/12/2026. Statements marked `(assumed)` still need confirmation by the owner. Product rules this file protects: [`product.md`](product.md) §6.2 and §6.5 (`RNF-10`, `RNF-11`, `RNF-22` to `RNF-26`, `D-20`).
+
+## System
+Clara is a public web app that helps people with little digital experience understand a suspicious message before they act.
+A Svelte single-page app (`frontend/`) is served from S3 through CloudFront; one Lambda behind an API Gateway HTTP API (`backend/`) reads photos with Textract or Amazon Bedrock, builds a step guide with Bedrock Nova Lite and reads text aloud with Polly.
+Infrastructure is one SAM stack (`template.yaml`) in `us-east-2`. There are no accounts, no database and no authentication.
+Tests, synthetic fixtures, `design/` and `.impeccable/` do not ship.
+
+Deployment facts:
+- The API is reachable from the internet without authentication. CORS is limited to the CloudFront origin by the `CorsOrigin` parameter at deploy time; CORS does not stop direct calls.
+- Single tenant: every visitor is anonymous and equal. Nothing links two requests.
+- Whether Bedrock model-invocation logging or API Gateway access logging is enabled in the account is not visible in the repository (unknown, see `product.md` P-03).
+
+## Principals
+- P1 Message author: the person who wrote the suspicious SMS, e-mail or letter, usually a scammer. Controls: the text and image content that the user pastes or photographs, which reaches OCR and the Bedrock prompt. Trusted for: nothing.
+- P2 Anonymous internet caller: anyone who calls the API directly. Controls: method, path and the whole JSON body of every route. Trusted for: nothing.
+- P3 Clara user: the person being helped, in their own browser. Controls: what they paste or upload, their answers to questions, help questions. Trusted for: their own data only; they are not expected to recognise what is sensitive.
+- P4 Model output (Amazon Bedrock): text and structure generated from P1 content. Controls: every string and step in a `GuidePlan` and in step explanations. Trusted for: nothing; treated as untrusted data.
+- P5 Operator: deploys the SAM stack and the frontend. Controls: parameters, IAM, logging. Trusted for: everything.
+
+## Assets
+- A1 Personal data of the user: identity numbers, card and account numbers, passwords and codes, contact and health data that may appear in a photographed document or that Clara could ask for.
+- A2 The user's decision: a guide that understates the risk or tells the user to do what the scammer wants causes real money loss.
+- A3 AWS budget: Bedrock, Polly and Textract calls are paid per use (USD 10 budget, `RNF-15`).
+- A4 The user's trust in what Clara says about their data.
+
+## Wanted
+- W1 Clara asks for, stores or prints personal data: a generated step that requests an identity number, card, password or code, or an output (PDF, copy) that carries it. Where: S1, S4. Why: `RNF-22`, `RNF-24`, `D-20`.
+- W2 Message content steers the guide: text written by P1 makes the model lower the risk, drop a warning, or recommend contacting the sender, paying or sharing data. Where: S1, S2. Why: A2.
+- W3 User content reaches persistent storage: image, OCR text, pasted text, questions or answers written to logs, `localStorage`, S3 or any database. Where: S1, S2, S3, S4, S5. Why: `RNF-10`, `RNF-11`, `D-19`.
+- W4 Model text is rendered as markup or with leaked formatting (HTML, markdown such as `**`). Where: S4. Why: `RNF-25`.
+- W5 Unauthenticated callers drive paid AI calls beyond the throttles or size limits. Where: S1, S2, S3, S5. Why: A3.
+- W6 The interface promises something about data handling that the code or the deployment does not do. Where: S4. Why: `RNF-23`, `RNF-26`, A4.
+
+## Not wanted
+- N1 The API has no user authentication. Reason: accepted by design, Clara has no accounts; abuse is bounded by throttling and size limits (W5 still applies). Source: `product.md` §8 ("Autenticación (Cognito) o perfiles de usuario" is out of scope).
+
+## Validation
+- V1 A finding names the input, the principal that controls it (P1 to P4), and the path from the entry point to the sink, with file and symbol.
+- V2 A W1 or W2 finding shows the model output or prompt text that produces it; a model that merely could misbehave is not enough without the missing control in the code.
+- V3 Check backend behaviour with `npm test` in `backend/` (vitest) and frontend behaviour with `npx vitest run` and `npm run test:e2e` in `frontend/`. Use only the synthetic fixtures; never real documents.
+
+## Surfaces
+
+### S1 Photo analysis
+- paths: `backend/src/handler.ts`, `backend/src/router.ts`, `backend/src/schemas.ts`, `backend/src/awsClients.ts`, `backend/src/scamRules.ts`
+- reached by: P2 directly, P3 through the app, P1 through the image content
+- input: `POST /api/analyze-document` with `imageBase64`, `mimeType`, `language`
+- invariants:
+  - I1 Only JPEG or PNG images whose decoded size is at most 3 MiB are processed. Enforced: `backend/src/router.ts` `handleApiRequest`, `backend/src/schemas.ts`.
+  - I2 A plan returned to the browser always passes the `GuidePlan` schema with bounded lengths and at most 12 steps. Enforced: `backend/src/schemas.ts` `AnalyzedGuidePlanSchema`, `backend/src/awsClients.ts` `generateGuidePlanFromOcr`.
+  - I3 The final risk level is never lower than the deterministic level from the rules. Enforced: `backend/src/awsClients.ts` `maxRiskLevel`, `backend/src/scamRules.ts`.
+  - I4 OCR text sent to Bedrock is cut to 8,000 characters. Enforced: `backend/src/awsClients.ts` `generateGuidePlanFromOcr`.
+- sinks: Textract and Bedrock calls (cost, A3); the generated plan shown to the user (A1, A2).
+
+### S2 Step help ("No entiendo esto")
+- paths: `backend/src/router.ts`, `backend/src/schemas.ts`, `backend/src/awsClients.ts`
+- reached by: P2 directly, P3 through the app
+- input: `POST /api/explain-step` with `step`, `planTitle`, optional `question`, `language`
+- invariants:
+  - I5 Title is at most 200 and the question at most 500 characters; the step must be a valid step. Enforced: `backend/src/schemas.ts` `ExplainStepRequestSchema`.
+  - I6 Model output is bounded (400 tokens; explanation 1,200 and example 400 characters). Enforced: `backend/src/awsClients.ts` `generateStepExplanation`.
+- sinks: Bedrock call (A3); explanation shown to the user (A2).
+
+### S3 Read aloud
+- paths: `backend/src/router.ts`, `backend/src/schemas.ts`, `backend/src/awsClients.ts`
+- reached by: P2 directly, P3 through the app
+- input: `POST /api/speak` with `text`, `language`, optional `rate`
+- invariants:
+  - I7 Rate is one of 0.8, 1 or 1.25 and language is `es` or `en`. Enforced: `backend/src/schemas.ts` `SpeakRequestSchema`, `LanguageSchema`.
+  - I8 Text is cut to 1,500 characters and XML-escaped before it goes into SSML. Enforced: `backend/src/awsClients.ts` `buildPollyPayload`.
+- sinks: Polly call (A3).
+
+### S4 Browser app
+- paths: `frontend/src/**`
+- reached by: P3; P4 through every plan and explanation; P1 through pasted text
+- input: pasted text, chosen image, answers, help questions; plans and explanations from the API
+- invariants:
+  - I9 Model strings are rendered as text through Svelte interpolation; `{@html}` is not used. Enforced: `frontend/src/components/SignalsStage.svelte`, `ExplanationStage.svelte`, `ActionPlanStage.svelte`.
+  - I10 Only accessibility preferences are stored in the browser (`clara:language`, `clara:highContrast`, `clara:fontScale`, `clara:speechRate`). Enforced: `frontend/src/lib/preferences.ts`.
+  - I11 Pasted text is analysed in the browser with no network call. Enforced: `frontend/src/lib/clientScamRules.ts` `buildPlanFromPastedText`.
+- sinks: the screen, the clipboard ("Copiar"), the printed PDF.
+
+### S5 Infrastructure
+- paths: `template.yaml`
+- reached by: P5
+- input: SAM parameters
+- invariants:
+  - I12 Paid routes are throttled: analyze and speak at 1 request per second with burst 3, explain at 2 with burst 5. Enforced: `template.yaml` `ClaraHttpApi`.
+  - I13 The Lambda can only call `textract:DetectDocumentText`, `polly:SynthesizeSpeech` and `bedrock:InvokeModel` on the configured model. Enforced: `template.yaml` `ClaraApiFunction`.
+  - I14 The frontend bucket blocks public access and is read only by CloudFront through OAC; HTTP redirects to HTTPS. Enforced: `template.yaml` `FrontendBucket`, `CloudFrontOAC`.
+  - I15 Lambda logs are kept for 7 days. Enforced: `template.yaml` `ClaraLogGroup`.
+- sinks: IAM permissions, logs, public exposure.
+
+## Global invariants
+- G1 Logs carry only event, route, status, duration and error code; never the body, image, OCR text, question or answers. Enforced: `backend/src/router.ts` `logEvent`.
+- G2 No user content is persisted: no database exists in the stack and the browser stores only preferences. Enforced: `template.yaml` (no data store), `frontend/src/lib/preferences.ts`.

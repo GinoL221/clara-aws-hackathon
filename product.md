@@ -6,7 +6,7 @@
 
 | Campo | Valor |
 |-------|-------|
-| **Versión** | 1.3 — 13/12/2026 |
+| **Versión** | 1.4 — 14/12/2026 |
 | **Estado** | Requisitos cerrados · Plan de ejecución: [plan.md](plan.md) |
 | **Nombre** | Clara *(cerrado — ver [D-12](#12-registro-de-decisiones))* |
 | **Reto** | Impacto social — *"Construir una solución que beneficie a tu comunidad"* |
@@ -83,6 +83,7 @@ Used on desktop or mobile browsers (Chrome, Firefox, Edge, Brave), often under a
 3. **Zero prompt required:** Users never write AI prompts; contextual help ("No entiendo esto") already knows the current document and step.
 4. **Structural accessibility:** High contrast, `A-/A+`, `>= 48px` controls, full keyboard navigation, and audio are primary architecture, not an afterthought.
 5. **Honest utility:** Never store real personal data; finish with a real-world action plan (print, copy for a relative, or verify official channels).
+6. **Ask only what changes the advice:** Clara never asks for personal data. A question exists only if its answer changes the recommended steps, and it is always optional (`D-20`, §6.5).
 
 ## Accessibility & Inclusion
 
@@ -172,16 +173,16 @@ Turnos médicos, becas, boletas de servicios y prospectos de medicamentos depend
 |----|-----------|-----------|------------------------|----------|
 | **RF-01** | Pantalla de inicio | Debe | Muestra los 3 casos precargados y la opción "Subir foto", cada uno con título y descripción de una línea | FUN |
 | **RF-02** | Casos precargados | Debe | Hay 3 `GuidePlan` estáticos con datos ficticios (*SMS falso de bloqueo bancario* [alto riesgo], *Aviso de paquete retenido con enlace sospechoso* [precaución/alto riesgo] y *Turno médico legítimo de prueba* [sin señales de alerta]) que **funcionan de punta a punta sin llamar a la API** | FUN, IMP |
-| **RF-03** | Subir foto de documento | Debe | Acepta JPG/PNG, lo redimensiona en el navegador a ≤ 1600 px y ≤ 3 MB y muestra el aviso de no subir datos reales antes de enviar. Si el archivo no es válido, muestra un mensaje humano | AWS, INN |
-| **RF-04** | Analizar documento | Debe | `POST /api/analyze-document` extrae el texto con **Textract**, aplica reglas deterministas de señales de estafa (`scamRules`) y **Bedrock** devuelve un `GuidePlan` con `riskLevel`, `redFlags`, `detectedDomains` y `recommendedActions` validado contra el esquema (≤ 12 pasos, al menos 1 `info` y 1 `input`, respetando el piso mínimo de riesgo determinista). Si falla, muestra un error humano y sugiere los casos precargados | AWS, INN |
+| **RF-03** | Subir foto de documento | Debe | Acepta JPG/PNG, lo redimensiona en el navegador a ≤ 1600 px y ≤ 3 MB y, **antes de enviar**, muestra la foto, dice que se envía a AWS para leer el texto y pide tapar DNI, números de tarjeta o cuenta y claves ([RNF-23](#65-datos-y-contenido)). Nada se envía hasta que la persona confirma. Si el archivo no es válido, muestra un mensaje humano | AWS, INN |
+| **RF-04** | Analizar documento | Debe | `POST /api/analyze-document` extrae el texto con **Textract**, aplica reglas deterministas de señales de estafa (`scamRules`) y **Bedrock** devuelve un `GuidePlan` con `riskLevel`, `redFlags`, `detectedDomains` y `recommendedActions` validado contra el esquema (≤ 12 pasos, al menos 1 `info`, 0 a 3 preguntas **solo del catálogo cerrado** de [RNF-22](#65-datos-y-contenido), respetando el piso mínimo de riesgo determinista). Si falla, muestra un error humano y sugiere los casos precargados | AWS, INN |
 | **RF-05** | Respaldo de lectura | **Debe** *(D-18)* | Si Textract falla o devuelve < 20 palabras, la imagen se envía a Bedrock multimodal (`amazon.nova-lite-v1:0`) para obtener el texto | AWS |
 | **RF-06** | Resumen previo | Debe | Antes del paso 1 se muestran un resumen de 2-3 líneas y el checklist de lo que se va a necesitar, ambos con botón "Escuchar" | IMP |
-| **RF-07** | Un paso por pantalla | Debe | Un único paso visible, progreso "Paso N de M", botones "Atrás" y "Siguiente". No se puede avanzar de un paso `input` obligatorio sin completarlo | IMP, FUN |
-| **RF-08** | Pasos de dato (`input`) | Debe | Un solo campo con etiqueta, ejemplo concreto y validación con mensaje humano (*"Falta elegir una fecha para continuar"*) | IMP |
+| **RF-07** | Un paso por pantalla | Debe | Un único paso visible, progreso "Paso N de M", botones "Atrás" y "Siguiente". Las preguntas **nunca bloquean el avance** ([D-20](#12-registro-de-decisiones)) | IMP, FUN |
+| **RF-08** | Preguntas (`input`) | Debe | Solo preguntas de opción cerrada del catálogo de [RNF-22](#65-datos-y-contenido), siempre opcionales y con la opción *"No sé"*. Cada respuesta cambia los pasos recomendados; si no los cambia, la pregunta no se muestra. Nunca texto libre, fechas ni datos personales | IMP |
 | **RF-09** | "No entiendo esto" | Debe | En cualquier paso, `POST /api/explain-step` devuelve vía **Bedrock** una explicación en lenguaje simple + un ejemplo, en el idioma activo. Acepta una pregunta libre opcional | AWS, INN |
 | **RF-10** | "Escuchar" | Debe | Reproduce el paso actual con **Polly** (voz estándar en `us-east-2` para el idioma activo), con reproducir y pausar. Si Polly falla, usa automáticamente la Web Speech API del navegador sin mostrar un error técnico | AWS, IMP |
 | **RF-11** | Velocidad de voz | Debería | Selector 0.8× / 1× / 1.25×, persistido | IMP |
-| **RF-12** | Plan de acción final | Debe | Muestra el semáforo final de riesgo, los datos completados y **"Qué hacer ahora"** (`recommendedActions`), con botones **"Imprimir / Guardar PDF"** (`window.print()`) y **"Copiar mensaje para avisar a un familiar"**. Indica que es una **guía de prueba** | FUN, IMP |
+| **RF-12** | Plan de acción final | Debe | Muestra el semáforo final de riesgo y **"Qué hacer ahora"** (`recommendedActions`, ya ajustados por las respuestas), con **"Guardar PDF"** y **"Copiar pasos"**. El PDF y el texto copiado siguen [RNF-24](#65-datos-y-contenido): sin controles de pantalla y sin las respuestas de la persona. Indica que es una **guía de prueba** | FUN, IMP |
 | **RF-13** | Retomar progreso | ~~Debería~~ Descartado *(D-19)* | Al recargar, ofrece continuar desde el último paso (guardado en `localStorage`) | IMP |
 | **RF-14** | Idioma: español simple / inglés simple | Debe | Un selector cambia los textos de la interfaz, los 3 casos precargados, las respuestas de Bedrock (RF-04, RF-09) y la voz de Polly (RF-10). La elección persiste | IMP, INN |
 | **RF-15** | Aviso de uso | Debe | Visible en inicio y al subir una foto: *"Clara detecta señales de alerta y orienta; no reemplaza el canal oficial de tu banco u organismo ni el asesoramiento legal o médico. No subas documentos con datos personales reales."* (y su versión en inglés) | IMP |
@@ -233,6 +234,18 @@ Turnos médicos, becas, boletas de servicios y prospectos de medicamentos depend
 | **RNF-22** | Disponibilidad | Debe | La URL pública y la API siguen activas al menos hasta el **17/12/2026** |
 | **RNF-23** | Navegadores | Debe | Funciona en Chrome, Firefox y Edge actuales, en escritorio y en móvil |
 
+### 6.5 Datos y contenido
+
+Regla general: Clara pide solo lo que cambia el consejo y dice con exactitud adónde va cada dato **en el lugar donde se ingresa** ([D-20](#12-registro-de-decisiones)). Estas reglas se aplican en el código (esquema y tests), no solo en el texto de la interfaz; el modelo de amenazas está en [`THREAT-MODEL.md`](THREAT-MODEL.md).
+
+| ID | Requisito | Prioridad | Criterio de aceptación |
+|----|-----------|-----------|------------------------|
+| **RNF-22** | Nunca pedir datos personales | Debe | Clara no pide DNI/CUIL, nombre, dirección, teléfono, correo, fecha de nacimiento, datos de salud, claves, PIN, códigos de verificación, números de tarjeta, CBU/CVU ni datos de cuenta. Las preguntas salen de un **catálogo cerrado** definido en el código (por ejemplo: *¿Esperabas este mensaje?*, *¿Abriste el enlace?*, *¿Ya pagaste o diste datos?*). Bedrock solo puede elegir preguntas del catálogo por su `id`; el esquema rechaza cualquier pregunta, campo de texto libre o fecha que no esté en el catálogo |
+| **RNF-23** | Aviso veraz en el punto de uso | Debe | Junto a cada forma de ingresar información se dice qué pasa con ella, sin prometer de más: **texto pegado** → se revisa en el dispositivo; **foto** → se envía a AWS (Amazon Bedrock) para leer el texto; **"No entiendo esto"** → el paso y la pregunta se envían a Amazon Bedrock; **"Escuchar"** → el texto se envía a Amazon Polly. Ninguna frase dice "nada se envía" si algo se envía |
+| **RNF-24** | Salidas limpias | Debe | El PDF es un documento propio, no una captura: título, nivel de riesgo con palabra, por qué merece cuidado, qué hacer, qué hacer si ya pagaste o diste datos, fecha y alcance. **No incluye** botones, menús, progreso, campos ni las respuestas de la persona. De una foto subida solo cita las frases señaladas (enlace, monto, urgencia), nunca el texto completo. "Copiar pasos" sigue las mismas reglas |
+| **RNF-25** | Texto del modelo como texto plano | Debe | Todo texto generado por Bedrock se limpia de formato (markdown como `**`, HTML) antes de mostrarse y se muestra como texto, nunca como HTML. Ningún campo de Clara permite autocompletado del navegador |
+| **RNF-26** | Sin promesas de retención sin verificar | Debe | La interfaz no afirma qué conserva AWS hasta verificar la configuración desplegada ([P-03](#13-pendientes-abiertos)). Lo que sí se puede afirmar: Clara no guarda el contenido en una base de datos ni en el navegador ([D-05](#12-registro-de-decisiones), [D-19](#12-registro-de-decisiones)) |
+
 ---
 
 ## 7. Restricciones
@@ -280,7 +293,7 @@ export interface GuideStep {
   field?: {                      // Obligatorio si kind === "input"
     name: string;
     label: string;
-    inputType: "text" | "date" | "select" | "checkbox";
+    inputType: "select" | "checkbox"; // Solo opción cerrada (RNF-22, D-20)
     placeholder?: string;
     example?: string;            // "Ej.: 12/03/1958"
     options?: string[];          // Obligatorio si inputType === "select"
@@ -423,6 +436,7 @@ La entrega está lista cuando **todo** lo siguiente es verdadero:
 | D-16 | 13/12 | Identidad visual Warm Linen Reading Desk con violeta y logo Mensaje resaltado | Dirección comp-led aprobada; conserva alto contraste negro/amarillo de RNF-02 (ver Identidad visual aprobada) |
 | D-17 | 13/12 | Frontend migrado a Svelte 5 + Vite + TypeScript (reemplaza React) | Menor bundle JS para dispositivos modestos, compilación directa al DOM real y control limpio de foco/accesibilidad manteniendo los mismos estilos D-16 y tests E2E Playwright + axe-core |
 | D-18 | 14/12 | Promovido RF-05 (respaldo OCR multimodal con Bedrock Nova Lite) y documentada cuota Lambda en cuenta nueva | En el proyecto AWS de cuenta nueva, una SCP de AWS Organizations deniega `textract:DetectDocumentText` y la cuota Lambda es 10/10 sin reserva; el fallback multimodal con Nova Lite + `ReservedConcurrency=-1` mantiene el flujo completo operativo |
+| D-20 | 14/12 | Datos mínimos y salidas limpias: preguntas solo de un catálogo cerrado, opcionales y que cambian los pasos; nunca datos personales; aviso veraz de adónde va cada dato; PDF propio sin controles ni respuestas; texto del modelo como texto plano (RNF-22 a RNF-26; modifica RF-03, RF-04, RF-07, RF-08, RF-12 y §9.1; el caso *Turno médico* deja de pedir la fecha) | En la demo, Bedrock generó un campo que pedía el DNI y mostró texto con `**`; había preguntas obligatorias que no cambiaban el consejo; el aviso decía "nada se envía" aunque la foto sí se envía; el PDF era una captura con botones y respuestas. La persona tiene que entender por qué se pide cada cosa y qué pasa con ella |
 | D-19 | 14/12 | Descartado RF-13 (retomar progreso); Fase 4 se limita a RF-11 + SEO (`meta-description`, `robots.txt`) | Retomar exige guardar en `localStorage` el plan derivado del documento real del usuario; en equipos compartidos (bibliotecas, familiares) eso deja contenido sensible expuesto y contradice el enfoque cero-PII. Solo se persisten preferencias de accesibilidad (idioma, contraste, tamaño, velocidad de voz) |
 
 ---
@@ -433,3 +447,4 @@ La entrega está lista cuando **todo** lo siguiente es verdadero:
 |----|-----------|--------|------------|
 | P-01 | Nombre definitivo del producto | **Cerrado** | **Clara** ([D-12](#12-registro-de-decisiones)) |
 | P-02 | Hora límite oficial de entrega | **Cerrado** | 14/12 23:59 UTC-6 / 15/12 02:59 ARG (`reglas.aws.cero.docx` §3, [D-13](#12-registro-de-decisiones)) |
+| P-03 | Qué conserva AWS de lo que se envía | **Abierto** | Verificar en la cuenta desplegada: registro de invocaciones de Bedrock, logs de acceso de API Gateway (sin cuerpo), logs de Lambda sin contenido y la política de exclusión de mejora de servicios de IA de AWS. Hasta cerrarlo rige [RNF-26](#65-datos-y-contenido) |
