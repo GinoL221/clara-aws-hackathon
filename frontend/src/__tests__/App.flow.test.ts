@@ -240,7 +240,7 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     await expectNoAxeViolations(container);
   });
 
-  it("removes floating HC pill, unifies risk labels, shows specific medical preset actions & tailored help, discloses Textract+Bedrock, shows copy/audio feedback, re-translates pasted text, and returns via top back button", async () => {
+  it("renders calm editorial practice list without traffic-light circles, removes floating HC pill, shows specific medical preset actions & tailored help, discloses Textract+Bedrock, shows copy/audio feedback, re-translates pasted text, and returns via top back button", async () => {
     const user = userEvent.setup();
     const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     let resolveSpeech!: () => void;
@@ -256,10 +256,15 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
 
     const { container } = render(App);
 
-    // Unified risk labels on Home preset cards (F5)
-    expect(screen.getByText("Peligro")).toBeInTheDocument();
-    expect(screen.getByText("Cuidado")).toBeInTheDocument();
-    expect(screen.getByText("Trámite habitual")).toBeInTheDocument();
+    // Calm editorial list on Home without double icons or traffic-light badges
+    const samplesList = container.querySelector(".samples-list");
+    expect(samplesList).not.toBeNull();
+    expect(samplesList!.querySelectorAll("button.sample-row")).toHaveLength(3);
+    expect(container.querySelector(".practice-pill")).toBeNull();
+    expect(container.querySelector(".risk-label")).toBeNull();
+    expect(screen.queryByText("Peligro")).not.toBeInTheDocument();
+    expect(screen.queryByText("Cuidado")).not.toBeInTheDocument();
+    expect(screen.queryByText("Trámite habitual")).not.toBeInTheDocument();
 
     // No floating .hc-status-pill in High Contrast (F2)
     await user.click(screen.getByRole("button", { name: /Alto contraste/i }));

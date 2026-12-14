@@ -34,7 +34,7 @@ A message bubble with one line marked like a highlighter: Clara reads the messag
 | Piedra | `#57534E` | Secondary text | on lino 7.0:1 |
 | Borde | `#78716C` | Control borders only | 4.4:1, not for small text |
 
-**Signals** (always icon + word + distinct border/fill, never colour alone): Peligro `#B91C1C` (triangle), Cuidado `#78350F` on `#FEF3C7` with `#B45309` border (magnifier), Trámite habitual `#3F6212` on `#F2F7EA` (check).
+**Signals** (always icon + word + distinct border/fill, never colour alone, using petrol-teal instead of green to avoid red-green colour-vision collision): Peligro `#B91C1C` (triangle), Cuidado `#78350F` on `#FEF3C7` with `#B45309` border (magnifier), Trámite habitual `#0E5A6D` on `#EEF7F8` (check).
 
 **Rule:** violet is reserved for actions and brand; signal colours are reserved for signals. A button is never mistaken for an alert.
 
@@ -48,7 +48,7 @@ The theme uses yellow on black, as `PRODUCT.md` specifies, for users who are daz
 
 - **Buttons:** primary buttons are `#FACC15` with black text; secondary buttons are black with a white border; all button and toolbar labels are underlined.
 - **Focus:** a 4 px yellow outline with a 5 px offset.
-- **Signals:** light tones over `#000000` with distinct border weights (never solid `#FACC15` fill so alerts are never mistaken for buttons), still icon + word: Peligro `#FCA5A5` (`4px double`), Cuidado `#FDE68A` (`2px solid`), Trámite habitual `#86EFAC` (`1.5px solid`).
+- **Signals:** light tones over `#000000` with distinct border weights (never solid `#FACC15` fill so alerts are never mistaken for buttons), still icon + word: Peligro `#FCA5A5` (`4px double`), Cuidado `#FDE68A` (`2px solid`), Trámite habitual `#7DD3FC` (`1.5px solid`).
 - **Logo:** reversed version (white bubble and lines, `#C4B5FD` highlighted line).
 
 Violet is not used for actions in this mode, because it lacks contrast on black. Mockups live locally in `.impeccable/mocks/decision/v5-hc-*.png` (not versioned).

@@ -3,8 +3,7 @@
   import { isSupportedImageFile } from "../lib/imageResize";
   import type { UiCopy } from "../i18n/copy";
   import type { GuidePlan } from "../types/guide";
-  import Icon, { type IconName } from "./Icon.svelte";
-  import RiskBadge from "./RiskBadge.svelte";
+  import Icon from "./Icon.svelte";
 
   interface Props {
     copy: UiCopy;
@@ -60,12 +59,6 @@
   let showPasteForm = $state(false);
   let pastedText = $state("");
   let pasteError = $state<string | null>(null);
-
-  function cardIconName(icon: GuidePlan["cardIcon"]): IconName {
-    if (icon === "box") return "box";
-    if (icon === "cal") return "cal";
-    return "msg";
-  }
 
   function handleOpenFilePicker() {
     fileInputEl?.click();
@@ -292,22 +285,21 @@
     <small>{copy.home.samplesSubheading}</small>
   </h2>
 
-  <div class="samples-grid">
+  <div class="samples-list">
     {#each presets as preset (preset.id)}
       <button
         type="button"
-        class="practice-card"
+        class="sample-row"
         onclick={() => onSelectPreset(preset)}
       >
-        <div class="practice-card-top">
-          <RiskBadge riskLevel={preset.riskLevel} {copy} variant="label" />
-          <span class={`practice-pill practice-pill--${preset.riskLevel}`}>
-            <Icon name={cardIconName(preset.cardIcon)} />
-          </span>
-        </div>
-        <span class="practice-card-title">{preset.title}</span>
-        <span class="practice-card-desc">{preset.cardSummary ?? preset.summary}</span>
-        <span class="practice-card-cta">{copy.home.openSampleCta}</span>
+        <span class="sample-row-main">
+          <span class="sample-row-title">{preset.title}</span>
+          <span class="sample-row-desc">{preset.cardSummary ?? preset.summary}</span>
+        </span>
+        <span class="sample-row-cta">
+          <span>{copy.home.openSampleCta}</span>
+          <Icon name="arrow" />
+        </span>
       </button>
     {/each}
   </div>

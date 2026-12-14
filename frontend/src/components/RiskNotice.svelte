@@ -41,10 +41,10 @@
   p { margin: .2rem 0 0; font: 700 1.15rem/1.3 var(--font-serif, serif); }
   .risk-band--high { background: #b91c1c; color: #fff; border: 3px solid #b91c1c; }
   .risk-band--medium { background: #fef3c7; color: #78350f; border: 2px solid #b45309; }
-  .risk-band--low { background: #f2f7ea; color: #3f6212; border: 1px solid #3f6212; }
+  .risk-band--low { background: var(--color-low-soft, #eef7f8); color: var(--color-low, #0e5a6d); border: 1px solid var(--color-low, #0e5a6d); }
   :global(html[data-theme="high-contrast"]) .risk-band--high { background: #000; color: #fca5a5; border: 4px double #fca5a5; }
   :global(html[data-theme="high-contrast"]) .risk-band--medium { background: #000; color: #fde68a; border: 2px solid #fde68a; }
-  :global(html[data-theme="high-contrast"]) .risk-band--low { background: #000; color: #86efac; border: 1.5px solid #86efac; }
+  :global(html[data-theme="high-contrast"]) .risk-band--low { background: #000; color: var(--color-low, #7dd3fc); border: 1.5px solid var(--color-low, #7dd3fc); }
   @media (forced-colors: active) {
     .risk-band { forced-color-adjust: auto; border-color: CanvasText; }
     .risk-band--high { border-style: double; border-width: 5px; }

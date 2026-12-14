@@ -71,7 +71,7 @@
     .risk svg { width: 13pt; height: 13pt; flex: none; }
     .risk--high { border-width: 3px; border-color: #b91c1c; }
     .risk--medium { border-color: #b45309; }
-    .risk--low { border-color: #3f6212; }
+    .risk--low { border-color: #0e5a6d; }
     ul, ol { padding-left: 1.3rem; margin: 0; }
     li { margin-bottom: .3rem; }
     .recovery { border: 1.5px solid #1c1917; padding: .55rem .75rem; margin-top: 1rem; break-inside: avoid; }

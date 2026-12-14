@@ -21,14 +21,14 @@ colors:
   risk-medium: "#78350f"
   risk-medium-border: "#b45309"
   risk-medium-bg: "#fef3c7"
-  risk-low: "#3f6212"
-  risk-low-soft: "#f2f7ea"
+  risk-low: "#0e5a6d"
+  risk-low-soft: "#eef7f8"
   hc-background: "#000000"
   hc-text: "#ffffff"
   hc-accent: "#facc15"
   hc-risk-high: "#fca5a5"
   hc-risk-medium: "#fde68a"
-  hc-risk-low: "#86efac"
+  hc-risk-low: "#7dd3fc"
 typography:
   headline:
     fontFamily: "Noto Serif, DejaVu Serif, Georgia, serif"
@@ -130,12 +130,12 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 ### Risk signals
 - **Crimson Alert** (`risk-high: #b91c1c`, on `risk-high-soft: #fef2f2`): high-risk verdict ("Peligro" / "Danger") and urgent recovery accent.
 - **Amber Caution** (`risk-medium: #78350f` text, `risk-medium-border: #b45309` border, on `risk-medium-bg: #fef3c7`): medium-risk verdict ("Cuidado" / "Caution").
-- **Moss Safe** (`risk-low: #3f6212`, on `risk-low-soft: #f2f7ea`): routine-matter verdict ("Trámite habitual" / "Routine matter").
+- **Petrol Safe** (`risk-low: #0e5a6d`, on `risk-low-soft: #eef7f8`): routine-matter verdict ("Trámite habitual" / "Routine matter"), chosen to avoid red-green colour-vision collision.
 
 ### High-contrast theme
 - **Night Black** (hc-background) and **Chalk White** (hc-text) replace every neutral.
 - **Signal Yellow** (hc-accent) replaces the violet: primary buttons with black text and a 4px focus ring (5px offset).
-- **Coral, Butter and Mint** (hc-risk-high, hc-risk-medium, hc-risk-low) replace the three risk signals on `#000000` backgrounds with distinct border weights so non-interactive alerts are never mistaken for primary buttons.
+- **Coral, Butter and Sky** (hc-risk-high, hc-risk-medium, hc-risk-low) replace the three risk signals on `#000000` backgrounds with distinct border weights so non-interactive alerts are never mistaken for primary buttons.
 
 ### Named Rules
 **The One Highlighter Rule.** Violet marks only the next action or the brand. Never use it for decoration, body text or large fills.
@@ -197,10 +197,12 @@ Gently softened, never bubbly. The sheet has a barely-there corner (0.35rem). Bu
 - **Audio speed:** voice speed (`0,8×` / `1×` / `1,25×`) sits directly beside `"Escuchar la guía"` on the Result screen with an explicit label, keeping the top bar focused.
 - **Result return:** a top `"Volver al inicio"` button and bottom `"Revisar otro mensaje"` button return to Home cleanly (synced with in-memory browser history).
 
-### Risk bands and recovery guidance
-The result uses a non-interactive band, not a pill or button, matching the Home preset labels (`Peligro` / `Cuidado` / `Trámite habitual` in ES, `Danger` / `Caution` / `Routine matter` in EN). Each level differs in colour and at least two non-colour channels: high uses a filled `#b91c1c` band with white text and warning triangle, medium an amber `#fef3c7` tint with `#78350f` text, a `2px` `#b45309` border and magnifier, and low a pale green `#f2f7ea` surface with `#3f6212` text, a `1px` border and circled check. Each includes a visible signal word and cautious explanation; low risk is not a guarantee of safety.
+### Risk bands, practice samples, and recovery guidance
+The Home screen keeps practice samples as a single calm editorial list (title, short summary, and `"Abrir ejemplo"` / `"Open sample"` arrow CTA) without pre-result traffic-light badges or competing icon circles.
 
-In the black/yellow high-contrast theme, bands never use the `#facc15` solid button fill: high uses `#000000` background with `#fca5a5` text and a `4px double` border, medium uses `#000000` with `#fde68a` text and a `2px solid` border, and low uses `#000000` with `#86efac` text and a `1.5px solid` border. In forced colours, system colours replace fills and the bands retain distinct border weights/styles and icons. Never rely on colour alone, and keep text at least 4.5:1 and essential graphics at least 3:1 against their surfaces.
+On the Result screen, the verdict uses a non-interactive band, not a pill or button (`Peligro` / `Cuidado` / `Trámite habitual` in ES, `Danger` / `Caution` / `Routine matter` in EN). Each level differs in colour and at least two non-colour channels: high uses a filled `#b91c1c` band with white text and warning triangle, medium an amber `#fef3c7` tint with `#78350f` text, a `2px` `#b45309` border and magnifier, and low a colorblind-safe ice-teal `#eef7f8` surface with petrol-teal `#0e5a6d` text, a `1px` border and circled check. Each includes a visible signal word and cautious explanation; low risk is not a guarantee of safety.
+
+In the black/yellow high-contrast theme, bands never use the `#facc15` solid button fill: high uses `#000000` background with `#fca5a5` text and a `4px double` border, medium uses `#000000` with `#fde68a` text and a `2px solid` border, and low uses `#000000` with sky `#7dd3fc` text and a `1.5px solid` border. In forced colours, system colours replace fills and the bands retain distinct border weights/styles and icons. Never rely on colour alone, and keep text at least 4.5:1 and essential graphics at least 3:1 against their surfaces.
 
 For high and medium results, a prominent recovery section appears immediately after the verdict and before general steps or export, framed with a risk-matched border/header tint (`#fef2f2`/`#b91c1c` on high, `#fef3c7`/`#b45309` on medium; `#000000` + white/yellow border in high contrast). Its separate paths cover only opening the link, sharing credentials, and paying or sharing card details; recommend bank contact for the last case rather than blanket card blocking. It is static content, not an assertive live alert.
 

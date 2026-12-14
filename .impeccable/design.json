@@ -15,7 +15,7 @@
       "border": { "role": "neutral", "displayName": "Warm Border" },
       "risk-high": { "role": "signal", "displayName": "Crimson Alert" },
       "risk-medium": { "role": "signal", "displayName": "Amber Caution" },
-      "risk-low": { "role": "signal", "displayName": "Moss Safe" },
+      "risk-low": { "role": "signal", "displayName": "Petrol Safe" },
       "hc-accent": { "role": "high-contrast", "displayName": "Signal Yellow" }
     },
     "typographyMeta": {

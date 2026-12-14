@@ -31,8 +31,8 @@
   --color-medium-bg: #fef3c7;
   --color-medium-on-badge: #78350f;
 
-  --color-low: #3f6212;
-  --color-low-soft: #f2f7ea;
+  --color-low: #0e5a6d;
+  --color-low-soft: #eef7f8;
   --color-low-on-badge: #ffffff;
 
   /* Brand logo tokens */
@@ -110,7 +110,7 @@ html[data-theme="high-contrast"] {
   --color-medium-bg: #000000;
   --color-medium-on-badge: #fde68a;
 
-  --color-low: #86efac;
+  --color-low: #7dd3fc;
   --color-low-soft: #000000;
   --color-low-on-badge: #000000;
 
@@ -139,7 +139,7 @@ html[data-theme="high-contrast"] {
   .btn-secondary,
   .tool-btn,
   .sheet,
-  .practice-card,
+  .sample-row,
   .action-item {
     border: 2px solid ButtonText;
     forced-color-adjust: auto;
