@@ -14,9 +14,47 @@ export interface SpeechController {
   stop: () => void;
 }
 
+const PREFERRED_VOICE_RE =
+  /natural|neural|google|microsoft|samantha|monica|paulina|lupe|elena|helena|sabina/i;
+const SYNTHETIC_VOICE_RE = /espeak|festival|mbrola|speech-dispatcher/i;
+const PREFERRED_LANG_TAGS: Record<Language, Set<string>> = {
+  es: new Set(["es-ar", "es-419", "es-us", "es-mx", "es-es"]),
+  en: new Set(["en-us", "en-gb"])
+};
+
+/**
+ * Picks the clearest available browser voice for the requested language, avoiding
+ * robotic speech-dispatcher/eSpeak voices whenever natural voices exist.
+ */
+export function selectBestBrowserVoice(
+  voices: readonly SpeechSynthesisVoice[],
+  language: Language
+): SpeechSynthesisVoice | null {
+  const matching = voices.filter((voice) => voice.lang.toLowerCase().startsWith(language));
+  if (matching.length === 0) return null;
+
+  let best = matching[0]!;
+  let bestScore = -Infinity;
+
+  for (const voice of matching) {
+    let score = 0;
+    if (PREFERRED_VOICE_RE.test(voice.name)) score += 40;
+    if (SYNTHETIC_VOICE_RE.test(voice.name)) score -= 30;
+    if (PREFERRED_LANG_TAGS[language].has(voice.lang.toLowerCase())) score += 15;
+    if (voice.default) score += 5;
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = voice;
+    }
+  }
+
+  return best;
+}
+
 /**
  * Manages read-aloud playback via Amazon Polly (/api/speak) with automatic,
- * silent fallback to browser Web Speech API when Polly or network is unavailable (RF-10).
+ * fallback to browser Web Speech API when Polly or network is unavailable (RF-10).
  * The chosen voice speed applies to both Polly and the fallback (RF-11).
  */
 export function createSpeechController(): SpeechController {
@@ -63,7 +101,18 @@ export function createSpeechController(): SpeechController {
     try {
       window.speechSynthesis.cancel();
       const utterance = new window.SpeechSynthesisUtterance(text);
-      utterance.lang = language === "es" ? "es-ES" : "en-US";
+      const voices =
+        typeof window.speechSynthesis.getVoices === "function"
+          ? window.speechSynthesis.getVoices()
+          : [];
+      const bestVoice = selectBestBrowserVoice(voices, language);
+      if (bestVoice) {
+        utterance.voice = bestVoice;
+        utterance.lang = bestVoice.lang || (language === "es" ? "es-ES" : "en-US");
+      } else {
+        utterance.lang = language === "es" ? "es-ES" : "en-US";
+      }
+      utterance.pitch = 1;
       utterance.rate = rate;
       utterance.onend = () => {
         if (activeToken === token) {

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildPlanFromPastedText } from "../lib/clientScamRules";
 import { isSupportedImageFile } from "../lib/imageResize";
 import { applyPreferencesToDom, loadPreferences, savePreferences } from "../lib/preferences";
-import { createSpeechController } from "../lib/speech";
+import { createSpeechController, selectBestBrowserVoice } from "../lib/speech";
 import { getPresets } from "../presets";
 
 describe("clientScamRules", () => {
@@ -241,5 +241,46 @@ describe("speech fallback", () => {
     const body = JSON.parse(String(init?.body));
     expect(body.rate).toBe(1.25);
     expect(speakMock.mock.calls[0]?.[0].rate).toBe(1.25);
+  });
+
+  it("picks natural Spanish/English voices over espeak/speech-dispatcher and sets pitch = 1 on fallback", async () => {
+    const espeakVoice = { name: "Spanish (eSpeak)", lang: "es", default: true } as SpeechSynthesisVoice;
+    const googleEs = { name: "Google español", lang: "es-ES", default: false } as SpeechSynthesisVoice;
+    const naturalEn = { name: "Microsoft Aria Natural", lang: "en-US", default: false } as SpeechSynthesisVoice;
+    const french = { name: "Google français", lang: "fr-FR", default: false } as SpeechSynthesisVoice;
+
+    expect(selectBestBrowserVoice([espeakVoice, googleEs, naturalEn, french], "es")).toBe(googleEs);
+    expect(selectBestBrowserVoice([espeakVoice, googleEs, naturalEn, french], "en")).toBe(naturalEn);
+    expect(selectBestBrowserVoice([french], "es")).toBeNull();
+
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Network down"));
+    const speakMock = vi.fn();
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: { speak: speakMock, cancel: vi.fn(), getVoices: () => [espeakVoice, googleEs] }
+    });
+    class MockUtterance {
+      text: string;
+      lang = "";
+      rate = 1;
+      pitch = 1.8;
+      voice: SpeechSynthesisVoice | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      configurable: true,
+      value: MockUtterance
+    });
+
+    const controller = createSpeechController();
+    await controller.playText("Hola Clara", "es", { onStart: vi.fn(), onEnd: vi.fn() }, 1);
+    const spoken = speakMock.mock.calls[0]?.[0] as MockUtterance;
+    expect(spoken.pitch).toBe(1);
+    expect(spoken.voice).toBe(googleEs);
+    expect(spoken.lang).toBe("es-ES");
   });
 });

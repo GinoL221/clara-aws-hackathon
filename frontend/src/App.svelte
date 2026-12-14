@@ -55,6 +55,7 @@
 
   let isSpeaking = $state(false);
   let isSpeechLoading = $state(false);
+  let isSpeechFallback = $state(false);
   let announcement = $state("");
 
   const speech = createSpeechController();
@@ -110,6 +111,7 @@
     speech.stop();
     isSpeaking = false;
     isSpeechLoading = false;
+    isSpeechFallback = false;
   }
 
   async function handleToggleListen(text: string) {
@@ -126,6 +128,7 @@
         onStart: (usedFallback) => {
           isSpeechLoading = false;
           isSpeaking = true;
+          isSpeechFallback = usedFallback;
           announce(
             usedFallback ? copy.speech.fallbackAnnouncement : copy.speech.playingAnnouncement
           );
@@ -133,6 +136,7 @@
         onEnd: () => {
           isSpeechLoading = false;
           isSpeaking = false;
+          isSpeechFallback = false;
         }
       }, prefs.speechRate);
     } finally {
@@ -297,6 +301,7 @@
         {exportData}
         {isSpeaking}
         {isSpeechLoading}
+        {isSpeechFallback}
         speechRate={prefs.speechRate}
         onChangeSpeechRate={handleChangeSpeechRate}
         onListen={handleToggleListen}

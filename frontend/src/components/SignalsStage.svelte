@@ -20,6 +20,7 @@
     exportData,
     isSpeaking,
     isSpeechLoading,
+    isSpeechFallback = false,
     speechRate,
     onChangeSpeechRate,
     onListen,
@@ -33,6 +34,7 @@
     exportData: GuideExport | null;
     isSpeaking: boolean;
     isSpeechLoading: boolean;
+    isSpeechFallback?: boolean;
     speechRate: SpeakRate;
     onChangeSpeechRate: (rate: SpeakRate) => void;
     onListen: (text: string) => void;
@@ -337,6 +339,9 @@
     </div>
 
     <p class="hint-copy">{copy.result.pollyDisclosure}</p>
+    {#if isSpeaking && isSpeechFallback}
+      <p class="hint-copy audio-fallback-note">{copy.speech.fallbackVisible}</p>
+    {/if}
   </section>
 
   <div class="export-block">
@@ -544,6 +549,7 @@
     font-weight: 700;
     color: var(--color-stone);
   }
+  .audio-fallback-note { margin-top: 0; font-weight: 700; }
 
   .export-block { display: grid; gap: 0.55rem; }
   .export-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }

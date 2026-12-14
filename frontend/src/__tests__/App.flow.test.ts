@@ -479,4 +479,23 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     clipboard.mockRestore();
     vi.unstubAllGlobals();
   });
+
+  it("shows a visible notice when audio falls back to the browser voice and hides it when stopped", async () => {
+    const user = userEvent.setup();
+    speechMock.playText.mockImplementationOnce(
+      async (_text: string, _lang: string, callbacks: { onStart: (fallback: boolean) => void }) => {
+        callbacks.onStart(true);
+      }
+    );
+
+    render(App);
+    await user.click(screen.getByRole("button", { name: /Turno médico de prueba/i }));
+    expect(screen.queryByText(/Usando la voz del navegador/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
+    expect(screen.getByText(/Usando la voz del navegador/i)).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Detener audio" }));
+    expect(screen.queryByText(/Usando la voz del navegador/i)).not.toBeInTheDocument();
+  });
 });

@@ -91,6 +91,7 @@ export interface UiCopy {
     playingAnnouncement: string;
     stoppedAnnouncement: string;
     fallbackAnnouncement: string;
+    fallbackVisible: string;
   };
 }
 
@@ -227,7 +228,9 @@ export const COPY: Record<Language, UiCopy> = {
     speech: {
       playingAnnouncement: "Leyendo en voz alta.",
       stoppedAnnouncement: "Lectura pausada.",
-      fallbackAnnouncement: "Leyendo con la voz del navegador."
+      fallbackAnnouncement: "Leyendo con la voz del navegador.",
+      fallbackVisible:
+        "Usando la voz del navegador porque Amazon Polly no está disponible en este momento."
     }
   },
   en: {
@@ -362,7 +365,9 @@ export const COPY: Record<Language, UiCopy> = {
     speech: {
       playingAnnouncement: "Reading out loud.",
       stoppedAnnouncement: "Playback paused.",
-      fallbackAnnouncement: "Reading with your browser voice."
+      fallbackAnnouncement: "Reading with your browser voice.",
+      fallbackVisible:
+        "Using your browser voice because Amazon Polly is unavailable right now."
     }
   }
 };
