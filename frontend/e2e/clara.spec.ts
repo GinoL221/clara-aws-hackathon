@@ -256,4 +256,22 @@ test.describe("Clara accessible E2E flows", () => {
       page.getByText("No toqué ningún enlace y voy a verificar por canal oficial")
     ).toBeVisible();
   });
+
+  test("exposes a meta description and a crawlable robots.txt (Lighthouse SEO)", async ({
+    page,
+    request
+  }) => {
+    await page.goto("/");
+    const description = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+    expect(description?.trim().length ?? 0).toBeGreaterThanOrEqual(50);
+
+    const robots = await request.get("/robots.txt");
+    expect(robots.status()).toBe(200);
+    expect(robots.headers()["content-type"]).toContain("text/plain");
+    const body = await robots.text();
+    expect(body).toMatch(/^User-agent: \*$/m);
+    expect(body).toMatch(/^Allow: \/$/m);
+  });
 });
