@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import Footer from "./components/Footer.svelte";
   import Header from "./components/Header.svelte";
   import HomeStage from "./components/HomeStage.svelte";
   import PrintGuide from "./components/PrintGuide.svelte";
@@ -310,5 +311,7 @@
       />
     {/if}
   </main>
+
+  <Footer {copy} />
 </div>
 {#if exportData && stage === "signals"}<PrintGuide data={exportData} />{/if}

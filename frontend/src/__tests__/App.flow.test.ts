@@ -503,4 +503,30 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     await user.click(screen.getByRole("button", { name: "Detener audio" }));
     expect(screen.queryByText(/Usando la voz del navegador/i)).not.toBeInTheDocument();
   });
+
+  it("renders a sober accessible footer landmark with 3-step guide, honest privacy summary, and back-to-top link", async () => {
+    const user = userEvent.setup();
+    const { container } = render(App);
+
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveTextContent("Clara señala señales de alerta, pero la decisión final es tuya.");
+    expect(footer).toHaveTextContent(/el texto pegado se revisa en tu dispositivo/i);
+    expect(footer.textContent).not.toMatch(/se borra en/i);
+
+    const topLink = within(footer).getByRole("link", { name: "Volver arriba" });
+    expect(topLink).toHaveAttribute("href", "#main-heading");
+
+    await user.click(within(footer).getByText("Cómo usar Clara"));
+    expect(within(footer).getAllByRole("listitem")).toHaveLength(3);
+
+    const article = container.querySelector("article.print-guide");
+    expect(article).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
+    expect(within(footer).getByText("How to use Clara")).toBeInTheDocument();
+    expect(within(footer).getByRole("link", { name: "Back to top" })).toHaveAttribute(
+      "href",
+      "#main-heading"
+    );
+  });
 });

@@ -111,6 +111,10 @@ svg.ic {
   padding-bottom: 3rem;
 }
 
+.app-shell > main {
+  flex: 1;
+}
+
 .container {
   width: 100%;
   max-width: 80rem;

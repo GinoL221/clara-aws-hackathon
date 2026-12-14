@@ -161,7 +161,7 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 
 ## Layout
 
-A centred single-column reading sheet (max 58rem) on the linen desk on both Home and Result screens, collapsing padding below 640px without side margin notes or decorative columns. The journey runs in two calm screens along one vertical axis: Home (benefit-first heading, choose/drop photo or paste text, trust notice, and a quiet editorial list of fictional practice examples below) and Result (verdict first, urgent recovery if applicable, practical actions, optional `medium`-only context question, collapsible evidence/help, audio playback, and clean print/copy/share export).
+A centred single-column reading sheet (max 58rem) on the linen desk on both Home and Result screens, collapsing padding below 640px without side margin notes or decorative columns. The journey runs in two calm screens along one vertical axis: Home (benefit-first heading, choose/drop photo or paste text, trust notice, and a quiet editorial list of fictional practice examples below) and Result (verdict first, urgent recovery if applicable, practical actions, optional `medium`-only context question, collapsible evidence/help, audio playback, and clean print/copy/share export), anchored by a sober `<footer>` landmark (`max 58rem`).
 
 ## Elevation & Depth
 
@@ -196,6 +196,7 @@ Gently softened, never bubbly. The sheet has a barely-there corner (0.35rem). Bu
 - **Header toolbar:** pill toggles at least 3rem tall for language (ES / EN), high contrast and `A−` / `A+`. Each group is a labelled `role="group"`, and the selected option uses `aria-pressed` with an ink fill and paper text.
 - **Audio speed:** voice speed (`0,8×` / `1×` / `1,25×`) sits directly beside `"Escuchar la guía"` on the Result screen with an explicit label, keeping the top bar focused.
 - **Result return:** a top `"Volver al inicio"` button and bottom `"Revisar otro mensaje"` button return to Home cleanly (synced with in-memory browser history).
+- **Footer landmark:** a sober `<footer>` below `<main>` (without a multi-link navbar) holds a collapsible 3-step `"Cómo usar Clara"` guide, a factual privacy summary (no AWS retention claims), `footerDisclaimer`, and a `"Volver arriba"` anchor to `#main-heading`.
 
 ### Risk bands, practice samples, and recovery guidance
 The Home screen keeps practice samples as a single calm editorial list (title, short summary, and `"Abrir ejemplo"` / `"Open sample"` arrow CTA) without pre-result traffic-light badges or competing icon circles.

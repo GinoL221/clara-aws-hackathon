@@ -11,6 +11,7 @@ async function expectZeroAxeViolations(page: Page) {
 async function expectAccessibleStructure(page: Page) {
   await expect(page.locator(".site-header")).toHaveCount(1);
   await expect(page.locator("main")).toHaveCount(1);
+  await expect(page.locator(".interactive-app footer.site-footer")).toHaveCount(1);
   await expect(page.locator(".interactive-app h1")).toHaveCount(1);
   await expect(page.locator('[aria-live="polite"]')).toHaveCount(1);
 }

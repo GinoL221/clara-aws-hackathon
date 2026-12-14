@@ -87,6 +87,12 @@ export interface UiCopy {
     fallbackAnnouncement: string;
     fallbackVisible: string;
   };
+  footer: {
+    howToTitle: string;
+    howToSteps: readonly [string, string, string];
+    privacySummary: string;
+    backToTop: string;
+  };
 }
 
 export const COPY: Record<Language, UiCopy> = {
@@ -219,6 +225,17 @@ export const COPY: Record<Language, UiCopy> = {
       fallbackAnnouncement: "Leyendo con la voz del navegador.",
       fallbackVisible:
         "Usando la voz del navegador porque Amazon Polly no está disponible en este momento."
+    },
+    footer: {
+      howToTitle: "Cómo usar Clara",
+      howToSteps: [
+        "Sube una foto o pega el texto del mensaje, aviso o boleta que quieras revisar.",
+        "Mira primero el nivel de alerta y los pasos sugeridos antes de responder, tocar enlaces o pagar.",
+        "Si te sirve, escucha la guía en voz alta o guárdala para compartirla con un familiar."
+      ],
+      privacySummary:
+        "Privacidad: el texto pegado se revisa en tu dispositivo; las fotos solo se envían a AWS si lo confirmas; Clara no guarda tus mensajes en una base de datos ni en el navegador.",
+      backToTop: "Volver arriba"
     }
   },
   en: {
@@ -350,6 +367,17 @@ export const COPY: Record<Language, UiCopy> = {
       fallbackAnnouncement: "Reading with your browser voice.",
       fallbackVisible:
         "Using your browser voice because Amazon Polly is unavailable right now."
+    },
+    footer: {
+      howToTitle: "How to use Clara",
+      howToSteps: [
+        "Upload a photo or paste the text of the message, notice, or bill you want to check.",
+        "Check the warning level and suggested steps first before replying, tapping links, or paying.",
+        "If helpful, listen to the guide out loud or save it to share with a family member."
+      ],
+      privacySummary:
+        "Privacy: pasted text is checked on your device; photos are sent to AWS only after you confirm; Clara does not store your messages in a database or in your browser.",
+      backToTop: "Back to top"
     }
   }
 };
