@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T04:25:00Z",
+  "title": "Design System: Clara",
+  "extensions": {
+    "colorMeta": {
+      "brand": { "role": "primary", "displayName": "Highlighter Violet" },
+      "brand-strong": { "role": "primary", "displayName": "Deep Ink Violet" },
+      "lavender": { "role": "primary", "displayName": "Pale Lavender" },
+      "linen": { "role": "neutral", "displayName": "Linen Desk" },
+      "paper": { "role": "neutral", "displayName": "Warm Paper" },
+      "ink": { "role": "neutral", "displayName": "Walnut Ink" },
+      "body": { "role": "neutral", "displayName": "Body Umber" },
+      "stone": { "role": "neutral", "displayName": "Stone Grey" },
+      "border": { "role": "neutral", "displayName": "Warm Border" },
+      "risk-high": { "role": "signal", "displayName": "Rust Alert" },
+      "risk-medium": { "role": "signal", "displayName": "Amber Caution" },
+      "risk-low": { "role": "signal", "displayName": "Moss Safe" },
+      "hc-accent": { "role": "high-contrast", "displayName": "Signal Yellow" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "The single focusable h1 of each sheet." },
+      "body": { "displayName": "Body", "purpose": "Explanations, steps and the action plan." },
+      "label": { "displayName": "Label", "purpose": "Buttons, field labels and toolbar controls." }
+    },
+    "shadows": [
+      { "name": "sheet", "value": "0 1px 0 #e7e0d2, 0 18px 40px -20px rgba(80, 60, 30, 0.35)", "purpose": "Main reading sheet resting on the linen desk." },
+      { "name": "card", "value": "0 8px 18px -14px rgba(80, 60, 30, 0.4)", "purpose": "Cards on the sheet." },
+      { "name": "slip", "value": "0 10px 24px -18px rgba(60, 40, 20, 0.5)", "purpose": "Margin notes and slips." }
+    ],
+    "motion": [
+      { "name": "state-change", "value": "140ms ease", "purpose": "Colour and border transitions on buttons and toggles; disabled under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "640px" },
+      { "name": "desk", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one next action on a sheet.",
+      "html": "<button class=\"ds-btn-primary\">Siguiente: explicación</button>",
+      "css": ".ds-btn-primary { min-block-size: 3.15rem; padding: 0.75rem 1.35rem; border-radius: 0.55rem; font: 700 1rem/1.25 var(--font-sans); background: var(--color-brand); color: var(--color-on-brand); border: 2px solid var(--color-brand); transition: background-color 140ms ease, border-color 140ms ease; } .ds-btn-primary:hover { background: var(--color-brand-strong); border-color: var(--color-brand-strong); } .ds-btn-primary:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternative actions such as going back or asking for help.",
+      "html": "<button class=\"ds-btn-secondary\">No entiendo esto</button>",
+      "css": ".ds-btn-secondary { min-block-size: 3.15rem; padding: 0.75rem 1.35rem; border-radius: 0.55rem; font: 700 1rem/1.25 var(--font-sans); background: var(--color-paper); color: var(--color-ink); border: 2px solid var(--color-ink); transition: background-color 140ms ease, border-color 140ms ease; } .ds-btn-secondary:hover { background: var(--color-lavender); border-color: var(--color-brand-strong); } .ds-btn-secondary:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }"
+    },
+    {
+      "name": "Toolbar Toggle Group",
+      "kind": "nav",
+      "refersTo": "toolbar-toggle",
+      "description": "Pill toggles for language, voice speed and accessibility settings.",
+      "html": "<div class=\"ds-toggle-group\" role=\"group\" aria-label=\"Velocidad de voz\"><button class=\"ds-toggle\" aria-pressed=\"false\">0,8×</button><button class=\"ds-toggle\" aria-pressed=\"true\">1×</button><button class=\"ds-toggle\" aria-pressed=\"false\">1,25×</button></div>",
+      "css": ".ds-toggle-group { display: inline-flex; gap: 0.25rem; padding: 0.22rem; border: 1.5px solid var(--color-border); border-radius: 999px; background: var(--color-paper); } .ds-toggle { min-block-size: 2.75rem; min-inline-size: 3rem; padding: 0.35rem 0.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--color-ink); font: 700 0.88rem var(--font-sans); } .ds-toggle[aria-pressed=\"true\"] { background: var(--color-ink); color: var(--color-paper); } .ds-toggle:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }"
+    },
+    {
+      "name": "Reading Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "One screen, one task: the paper resting on the linen desk.",
+      "html": "<section class=\"ds-sheet\"><h1 class=\"ds-sheet-title\">Qué significa este mensaje</h1><p>Un paso por pantalla, en lenguaje simple.</p></section>",
+      "css": ".ds-sheet { max-width: 58rem; padding: 2rem 2.75rem; background: var(--color-paper); border: 1px solid var(--color-hairline); border-radius: 0.35rem; box-shadow: var(--sheet-shadow); color: var(--color-body); font: 400 1rem/1.55 var(--font-sans); } .ds-sheet-title { font: 700 2.15rem/1.16 var(--font-serif); letter-spacing: -0.015em; color: var(--color-ink); margin: 0 0 0.75rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Warm Linen Reading Desk",
+    "keyCharacteristics": [
+      "One sheet per screen, centred on a textured linen background.",
+      "A single violet accent reserved for primary actions and the brand mark.",
+      "Serif headlines for warmth, sans-serif body for reading.",
+      "Risk is always shown with colour, an icon and a word together, never colour alone.",
+      "A complete black/yellow high-contrast theme with shadows and textures removed."
+    ],
+    "rules": [
+      { "name": "The One Highlighter Rule", "body": "Violet marks only the next action or the brand. Never use it for decoration, body text or large fills.", "section": "colors" },
+      { "name": "The Never Colour Alone Rule", "body": "A risk level always pairs its colour with an icon and a written word.", "section": "colors" },
+      { "name": "The Replace, Don't Tint Rule", "body": "High contrast swaps the whole palette to black/yellow. It never just darkens the warm theme.", "section": "colors" },
+      { "name": "The Three-Step Root Rule", "body": "All sizes are in rem. The root is 18px, 20px or 22px, and the layout must reflow at 360px wide with no horizontal scroll at the largest step.", "section": "typography" }
+    ]
+  }
+}
