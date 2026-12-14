@@ -121,6 +121,17 @@ Resources:
       DefaultRouteSettings:
         ThrottlingBurstLimit: 10
         ThrottlingRateLimit: 5
+      # Per-route caps on the paid AI routes to bound denial-of-wallet on the public API
+      RouteSettings:
+        'POST /api/speak':
+          ThrottlingBurstLimit: 3
+          ThrottlingRateLimit: 1
+        'POST /api/analyze-document':
+          ThrottlingBurstLimit: 3
+          ThrottlingRateLimit: 1
+        'POST /api/explain-step':
+          ThrottlingBurstLimit: 5
+          ThrottlingRateLimit: 2
 
   ClaraApiFunction:
     Type: AWS::Serverless::Function
