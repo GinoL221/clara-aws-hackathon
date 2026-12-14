@@ -5,12 +5,14 @@
 
 ## System
 Clara is a public web app that helps people with little digital experience understand a suspicious message before they act.
-A Svelte single-page app (`frontend/`) is served from S3 through CloudFront; one Lambda behind an API Gateway HTTP API (`backend/`) reads photos with Textract or Amazon Bedrock, builds a step guide with Bedrock Nova Lite and reads text aloud with Polly.
+A Svelte single-page app (`frontend/`) is served from S3 through CloudFront; one Lambda behind an API Gateway HTTP API (`backend/`) attempts Textract first (denied by an organization SCP in this account), uses Amazon Bedrock Nova Lite multimodal as the live OCR fallback, builds a step guide with Bedrock Nova Lite and reads text aloud with Polly.
 Infrastructure is one SAM stack (`template.yaml`) in `us-east-2`. There are no accounts, no database and no authentication.
 Tests, synthetic fixtures, `design/` and `.impeccable/` do not ship.
 
 Deployment facts:
-- The API is reachable from the internet without authentication. CORS is limited to the CloudFront origin by the `CorsOrigin` parameter at deploy time; CORS does not stop direct calls.
+- The API is reachable from the internet without authentication. `CorsOrigin` defaults to `*` in the template; the live stack is locked to the CloudFront origin by parameter. Only one origin is supported and the initial deployment requires a second deploy to lock it: this is a known gap. CORS does not stop direct calls.
+- CloudFront has no CSP or HSTS ResponseHeadersPolicy configured.
+- Google Fonts loads from Google; visitors' IP addresses reach Google. This third-party disclosure is an accepted known risk.
 - Single tenant: every visitor is anonymous and equal. Nothing links two requests.
 - Account logging check (`PRODUCT.md` P-03, verified 14/12/2026 in `us-east-2`): Bedrock model-invocation logging is disabled, API Gateway stage access logging is disabled (`AccessLogSettings: null`), and the Lambda CloudWatch log group retains metadata-only structured events for 7 days. Checking the AWS Organizations `AISERVICES_OPT_OUT_POLICY` returned `AccessDeniedException` from the member account, so `RNF-28` remains enforced (the UI makes no AWS retention or deletion promises).
 
@@ -31,7 +33,7 @@ Deployment facts:
 - W1 Clara asks for, stores or prints personal data: a generated step that requests an identity number, card, password or code, or an output (PDF, copy) that carries it. Where: S1, S4. Why: `RNF-24`, `RNF-26`, `D-20`.
 - W2 Message content steers the guide: text written by P1 makes the model lower the risk, drop a warning, or recommend contacting the sender, paying or sharing data. Where: S1, S2. Why: A2.
 - W3 User content reaches persistent storage: image, OCR text, pasted text, questions or answers written to logs, `localStorage`, S3 or any database. Where: S1, S2, S3, S4, S5. Why: `RNF-10`, `RNF-11`, `D-19`.
-- W4 Model text is rendered as markup or with leaked formatting (HTML, markdown such as `**`). Where: S4. Why: `RNF-27`.
+- W4 Model text is rendered as markup or with leaked formatting (HTML, markdown such as `**`). Where: S1 and S2 for backend model-text cleaning; S4 renders text via Svelte interpolation, but does not clean markdown from pasted text. Why: `RNF-27`.
 - W5 Unauthenticated callers drive paid AI calls beyond the throttles or size limits. Where: S1, S2, S3, S5. Why: A3.
 - W6 The interface promises something about data handling that the code or the deployment does not do. Where: S4. Why: `RNF-25`, `RNF-28`, A4.
 
@@ -56,7 +58,7 @@ Deployment facts:
   - I4 OCR text sent to Bedrock is cut to 8,000 characters, and all cleaned model fields pass linear single-pass HTML tag stripping (`stripHtmlTags`) without regex backtracking. Enforced: `backend/src/awsClients.ts` `generateGuidePlanFromOcr`, `cleanModelText`.
 - sinks: Textract and Bedrock calls (cost, A3); the generated plan returned by the API (A1, A2). Note: in the result-first UI (`SignalsStage.svelte`), photo results show fixed guidance plus Clara's localized descriptions for `photoEvidence` without rendering OCR or raw model prose (`D-21`, `D-22`).
 
-### S2 Step help (`POST /api/explain-step`, backend endpoint only)
+### S2 Step help (`POST /api/explain-step`, public deployed backend endpoint unused by the UI)
 - paths: `backend/src/router.ts`, `backend/src/schemas.ts`, `backend/src/awsClients.ts`
 - reached by: P2 directly (the result-first browser UI uses local deterministic help in `SignalsStage.svelte` without calling this route, `D-21`)
 - input: `POST /api/explain-step` with `step`, `planTitle`, optional `question`, `language`

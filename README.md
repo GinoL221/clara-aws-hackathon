@@ -1,14 +1,14 @@
 # Clara — Entiende antes de actuar
 
-> *"Sacá una foto al mensaje o papel que no entendés: Clara detecta señales de estafa y te dice primero qué hacer, en voz alta y sin guardar tus datos."*
+> *"Saca una foto al mensaje o papel que no entiendes: Clara detecta señales de estafa y te dice primero qué hacer, en voz alta y sin guardar tus datos."*
 
-**Clara** es una aplicación web accesible que analiza mensajes, avisos y trámites complejos para detectar señales de posible estafa. Muestra primero el nivel de riesgo (`Peligro`, `Cuidado` o `Trámite habitual`) y qué hacer, con **lectura en voz alta** de la guía y **ayuda contextual local en lenguaje simple**.
+**Clara** es una aplicación web accesible que analiza mensajes, avisos y trámites complejos para detectar señales de posible estafa. Muestra primero el nivel de riesgo (`Peligro`, `Cuidado` o `Sin señales claras`) y qué hacer, con **lectura en voz alta** de la guía y **ayuda contextual local en lenguaje simple**.
 
 | | |
 |---|---|
 | **Hackathon** | Hackathon AWS desde Cero — diciembre 2026 |
 | **Reto** | **Impacto social** — construir una solución que beneficie a tu comunidad |
-| **Demo en línea** | <https://d1azp2zk5c2nay.cloudfront.net> *(la rama `docs/data-content-rules` con el flujo resultado-primero está lista en local, pendiente de despliegue)* |
+| **Demo en línea** | <https://d1azp2zk5c2nay.cloudfront.net> (`main` `1d9b386` desplegado) |
 | **Región AWS** | `us-east-2` (Ohio) |
 | **Especificación** | [`PRODUCT.md`](PRODUCT.md) · Plan de ejecución: [`plan.md`](plan.md) · Modelo de amenazas: [`THREAT-MODEL.md`](THREAT-MODEL.md) |
 
@@ -20,13 +20,33 @@ Turnos médicos, avisos de paquetes, boletas y SMS bancarios llegan escritos en 
 
 **Persona principal:** Rosa, 68 años, baja visión leve. Hoy depende de que su nieto le lea y complete las notificaciones. **Con Clara lo hace sola.**
 
+### Cómo se diferencia Clara
+
+| Alternativa | Enfoque actual | Diferencial de Clara |
+|---|---|---|
+| **Apps para mayores** (*Ask Silver, Shield Our Elders, SeniorShield.ai, ZoraSafe, Cordi*) | Requieren instalar app, usar WhatsApp o permisos móviles; algunas se enfocan en alertas reactivas. | Web **sin instalación ni cuenta**, lista para usar desde cualquier navegador. |
+| **Verificadores de ciberseguridad** (*Norton Genie, Bitdefender Scamio, Trend Micro ScamCheck, Malwarebytes Scam Guard*) | Chatbots o suites de antivirus sin accesibilidad WCAG estructural ni enfoque en avisos/boletas cotidianas. | Interfaz **WCAG 2.2 AA** resultado-primero, alto contraste, `A−/A+` y lectura con Polly. |
+| **Lectores visuales y portales cívicos** (*Seeing AI, Be My AI, GOV.UK*) | Leen texto o guían portales propios, pero no detectan fraude en mensajes reales ni arman un plan de acción ante estafas. | Revisión local del texto pegado y detección híbrida en fotos (reglas deterministas + Bedrock) **sin guardar datos personales ni exponer prosa libre del modelo**, con guía limpia para compartir. |
+
+### Limitaciones actuales y próximos pasos
+
+Varias capacidades de las herramientas comparadas quedan fuera del alcance actual de forma deliberada (para mantener cero instalación, cero cuentas y cero datos personales):
+
+- **Uso bajo demanda:** Clara no bloquea llamadas/SMS ni intercepta acciones en tiempo real a nivel sistema operativo.
+- **Sin entrada desde WhatsApp ni extensión:** la persona debe abrir la web para pegar el texto o subir la foto.
+- **El texto pegado se analiza solo con reglas locales:** detecta pedidos explícitos de dinero, códigos, claves, datos de tarjeta o control del dispositivo, pero no entiende el contexto. En una prueba con 20 mensajes nuevos, marcó como peligro 3 de 12 peligrosos y no alertó sobre ninguno de los 8 normales. Un resultado «Sin señales claras» no garantiza que el mensaje sea auténtico.
+- **Sin reputación viva de dominios/teléfonos:** usa reglas deterministas y Bedrock, sin consultar aún listas activas de phishing ni antigüedad de dominios.
+- **Vectores no cubiertos:** audio/llamadas, video (*deepfakes*), códigos QR dedicados, PDF multipágina, cámara en vivo y alertas automáticas a familiares.
+
+**Próximos pasos prioritarios:** sumar verificación en vivo del dominio base sanitizado (sin almacenar el mensaje) y un canal de entrada por WhatsApp que devuelva la guía accesible con audio.
+
 ## Qué hace
 
-1. **Pegá el texto, elegí una foto o probá un ejemplo ficticio.** El texto pegado se analiza en el dispositivo. Si elegís una foto, Clara la muestra y te pide tapar datos sensibles antes de confirmar su envío a AWS (Amazon Textract y Amazon Bedrock) para analizarla.
-2. **Leé primero el resultado.** Clara muestra el nivel de alerta (`Peligro`, `Cuidado` o `Trámite habitual`) y qué hacer ahora; si hay alertas, indica qué hacer si ya abriste el enlace, compartiste datos o pagaste, y en casos de **`Cuidado`** ofrece una pregunta opcional de catálogo cerrado (*"¿Esperabas este mensaje o aviso?"*) con 3 respuestas que ajustan los pasos en memoria. En ejemplos y texto pegado, las señales y el mensaje resaltado quedan aparte en `"Ver señales y mensaje"`; en fotos subidas, `"Ver señales encontradas"` muestra solo categorías deterministas y dominios señalados sin exponer OCR ni texto libre del modelo.
-3. **Guardá, copiá o compartí solo la guía.** El PDF, el portapapeles y el botón **"Compartir guía"** (cuando el navegador soporta Web Share) incluyen orientación fija de Clara, pasos concretos según las señales detectadas y dominios base sanitizados, sin la foto, el mensaje original, rutas/parámetros URL ni datos personales.
+1. **Pega el texto, elige una foto o prueba un ejemplo ficticio.** El texto pegado se analiza en el dispositivo. Puedes revisar hasta 4.000 caracteres por vez. Si te pasas del límite, Clara conserva el texto para que lo edites, indica cuántos caracteres sobran y no da un resultado parcial. Revisa los mensajes largos por partes. Si eliges una foto, Clara la muestra y te pide tapar datos sensibles antes de confirmar su envío a AWS. El código intenta primero Amazon Textract y usa Amazon Bedrock Nova Lite multimodal como respaldo. Una política de AWS Organizations (SCP) denegó la llamada directa a Textract con el rol de prueba; esa comprobación no identifica qué motor usó la Lambda en cada foto.
+2. **Lee primero el resultado.** Clara muestra el nivel de alerta (`Peligro`, `Cuidado` o `Sin señales claras`) y qué hacer ahora. «Sin señales claras» no confirma autenticidad: verifica por un canal oficial que ya conozcas, fuera del mensaje. Si hay alertas, indica qué hacer si ya abriste el enlace, compartiste datos o pagaste, y en casos de **`Cuidado`** ofrece una pregunta opcional de catálogo cerrado (*"¿Esperabas este mensaje o aviso?"*) con 3 respuestas que ajustan los pasos en memoria. En ejemplos y texto pegado, las señales y el mensaje resaltado quedan aparte en `"Ver señales y mensaje"`; en fotos subidas, `"Ver señales encontradas"` muestra solo categorías deterministas y dominios señalados sin exponer OCR ni texto libre del modelo.
+3. **Guarda, copia o comparte solo la guía.** El PDF, el portapapeles y el botón **"Compartir guía"** (cuando el navegador soporta Web Share) incluyen orientación fija de Clara, pasos concretos según las señales detectadas y dominios base sanitizados, sin la foto, el mensaje original, rutas/parámetros URL ni datos personales.
 
-La guía se puede **escuchar en voz alta** (Amazon Polly, con respaldo en la voz del navegador) a **0,8× / 1× / 1,25×** junto al botón de audio, en **español o inglés**. Para generar ese audio, Clara envía a Polly solo la orientación general fija, no el mensaje original. La ayuda contextual (`"No entiendo esto"`) funciona en el navegador sin enviar tu texto ni pedir una pregunta libre.
+La guía se puede **escuchar en voz alta** (Amazon Polly, con respaldo en la voz del navegador) a **0,8× / 1× / 1,25×** junto al botón de audio, en **español o inglés**. Para generar ese audio, Clara envía a Polly solo la orientación general fija, no el mensaje original. La ayuda contextual (`"No entiendo esto"`) es un desplegable local, sin Bedrock ni pregunta libre. El pie incluye «Cómo usar Clara», un resumen de privacidad y «Volver arriba».
 
 ### Casos de uso
 
@@ -69,26 +89,26 @@ flowchart LR
     end
 
     subgraph AI["Servicios de IA"]
-        TX["Amazon Textract<br/>OCR de la foto"]
+        TX["Amazon Textract<br/>primer intento de OCR"]
         BR["Amazon Bedrock<br/>Nova Lite · análisis, respaldo OCR<br/>y endpoint /api/explain-step"]
         PO["Amazon Polly<br/>voz Lupe / Joanna<br/>SSML prosody rate"]
     end
 
     subgraph Ops["Operación"]
         CW["Amazon CloudWatch<br/>logs sin PII · alarma de errores"]
-        BU["AWS Budgets<br/>tope USD 10"]
+        BU["AWS Budgets<br/>alerta USD 10 · configuración manual"]
     end
 
     User -->|"GET estáticos"| CF --> S3
     User -->|"GET /api/health<br/>POST /api/*"| APIGW --> L
-    L -->|"/api/analyze-document"| TX
-    L -->|"menos de 20 palabras o error"| BR
+    L -.->|"primer intento de OCR"| TX
+    L -->|"error o menos de 20 palabras · OCR de respaldo"| BR
     L -->|"/api/analyze-document<br/>/api/explain-step (API)"| BR
     L -->|"/api/speak"| PO
     L -.-> CW
 ```
 
-**Flujo de análisis de una foto:** el navegador reduce la imagen y pide confirmación antes de subirla → Lambda intenta leerla con **Textract**; si Textract falla o devuelve menos de 20 palabras, la envía a **Bedrock Nova Lite multimodal** → las reglas deterministas (`scamRules.ts`, validadas con casos sintéticos sin PII inspirados en tipologías públicas de INCIBE/OSI, FTC, NCSC y BCRA/UFECI) y Bedrock producen un `GuidePlan` validado con Zod (solo pasos `info`, texto plano sanitizado) → el frontend muestra el resultado primero con orientación segura.
+**Flujo de análisis de una foto:** el navegador reduce la imagen y pide confirmación antes de subirla → Lambda intenta primero **Textract** (`DetectDocumentText`); ante error o menos de 20 palabras usa **Bedrock Nova Lite multimodal** para el OCR → las reglas deterministas (`scamRules.ts`, incluidas señales como `IMPERSONATION_OR_LURE`) establecen un piso de riesgo y el análisis estructurado de Bedrock puede elevarlo → se valida el `GuidePlan` con Zod → la interfaz muestra primero el resultado, evidencia determinista `photoEvidence` y orientación fija, no la prosa del modelo. Las reglas usan casos sintéticos sin PII inspirados en INCIBE/OSI, FTC, NCSC y BCRA/UFECI. El flujo tiene dos pantallas: Inicio → Resultado.
 
 ### Servicios de AWS utilizados
 
@@ -98,12 +118,12 @@ flowchart LR
 | **Amazon CloudFront** (OAC) | URL pública HTTPS, caché y fallback SPA (`403`/`404` → `index.html`). |
 | **Amazon API Gateway** (HTTP API) | 4 rutas (`GET /api/health`, `POST /api/analyze-document`, `POST /api/explain-step`, `POST /api/speak`) con CORS limitado al dominio de CloudFront y throttling por ruta (`1 req/s` ráfaga `3` en análisis/voz; `2 req/s` ráfaga `5` en explicación). |
 | **AWS Lambda** | Una función Node.js 20 en TypeScript que valida entradas, orquesta los servicios de IA y aplica las reglas antiestafa. |
-| **Amazon Textract** | OCR del texto de la foto (`DetectDocumentText`). |
-| **Amazon Bedrock** (`amazon.nova-lite-v1:0`) | Clasifica el mensaje y actúa como OCR multimodal de respaldo; además atiende `POST /api/explain-step` en la API. |
+| **Amazon Textract** | Primer intento de OCR (`DetectDocumentText`). La prueba directa con el rol de prueba recibió `AccessDeniedException` por una SCP de la organización. |
+| **Amazon Bedrock** (`amazon.nova-lite-v1:0`) | OCR multimodal de respaldo y análisis estructurado que puede elevar el piso de riesgo determinista; atiende también `POST /api/explain-step`, desplegado pero sin uso en la interfaz. |
 | **Amazon Polly** (standard) | Lectura en voz alta con `Lupe` (es-US) y `Joanna` (en-US), velocidad con SSML `<prosody rate>`. |
 | **Amazon CloudWatch** | Logs estructurados **sin contenido del documento**, retención de 7 días y alarma de errores de Lambda. |
-| **AWS SAM / CloudFormation** | Toda la infraestructura como código en [`template.yaml`](template.yaml). |
-| **AWS Budgets** | Presupuesto con alerta para no superar USD 10. |
+| **AWS SAM / CloudFormation** | Infraestructura de la aplicación en [`template.yaml`](template.yaml); no configura Budgets. |
+| **AWS Budgets** | Presupuesto de USD 10 con alerta, configurado manualmente; no es un tope de gasto. |
 
 ## Accesibilidad
 
@@ -112,18 +132,20 @@ Clara se diseñó para **WCAG 2.2 AA** desde el primer día:
 - **Alto contraste** negro/amarillo persistente y **3 tamaños de letra** (`A−` / `A+`) que no generan scroll horizontal a 360 px.
 - **Objetivos táctiles ≥ 48 px**, navegación **100% con teclado**, foco visible y foco automático en el título de cada pantalla.
 - Anuncios con `aria-live` para lectores de pantalla y foco en el título al pasar de la entrada al resultado.
-- Voz con velocidad ajustable y respaldo silencioso en la Web Speech API si Polly o la red fallan.
-- **Lighthouse Accessibility 100** y **0 violaciones de axe-core** en Chromium, Firefox y WebKit, en ambos temas.
+- Voz con velocidad ajustable; si Polly o la red fallan, aparece un aviso visible y se selecciona una voz natural del navegador (`selectBestBrowserVoice`, pitch 1).
+- **Lighthouse Accessibility 100** se midió antes del rediseño, no en la interfaz actual. La evidencia actual es **0 violaciones axe-core WCAG 2.2 AA** mediante Playwright en Chromium y Firefox.
 
 ## Privacidad: cero datos personales
 
-- **No hay base de datos.** Los documentos se procesan en memoria y no se guardan en ningún servicio.
-- Los **logs de CloudWatch** registran solo métricas (ruta, duración, tamaños, códigos de error), nunca el texto ni la imagen.
+- **No hay base de datos.** La aplicación procesa los documentos en memoria; no promete plazos de retención o eliminación de los servicios AWS.
+- Los **logs de CloudWatch** registran solo `event`, `route`, `statusCode`, `durationMs` y `errorCode`, nunca el texto ni la imagen.
 - En el navegador solo se guardan **preferencias de accesibilidad** (idioma, contraste, tamaño de letra, velocidad de voz). Por eso se descartó "retomar progreso": hubiera dejado el contenido del documento en equipos compartidos ([D-19](PRODUCT.md#12-registro-de-decisiones)).
 - Todos los documentos de prueba y casos de ejemplo son **sintéticos y ficticios**.
 - El repositorio no contiene secretos ni credenciales (verificado con `gitleaks`).
 
 ## Calidad y pruebas
+
+Última verificación: backend **43/43**, frontend **56/56**, E2E **18/18 Chromium + Firefox en la demo** (sin pruebas Live AWS), y **9/9 WebKit solo local en Docker**, no Safari real. `npm audit`: 0 vulnerabilidades; `gitleaks`: 39 commits, 0 filtraciones.
 
 | Capa | Herramienta | Qué cubre |
 |---|---|---|
@@ -144,7 +166,7 @@ npm run test:e2e -- --project=webkit
 PLAYWRIGHT_BASE_URL=https://d1azp2zk5c2nay.cloudfront.net npm run test:e2e
 ```
 
-Si WebKit no arranca en tu distribución Linux por dependencias del sistema, podés correr las pruebas locales con la imagen oficial. Desde `frontend/`, con Vite escuchando en `127.0.0.1:4178` (por ejemplo, `npm run dev -- --host 127.0.0.1 --port 4178`):
+Si WebKit no arranca en tu distribución Linux por dependencias del sistema, puedes correr las pruebas locales con la imagen oficial. Desde `frontend/`, con Vite escuchando en `127.0.0.1:4178` (por ejemplo, `npm run dev -- --host 127.0.0.1 --port 4178`):
 
 ```bash
 PW_VERSION=$(node -p 'require("@playwright/test/package.json").version')
@@ -176,14 +198,14 @@ sam deploy --guided --stack-name clara-stack --region us-east-2 \
   --capabilities CAPABILITY_IAM
 ```
 
-Tomá los outputs `ApiUrl`, `CloudFrontUrl`, `CloudFrontDistributionId` y `FrontendBucketName`:
+Toma los outputs `ApiUrl`, `CloudFrontUrl`, `CloudFrontDistributionId` y `FrontendBucketName`:
 
 ```bash
 aws cloudformation describe-stacks --stack-name clara-stack --region us-east-2 \
   --query "Stacks[0].Outputs" --output table
 ```
 
-Después bloqueá CORS al dominio de CloudFront:
+El parámetro `CorsOrigin` de la plantilla tiene `*` por defecto: el despliegue inicial requiere dos pasos y acepta un solo origen, una brecha conocida. La pila activa lo limita al origen de CloudFront; CORS no impide llamadas directas. Después limita CORS al dominio de CloudFront:
 
 ```bash
 sam deploy --stack-name clara-stack --region us-east-2 --capabilities CAPABILITY_IAM \
@@ -200,6 +222,8 @@ VITE_API_URL=<ApiUrl> npm run build
 aws s3 sync dist/ s3://<FrontendBucketName> --delete
 aws cloudfront create-invalidation --distribution-id <CloudFrontDistributionId> --paths "/*"
 ```
+
+`GET /api/health` responde `{"status":"ok","service":"clara-api"}`.
 
 ### Desarrollo local
 

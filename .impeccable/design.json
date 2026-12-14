@@ -13,7 +13,10 @@
       "body": { "role": "neutral", "displayName": "Body Umber" },
       "stone": { "role": "neutral", "displayName": "Stone Grey" },
       "border": { "role": "neutral", "displayName": "Warm Border" },
+      "divider-lavender": { "role": "neutral", "displayName": "Lavender Divider", "value": "#ddd3f5" },
       "risk-high": { "role": "signal", "displayName": "Crimson Alert" },
+      "risk-high-ink": { "role": "signal", "displayName": "Crimson Ink", "value": "#991b1b" },
+      "risk-high-mark": { "role": "signal", "displayName": "Crimson Mark", "value": "#fee2e2" },
       "risk-medium": { "role": "signal", "displayName": "Amber Caution" },
       "risk-low": { "role": "signal", "displayName": "Petrol Safe" },
       "hc-accent": { "role": "high-contrast", "displayName": "Signal Yellow" }
@@ -25,15 +28,13 @@
     },
     "shadows": [
       { "name": "sheet", "value": "0 1px 0 #e7e0d2, 0 18px 40px -20px rgba(80, 60, 30, 0.35)", "purpose": "Main reading sheet resting on the linen desk." },
-      { "name": "card", "value": "0 8px 18px -14px rgba(80, 60, 30, 0.4)", "purpose": "Cards on the sheet." },
-      { "name": "slip", "value": "0 10px 24px -18px rgba(60, 40, 20, 0.5)", "purpose": "Margin notes and slips." }
+      { "name": "card", "value": "0 8px 18px -14px rgba(80, 60, 30, 0.4)", "purpose": "Cards on the sheet." }
     ],
     "motion": [
       { "name": "state-change", "value": "140ms ease", "purpose": "Colour and border transitions on buttons and toggles; disabled under prefers-reduced-motion." }
     ],
     "breakpoints": [
-      { "name": "narrow", "value": "640px" },
-      { "name": "desk", "value": "1024px" }
+      { "name": "narrow", "value": "640px" }
     ]
   },
   "components": [
@@ -49,8 +50,8 @@
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Alternative actions such as going back or asking for help.",
-      "html": "<button class=\"ds-btn-secondary\">No entiendo esto</button>",
+      "description": "Alternative actions such as going back; local help is a summary disclosure, not a button.",
+      "html": "<button class=\"ds-btn-secondary\">Volver al inicio</button>",
       "css": ".ds-btn-secondary { min-block-size: 3.15rem; padding: 0.75rem 1.35rem; border-radius: 0.55rem; font: 700 1rem/1.25 var(--font-sans); background: var(--color-paper); color: var(--color-ink); border: 2px solid var(--color-ink); transition: background-color 140ms ease, border-color 140ms ease; } .ds-btn-secondary:hover { background: var(--color-lavender); border-color: var(--color-brand-strong); } .ds-btn-secondary:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }"
     },
     {

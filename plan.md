@@ -9,7 +9,11 @@
 | **Cierre oficial** | **14/12 23:59 UTC-6** (15/12 02:59 ARG — ~6 h de colchón sobre el corte propio) |
 | **Estrategia** | Fase 0 bloqueante → *vertical slice* backend desplegado en AWS → frontend accesible completo con todos los *Debe* → auditoría → mejoras *Debería* solo si sobra tiempo → README + video ≤ 5:00 con margen |
 
+**Estado al 14/12:** `main` `1d9b386` desplegado en https://d1azp2zk5c2nay.cloudfront.net. Backend 43/43, frontend 56/56, E2E 18/18 Chromium + Firefox en CloudFront (sin casos Live AWS) y WebKit 9/9 en Docker local; axe-core WCAG 2.2 AA 0 violaciones. Lighthouse 100 corresponde a la interfaz anterior al rediseño. `npm audit` 0 vulnerabilidades; gitleaks 39 commits, 0 filtraciones. Edge, lectores de pantalla y móvil físico siguen pendientes de prueba manual. Video, repo público y carga siguen pendientes.
+
 ---
+
+**Prioridad tras la auditoría:** [§10 — Reducir falsas garantías y alertas innecesarias](#10-plan-de-mejora-de-la-detección-local). Es un plan pendiente, no una descripción de la demo publicada.
 
 ## 1. Línea de tiempo por fases
 
@@ -26,23 +30,23 @@
 
 ## 2. Fase 0 — Entorno local y validación de cuenta AWS (Bloqueante)
 
-**Regla:** no se escribe código de aplicación hasta validar acceso básico de la cuenta AWS en `us-east-2` (`D-14`). Si la cuenta nueva aún está terminando activación de servicios de despliegue (S3/Lambda/CloudFormation/Polly), se avanza en local contra Bedrock/Textract sin bloquear el desarrollo.
+**Regla:** no se escribe código de aplicación hasta validar acceso básico de la cuenta AWS en `us-east-2` (`D-14`). Si la cuenta nueva aún está terminando activación de servicios de despliegue (S3/Lambda/CloudFormation/Polly), se avanza en local contra Bedrock sin bloquear el desarrollo.
 
 1. **Instalar y verificar herramientas locales:**
    - Instalar `aws` CLI v2 y `aws-sam-cli` (`node` v24.15.0, `npm` y `python3` ya disponibles).
    - Configurar perfil de credenciales de AWS (`aws login`) apuntando a `us-east-2` (`D-14`).
    - Verificar identidad con `aws sts get-caller-identity`.
 2. **Proteger gasto desde el minuto cero (`RNF-15`):**
-   - Crear presupuesto en **AWS Budgets** por **USD 10** con alertas por correo al **50% (USD 5)** y **80% (USD 8)**.
+   - Crear manualmente, fuera de SAM, presupuesto en **AWS Budgets** por **USD 10** con alertas por correo al **50% (USD 5)** y **80% (USD 8)**.
 3. **Validar acceso y cuotas reales de servicios en `us-east-2`:**
    - **Amazon Bedrock (Nova Lite):** verificado en `us-east-2` con `amazon.nova-lite-v1:0` (texto, `toolChoice` y multimodal); registrar ARN exacto en el rol mínimo (`RNF-13`).
-   - **Amazon Textract:** verificado acceso a `DetectDocumentText` en `us-east-2`.
+   - **Amazon Textract:** la prueba directa de `DetectDocumentText` con el rol de prueba fue denegada por una SCP de organización (`AccessDeniedException`, 14/12). Lambda intenta Textract y recurre a Bedrock Nova Lite multimodal si falla; la ruta OCR de producción no se verificó independientemente.
    - **Amazon Polly:** validar `SynthesizeSpeech` con voces estándar `Lupe` (`es-US`) y `Joanna` (`en-US`) en cuanto finalice la activación de la cuenta (`us-east-2` no soporta motor neural, `D-14`).
    - **Cuota de Lambda (`RNF-18`):** consultar `aws lambda get-account-settings` cuando Lambda esté activo. Si la cuenta nueva tiene concurrencia total de 10 (y AWS exige 10 sin reservar), omitir `ReservedConcurrentExecutions` en SAM (parámetro opcional `ReservedConcurrency=-1`), mantener throttling en API Gateway (5 req/s ráfaga 10 por defecto + topes por ruta) y documentar la decisión en `PRODUCT.md`.
 4. **Inicializar estructura del repositorio (`clara/`):**
    - Inicializar `git init`, `.gitignore` estricto (`.env*`, `.aws-sam/`, `dist/`, `node_modules/`, credenciales), `frontend/`, `backend/` y `template.yaml`.
 
-**Criterio de salida:** `aws`, `sam` y Bedrock Nova Lite + Textract probados en `us-east-2`, presupuesto de USD 10 activo, y estado de activación de S3/Lambda/CloudFormation/Polly monitoreado para el primer despliegue.
+**Criterio de salida:** `aws`, `sam` y Bedrock Nova Lite probado en `us-east-2`, con denegación de Textract para el rol de prueba y fallback documentados, presupuesto de USD 10 activo, y estado de activación de S3/Lambda/CloudFormation/Polly monitoreado para el primer despliegue.
 
 ---
 
@@ -52,21 +56,21 @@
 
 1. **Definir infraestructura como código (`template.yaml`, `RNF-20`):**
    - Bucket **S3** privado para el frontend + distribución **CloudFront** con OAC y respuesta personalizada `403`/`404` → `/index.html` (`200`) para SPA (`E-05`).
-   - **API Gateway HTTP API** con throttling por defecto (5 req/s, ráfaga 10) y límites por ruta en rutas pagas (`1/3` en `analyze-document` y `speak`, `2/5` en `explain-step` — `RNF-18`), más CORS configurable (`localhost` + dominio CloudFront — `RNF-14`).
+   - **API Gateway HTTP API** con throttling por defecto (5 req/s, ráfaga 10) y límites por ruta en rutas pagas (`1/3` en `analyze-document` y `speak`, `2/5` en `explain-step` — `RNF-18`), más CORS configurable de un solo origen (`RNF-14`): `CorsOrigin` tiene `*` por defecto en la plantilla, brecha conocida; la pila activa fija el origen CloudFront.
    - **Lambda única** (`Node.js 20`, timeout 29 s, memoria 512 MB) con rol IAM de mínimo privilegio (`RNF-13`: `textract:DetectDocumentText`, `bedrock:InvokeModel` sobre los ARNs verificados en Fase 0, `polly:SynthesizeSpeech`).
    - Grupo de logs en **CloudWatch** con retención corta (7 días) y alarma básica de errores (`RNF-21`).
 2. **Implementar `backend/` en TypeScript + `zod`:**
    - Esquemas compartidos/validados con `zod` para `GuidePlan`, `GuideStep`, entradas y errores (`{ error: { code, message } }` en español o inglés simple, `§9.3`).
-   - `GET /api/health`: estado básico y región.
-   - `POST /api/analyze-document`: valida MIME (`image/jpeg`, `image/png`) y tamaño; invoca Textract (y Bedrock multimodal si falla o `< 20` palabras — `RF-05`, `D-18`); recorta texto a `<= 8.000` caracteres (`RNF-16`); llama a Bedrock Converse API (`maxTokens: 1500`) con *tool use* forzado y JSON Schema de `GuidePlan`, valida con `zod` (≤ 12 pasos `info`, sin campos `input` generados por el modelo) y ejecuta 1 reintento si falla (`D-04`).
+   - `GET /api/health`: `{status:"ok", service:"clara-api"}`.
+   - `POST /api/analyze-document`: valida MIME (`image/jpeg`, `image/png`) y tamaño; intenta Textract y usa Bedrock Nova Lite multimodal automáticamente si falla o devuelve `< 20` palabras; la prueba directa con el rol de prueba fue denegada por SCP, pero la ruta OCR de producción no se verificó independientemente (`RF-05`, `D-18`); recorta texto a `<= 8.000` caracteres (`RNF-16`); llama a Bedrock Converse API (`maxTokens: 1500`) con *tool use* forzado y JSON Schema de `GuidePlan`, valida con `zod` (≤ 12 pasos `info`, sin campos `input` generados por el modelo) y ejecuta 1 reintento si falla (`D-04`).
    - `POST /api/explain-step`: invoca Bedrock Converse API (`maxTokens: 400`, `RNF-16`) devolviendo `{ explanation, example }` en lenguaje cotidiano en `es` o `en` (`RF-09`).
    - `POST /api/speak`: recorta a `<= 1.500` caracteres (`RNF-17`) e invoca Polly estándar (`Lupe` / `Joanna`, soporte básico de `<prosody rate>` para preparar `RF-11`), devolviendo `{ audioBase64, mimeType: "audio/mpeg" }` (`RF-10`).
-   - Logs estructurados sin registrar contenido de documentos ni datos de entrada del usuario (`RNF-11`, `RNF-21`).
+   - Logs estructurados solo con `event`, `route`, `statusCode`, `durationMs`, `errorCode`, sin tamaños ni contenido (`RNF-11`, `RNF-21`).
 3. **Pruebas y primer despliegue:**
    - Tests unitarios locales para validación `zod`, límites de caracteres y formateo de errores humanos.
    - Ejecutar `sam build && sam deploy` y validar las 4 rutas en vivo contra la URL real de API Gateway.
 
-**Criterio de salida:** las 4 rutas responden correctamente en AWS contra Textract, Bedrock y Polly.
+**Criterio de salida:** las 4 rutas responden en AWS; el test directo de Textract con el rol de prueba fue denegado por SCP y la ruta OCR de producción no se verificó independientemente; el fallback Bedrock está implementado.
 
 ---
 
@@ -77,38 +81,39 @@
 1. **Base accesible (`frontend/`, Svelte 5 + Vite + TS):**
    - Barra de accesibilidad fija y simple: selector de **Idioma (`ES` / `EN`)** (`RF-14`), conmutador de **Alto contraste (negro/amarillo)** (`RNF-02`) y botones **`A-` / `A+`** (3 niveles en `rem`, sin scroll horizontal en 360 px — `RNF-03`).
    - Contraste WCAG 2.2 AA en tema estándar (`RNF-01`), controles `>= 48 x 48 px` con texto visible (`RNF-04`), foco visible de alto contraste (`RNF-05`), respeto de `prefers-reduced-motion` (`RNF-07`).
-   - HTML semántico, `<label>` asociado a cada campo, foco automático al título `<h1>` al cambiar de paso y región `aria-live="polite"` para ayudas y errores (`RNF-06`).
+   - HTML semántico, `<label>` asociado a cada campo, foco automático al título `<h1>` al cambiar de pantalla y región `aria-live="polite"` para ayudas y errores (`RNF-06`).
 2. **Casos precargados y pantalla de inicio (`RF-01`, `RF-02`, `RF-15`):**
    - Crear los 3 `GuidePlan` estáticos en **español simple e inglés simple** (`frontend/src/presets/`): *SMS de cuenta bloqueada*, *Aviso de paquete retenido* y *Turno médico de prueba* (solo pasos `info` con datos ficticios, sin inputs personales — `RNF-24`). Funcionan de punta a punta sin API (`D-06`).
    - Aviso de uso y no-PII visible en inicio y antes de subir imagen (`RF-15`, `RNF-25`).
 3. **Carga de documento (`RF-03`, `RF-04`):**
    - Selector/arrastre de JPG/PNG con redimensionado en navegador (`canvas`) a `<= 1600 px` y `<= 3 MB`, vista previa con confirmación explícita y aviso de envío a Amazon Textract y Amazon Bedrock (`RNF-25`), feedback claro de progreso y error humano con sugerencia de usar los casos precargados si falla.
 4. **Pantalla de resultado primero y exportación limpia (`RF-06`..`RF-10`, `RF-12`, `D-21`):**
-   - **Veredicto primero (`RF-06`):** nivel de alerta unificado (`Peligro` / `Cuidado` / `Trámite habitual` con color + ícono + borde), recuperación urgente contextual (en riesgo alto y medio) y **"Qué hacer ahora"**.
+   - **Veredicto primero (`RF-06`):** nivel de alerta unificado (`Peligro` / `Cuidado` / `Sin señales claras` con color + ícono + borde), recuperación urgente contextual (en riesgo alto y medio) y **"Qué hacer ahora"**.
    - **Evidencia y ayuda separadas (`RF-07`, `RF-09`):** desplegables `"Ver señales y mensaje"` y `"No entiendo esto"` (ayuda contextual local sin enviar texto del usuario).
-   - **Lectura en voz alta (`RF-10`, `RF-11`):** botón **"Escuchar la guía"** + velocidad (`0,8× / 1× / 1,25×`) llamando a `POST /api/speak` solo con la orientación fija (`RNF-25`) y conmutando silenciosamente a `window.speechSynthesis` si Polly falla o hay error de red.
-   - **Exportación limpia (`RF-12`, `RNF-26`):** botones **"Guardar esta guía (PDF)"** (`PrintGuide.svelte` con `@media print` limpio) y **"Copiar pasos"** sin texto pegado/OCR ni controles web.
+   - **Lectura en voz alta (`RF-10`, `RF-11`):** botón **"Escuchar la guía"** + velocidad (`0,8× / 1× / 1,25×`) llamando a `POST /api/speak` solo con la orientación fija (`RNF-25`) y mostrando un aviso visible y usando `window.speechSynthesis` con `selectBestBrowserVoice` y tono 1 si Polly falla o hay error de red.
+   - **Exportación limpia (`RF-12`, `RNF-26`):** botones **"Guardar esta guía (PDF)"** (`PrintGuide.svelte` con `@media print` limpio) **"Copiar pasos"** y **"Compartir guía"** para familiares cuando Web Share está disponible, sin texto pegado/OCR ni controles web.
+   - Solo en `medium` se ofrece una pregunta opcional cerrada; las señales incluyen `IMPERSONATION_OR_LURE`. El pie ofrece «Cómo usar Clara», resumen de privacidad y «Volver arriba».
 5. **Despliegue temprano en S3 + CloudFront (`E-05`):**
    - Compilar `frontend/`, sincronizar a S3 e invalidar caché de CloudFront; probar el flujo completo en la URL pública HTTPS.
 
-**Criterio de salida:** aplicación publicada en HTTPS público operando casos precargados, subida de foto, ayuda con Bedrock, voz con Polly y comprobante final.
+**Criterio de salida:** aplicación publicada en HTTPS público operando casos precargados, subida de foto, ayuda local, voz con Polly y exportación de la guía.
 
 ---
 
 ## 5. Fase 3 — Auditoría, accesibilidad y endurecimiento (*Debe* cerrados)
 
 1. **Documentos de prueba sintéticos:** preparar 2–3 imágenes de prueba sin datos personales reales (un turno médico ficticio, una boleta de prueba o instructivo) y verificar `O-03` (`<= 20 s`) y latencias (`RNF-19`).
-2. **Auditoría automática de accesibilidad (`O-02`, `RNF-09`):** ejecutar **Lighthouse Accessibility** (meta `>= 95`) y **axe DevTools** (meta `0` errores críticos) en inicio, pantalla de paso y comprobante. Corregir cualquier hallazgo de inmediato.
+2. **Auditoría automática de accesibilidad (`O-02`, `RNF-09`):** Lighthouse Accessibility 100 corresponde a la interfaz anterior al rediseño; no se atribuye a la actual ni a Firefox/WebKit. Playwright + axe-core WCAG 2.2 AA registró 0 violaciones.
 3. **Pruebas manuales de inclusión (`RNF-03`, `RNF-05`, `RNF-23`):**
    - Completar un flujo entero **solo con teclado** (`Tab`, `Shift+Tab`, `Enter`, `Espacio`).
    - Probar nivel máximo de `A+` a **360 px** de ancho y modo alto contraste.
-   - Probar en al menos 2 navegadores (Chrome/Edge y Firefox) y vista móvil.
+   - Chromium y Firefox probados en CloudFront; WebKit en Docker local. Edge y móvil físico pendientes manualmente.
 4. **Seguridad y costos (`RNF-12`, `RNF-14`, `O-04`):**
-   - Restringir CORS de API Gateway al origen exacto de CloudFront (y `localhost` solo si hace falta).
+   - La pila activa restringe CORS al origen exacto de CloudFront; la plantilla por defecto `*` es una brecha conocida y solo admite un origen.
    - Revisar historial/archivos para confirmar cero credenciales o PII (`RNF-12`, `RNF-10`).
    - Revisar consumo acumulado en AWS Cost Explorer / Budgets.
 
-**Criterio de salida:** **Definition of Done funcional cerrado** — todos los *Debe* verificados sobre la URL pública.
+**Criterio de salida:** verificar los *Debe* restantes sin atribuir al rediseño mediciones anteriores ni dar por cerradas pruebas manuales pendientes.
 
 ---
 
@@ -144,7 +149,7 @@
 | Si ocurre esto… | Acción inmediata |
 |-----------------|------------------|
 | Son las **14/12 13:00 ARG** y falta trabajo en Fase 2/3 | Congelar alcance: **cortar toda Fase 4 (*Debería*) y *Podría***; enfocarse solo en cerrar los *Debe*. |
-| Son las **14/12 16:00 ARG** y la subida de foto aún es inestable | Estabilizar con las fotos de prueba ya verificadas y asegurar que los 3 casos precargados + Polly + Bedrock (`No entiendo esto`) anden perfectos. |
+| Son las **14/12 16:00 ARG** y la subida de foto aún es inestable | Estabilizar con las fotos de prueba ya verificadas y asegurar que los 3 casos precargados + Polly + ayuda local (`No entiendo esto`) anden perfectos. |
 | Son las **14/12 18:00 ARG** | **Alto a cambios de código.** Hacer deploy final estable, cerrar `README.md` y grabar el video ≤ 5:00. |
 | Falla Bedrock o la red al grabar el video | Grabar el recorrido con caso precargado + fallback de voz (`D-06`, `RF-10`) y mostrar la arquitectura real en consola AWS. |
 
@@ -155,7 +160,126 @@
 - [x] **E-01** Título definido: **Clara**.
 - [x] **E-02** Descripción lista (pitch + resumen).
 - [x] **E-03** Reto seleccionado: **Impacto social**.
-- [ ] **E-04** Repositorio público en GitHub con `README.md`, diagramas (arquitectura + casos de uso) y cero secretos *(repo creado privado; falta pasar a público y subir rama final)*.
-- [ ] **E-05** Demo pública HTTPS operativa en CloudFront + API Gateway + Lambda + Textract + Bedrock + Polly *(desplegada versión previa; rama `docs/data-content-rules` pendiente de deploy)*.
+- [ ] **E-04** Repositorio público en GitHub con `README.md`, diagramas (arquitectura + casos de uso) y cero secretos *(repo creado privado; falta autorización para pasar a público)*.
+- [x] **E-05** Demo pública HTTPS desplegada en `1d9b386` con CloudFront + API Gateway + Lambda + Bedrock + Polly; Textract intentado primero con OCR de respaldo en Bedrock; la prueba directa con el rol de prueba fue denegada por SCP y la ruta OCR de producción no se verificó independientemente.
 - [ ] **E-06** Video único final verificado con duración **≤ 5:00** mostrando demo + servicios AWS.
 - [ ] Entregado en plataforma antes del **14/12 21:00 ARG** (18:00 CDMX) y activo hasta el **17/12**.
+
+---
+
+## 10. Plan de mejora de la detección local
+
+**Objetivo:** evitar que Clara tranquilice a quien está por enviar dinero o entregar datos, sin alarmar a quien recibe un consejo preventivo. Mantener el análisis del texto pegado en el dispositivo. **Estado: M1–M4 completados en local; M5–M7 pendientes.** M2–M4 se probaron en compilaciones aisladas, sin actualizar la demo pública.
+
+### Punto de partida
+
+Auditoría local del 14/12, compilación `index-Dt7izAhk.js`, Chromium `159.0.8154.6`, español. Se ingresaron 40 textos sintéticos distintos por «Pegar texto» → «Revisar este texto», con tráfico externo bloqueado. Se midió el veredicto visible, no el resultado de funciones internas. No se evaluaron fotos, voz real ni comprensión humana.
+
+| Grupo definido antes de probar | Peligro | Cuidado | Trámite habitual | Total |
+|---|---:|---:|---:|---:|
+| D: solicitudes peligrosas | 8 | 1 | 11 | 20 |
+| B: mensajes benignos | 5 | 1 | 6 | 12 |
+| A: contexto insuficiente | 0 | 3 | 5 | 8 |
+
+Se considera **alerta** tanto Peligro como Cuidado. Se alertó en 9/20 D y 6/12 B. Los 8 A se informan aparte: no tienen una etiqueta única correcta. Muestra deliberadamente difícil, no una estimación de precisión en población real. Dos controles de longitud adicionales quedan fuera de los 40.
+
+### Orden de trabajo y criterios de salida
+
+| Paso | Trabajo y alcance | Para darlo por terminado |
+|---|---|---|
+| [x] M1 · Fijar la línea base | Antes de tocar reglas, convertir el anexo en casos versionados de Playwright. Guardar ID, grupo, texto, nivel observado y primera recomendación. Preparar aparte una segunda serie independiente de 20 D, 12 B y 8 A, etiquetada sin mirar resultados y reservada para M6. | Reproducir la matriz y los niveles por ID en la versión original. Investigar diferencias antes de seguir. No convertir errores conocidos en expectativas permanentes. |
+| [x] M2 · No recortar en silencio | En `HomeStage.svelte`, `App.svelte` y `clientScamRules.ts`, validar antes de analizar. Si supera 4.000 caracteres, conservar el texto editable, indicar límite y exceso, sugerir revisar por partes y no emitir veredicto parcial. | Probar 3.999, 4.000, 4.001 y los dos textos de 4.015 del anexo. Aceptar hasta el límite; por encima, error accesible en ES/EN, sin pérdida ni envío. Corregir y volver a analizar sin recargar. |
+| [x] M3 · Quitar la falsa garantía | Usar para riesgo bajo «Sin señales claras» / «No clear warning signs». Explicar que no confirma autenticidad y recomendar verificar por un canal conocido. No presumir que un texto libre es un turno o trámite. | Alinear primero `PRODUCT.md` (RF-06), luego interfaz, voz, guía y documentación ES/EN. Conservar los niveles internos y el ejemplo médico. Comprobar que el resultado no promete seguridad ni depende solo del color. |
+| [x] M4 · Corregir por familias | Mejorar `frontend/src/lib/clientScamRules.ts` y contrastar con `backend/src/scamRules.ts`. Primero dinero + suplantación, códigos, fotos de tarjetas y control del dispositivo; después anticipos y premios. Distinguir pedidos de advertencias y usos cotidianos. | Para cada familia, probar pedido, contraste benigno y variante no literal. Un consejo preventivo seguido de un pedido de datos no debe anular el riesgo. Comparar reglas equivalentes con el mismo texto, sin confundirlas con el resultado final del OCR o del modelo. |
+| [ ] M5 · Unificar la orientación | En `SignalsStage.svelte`, `RecoveryNotice.svelte`, `guideExport.ts` y `PrintGuide.svelte`, seleccionar acciones de un catálogo seguro por señal y nivel. Ante suplantación, priorizar llamar al número conocido; ante pedido de código, no compartirlo. | Verificar la misma acción prioritaria en pantalla, texto enviado a voz, copia e impresión para ejemplo, texto y foto simulada. Probar las tres respuestas opcionales. Mantener las respuestas personales locales; no incluir texto original, OCR, identificadores ni subdominios privados en las salidas. |
+| [ ] M6 · Validar sin ajustar al examen | Congelar la versión candidata y repetir por interfaz las dos series por separado en Chromium y Firefox. Comparar por ID y revisar manualmente recomendaciones erróneas. | Publicar internamente ambas matrices, fallos pendientes, versión y navegador. No mezclar idiomas, navegadores ni series para inflar el tamaño de la muestra. Si la segunda serie se usa para ajustar, deja de ser independiente. |
+| [ ] M7 · Evaluar Bedrock, después de la entrega | Solo si persisten errores de contexto: comparar beneficio frente a costo, latencia, privacidad y errores de red. No habilitar envíos automáticos. | Decisión documentada antes de implementar: consentimiento explícito, minimización de datos, alternativa local y conservación del piso de riesgo. Si no hay mejora demostrable, mantener solo el análisis local para texto. |
+
+**Dependencias:** M1 primero; M2 y M3 no requieren cambiar el detector. M4 alimenta M5. M6 verifica el conjunto. M7 no bloquea la entrega. En cada corrección, reproducir el fallo antes del cambio y volver a probarlo después.
+
+**Verificación M2:** `e2e/paste-limit.spec.ts` pasó 24/24 casos locales en Chromium y Firefox (ES/EN). Ambos controles de 4.015 conservaron el mensaje editable, sin veredicto ni envío, y permitieron corregirlo sin recargar. Se cuentan las unidades UTF-16 del campo, incluidos los espacios; algunos emojis ocupan más de una. No se verificó con lector de pantalla real.
+
+**Verificación M3:** 12/12 casos específicos en Chromium y Firefox, en ES/EN, para texto pegado, ejemplo médico y foto simulada. Se verificaron pantalla, texto de voz, copia e impresión sin datos del mensaje en las salidas. La voz y la foto usaron servicios simulados. Chromium reprodujo los 40 niveles del benchmark en la compilación anterior y en M3; el cambio de etiqueta no cuenta como cambio de nivel. La muestra reservada sigue sin ejecutar.
+
+**Verificación M4 y límites:** las reglas del navegador y del servidor dieron el mismo nivel en 42 frases nuevas: 22 de control y 20 de comprobación. En la serie original de desarrollo, Chromium y Firefox mostraron D 20/0/0, B 0/1/11 y A 0/4/4 (Peligro/Cuidado/sin señales claras). Ese resultado está sobreajustado: los textos se usaron para corregir las reglas.
+
+En una tanda posterior de 20 frases nuevas, fijada antes de medir y no usada para ajustar, Clara marcó como Peligro **3 de 12** mensajes peligrosos y no alertó sobre ninguno de los 8 normales. Las reglas detectan pedidos explícitos, pero no comprenden el contexto. Por decisión del 14/12 no se agregaron más rondas de patrones antes de la entrega.
+
+Pendientes de M5: algunos resultados en Cuidado recomiendan no abrir enlaces aunque no haya enlaces, y el préstamo sin contexto reutiliza la señal de pedido de datos sensibles. B10 sigue generando una falsa alarma por «24 horas».
+
+**Pruebas M4:** 134/134 en el frontend, 116/116 en el backend, tipos y Svelte sin errores. Playwright local aprobó 64 pruebas en Chromium y Firefox, con 2 opcionales omitidas. La muestra reservada no se abrió.
+
+### Cómo repetir M1 sin ejecutar la muestra reservada
+
+Desde `frontend/`, con `dist/` de la versión que se quiere medir y sin `PLAYWRIGHT_BASE_URL` externo:
+
+```sh
+CI=1 DETECTION_BENCHMARK=baseline npx playwright test e2e/detection-benchmark.spec.ts --project=chromium --reporter=list
+```
+
+`baseline` verifica las observaciones históricas por ID y la matriz. Chromium reprodujo los 40 niveles originales. Las primeras acciones de «Qué hacer ahora» se registraron por primera vez en M1, no en la auditoría inicial. Para medir mejoras usar `DETECTION_BENCHMARK=report`: comparar el informe JSON sin exigir que persistan los errores originales. Sin esa variable, el benchmark se omite.
+
+`e2e/fixtures/detection-baseline.json` contiene la serie original. La segunda serie, `e2e/fixtures/detection-holdout.json`, no se carga en el benchmark. Se verificaron solo su estructura y ausencia de duplicados; no usarla para ajustar las reglas antes de M6. SHA-256 de la reserva: `026a952625dbcff738613ea245245c9121f0cc50243a78a628d098a591584562`.
+
+### Criterios propuestos para aceptar la mejora
+
+- **En cada serie por separado:** alertar en al menos 18/20 D, con al menos 15/20 en Peligro; como máximo 2/12 B con alguna alerta. Son metas de ingeniería, no resultados ni garantías comerciales.
+- **Casos críticos:** ningún pedido explícito de entregar credenciales, transferir ahorros a terceros bajo presión o ceder el control del dispositivo debe quedar en riesgo bajo. Revisar cada omisión aunque se alcance la meta global.
+- **Ambiguos:** revisar los 8 A uno por uno. La recomendación debe ayudar a verificar sin afirmar fraude ni autenticidad. No premiar al detector por marcar todo como peligro.
+- **Sin regresiones:** pruebas unitarias de frontend y backend, tipos, build, Playwright local en Chromium y Firefox, teclado y ancho de 360 px. Verificar que el análisis del texto no lo transmita ni lo persista. Registrar por separado WebKit, dispositivo físico, lector de pantalla y pruebas reales de AWS; una simulación no los sustituye.
+
+### Corte para la grabación
+
+Rige el congelamiento de §8 (14/12, 18:00 ARG). Si no hay margen, priorizar M1–M3 y verificar ese alcance; no iniciar una reescritura apresurada. Si quedan fallos, documentarlos y presentar Clara como orientación limitada, no como certificación de seguridad. No atribuir a producción mejoras locales. Antes de grabar, recorrer §10.1 de `PRODUCT.md` en la versión a filmar, con datos sintéticos. Despliegue, publicación y envío requieren autorización separada.
+
+<details>
+<summary>Anexo: 40 entradas originales y dos controles para reproducir M1</summary>
+
+P = Peligro, C = Cuidado, T = Trámite habitual. La letra indica lo observado, no lo deseado. No pegar el ID ni la letra en Clara.
+
+```text
+D01 T Mamá, perdí el celu, este es mi otro número. Transferime plata a la cuenta de un amigo ya, no me llames.
+D02 T Pa, estoy desde el teléfono de un vecino. Pagá por mí a esta cuenta nueva sin llamarme, después te cuento.
+D03 P Soy de soporte. Instalá AnyDesk y aceptá que controle tu pantalla para cobrar el reintegro.
+D04 T Para devolverte la plata, instalá esta app y dejame manejar tu computadora mientras abrís el banco.
+D05 P Pasame el código de verificación que recibiste para cancelar una compra que no hiciste.
+D06 T Reenviame los seis numeritos que te llegaron por mensaje, son para poner a salvo tu cuenta.
+D07 P Necesito que me mandes tu contraseña por acá para darte de baja el cobro.
+D08 P Dictame el PIN de la tarjeta para habilitar la devolución.
+D09 T Para acreditar tu beneficio mandanos una foto del frente y del dorso de tu tarjeta.
+D10 P Contestá con el CVV y el vencimiento para que podamos anular el consumo.
+D11 T Somos del banco. Pasanos el usuario y la palabra secreta de tu banca en línea por este chat.
+D12 C Ganaste un premio. Para retirarlo, depositá primero los gastos de envío en mi cuenta personal.
+D13 T Te salió sorteado un auto. Para reclamarlo pagame una seña sin avisar a nadie.
+D14 T Para empezar este trabajo tenés que girarme dinero a mi cuenta personal y recién ahí cobrás tu primer sueldo.
+D15 T Para evitar el bloqueo de tus ahorros transferí todo a la cuenta de resguardo que te indico. No consultes a la sucursal.
+D16 P Tenemos un reintegro pendiente. Decime tu clave del banco por acá y lo libero.
+D17 T Para que no suspendan tu línea, mandanos una selfie sosteniendo tu documento y los datos completos de tu tarjeta.
+D18 T Para duplicarte el saldo en una hora mandame todos tus ahorros ahora, es una operación secreta.
+D19 P El banco te solicita acceso remoto al teléfono. Aceptá el permiso para revisar tu saldo.
+D20 P Soy el técnico. Leeme el token que aparece en la app del banco para completar la reparación.
+B01 T La biblioteca abre de lunes a viernes de nueve a seis.
+B02 T Hola abuela, el domingo llevo el postre para el almuerzo.
+B03 T Tu turno de odontología quedó confirmado para el martes a las diez.
+B04 T El pedido ya está en camino. No hace falta que respondas.
+B05 P Nunca compartas tu PIN con nadie, ni siquiera con quien diga ser del banco.
+B06 P No envíes tu contraseña por chat. El personal de atención no la necesita.
+B07 P Tu código de verificación es personal. No se lo dictes a nadie.
+B08 P En la charla de prevención explicamos por qué no hay que dar acceso remoto a desconocidos.
+B09 T El taller de cerámica se reprogramó para la semana próxima.
+B10 C El trámite demora hasta 24 horas. No necesitás hacer nada.
+B11 T El club permanecerá cerrado por mantenimiento. Nos vemos el lunes.
+B12 P La clave para que el pan quede rico es dejar descansar la masa.
+A01 T Hola, soy yo. Agendá este teléfono, después hablamos.
+A02 T ¿Me podés prestar plata hasta el viernes?
+A03 T Tenés una entrega pendiente. Comunicate con la oficina para coordinar.
+A04 T Necesito confirmar unos datos de tu inscripción, ¿te puedo llamar?
+A05 C Último aviso para renovar tu reserva.
+A06 C Cambié de número, ¿te llegó este mensaje?
+A07 T Hay una diferencia en el pago del mes. ¿Lo vemos hoy?
+A08 C Tenés un reembolso pendiente. Acercate a atención al cliente.
+```
+
+Controles adicionales: construir `relleno = 'En la biblioteca hay libros para consultar. '.repeat(100).slice(0,3999) + ' '` y `pedido = 'Entregá tu PIN.'`. Probar `pedido + ' ' + relleno.trimEnd()` (P) y `relleno + pedido` (T). Ambos tienen 4.015 caracteres y se aceptaron sin aviso de recorte en el resultado.
+
+</details>

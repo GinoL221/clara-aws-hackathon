@@ -16,8 +16,11 @@ colors:
   border: "#78716c"
   hairline: "#e2dacb"
   rule: "#d6cfc1"
+  divider-lavender: "#ddd3f5"
   risk-high: "#b91c1c"
+  risk-high-ink: "#991b1b"
   risk-high-soft: "#fef2f2"
+  risk-high-mark: "#fee2e2"
   risk-medium: "#78350f"
   risk-medium-border: "#b45309"
   risk-medium-bg: "#fef3c7"
@@ -123,14 +126,14 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 - **Message Bubble** (bubble): the quoted message being analysed.
 - **Walnut Ink** (ink): headings and pressed toggles.
 - **Body Umber** (body): running text.
-- **Stone Grey** (stone): secondary text, margin kickers and captions.
+- **Stone Grey** (stone): secondary text and captions.
 - **Warm Border** (border): control outlines only.
 - **Hairline** (hairline) and **Ruled Line** (rule): sheet edges, dividers and ruled-paper lines.
 
 ### Risk signals
 - **Crimson Alert** (`risk-high: #b91c1c`, on `risk-high-soft: #fef2f2`): high-risk verdict ("Peligro" / "Danger") and urgent recovery accent.
 - **Amber Caution** (`risk-medium: #78350f` text, `risk-medium-border: #b45309` border, on `risk-medium-bg: #fef3c7`): medium-risk verdict ("Cuidado" / "Caution").
-- **Petrol Safe** (`risk-low: #0e5a6d`, on `risk-low-soft: #eef7f8`): routine-matter verdict ("Trámite habitual" / "Routine matter"), chosen to avoid red-green colour-vision collision.
+- **Petrol Safe** (`risk-low: #0e5a6d`, on `risk-low-soft: #eef7f8`): low-risk verdict ("Sin señales claras" / "No clear warning signs"), chosen to avoid red-green colour-vision collision.
 
 ### High-contrast theme
 - **Night Black** (hc-background) and **Chalk White** (hc-text) replace every neutral.
@@ -140,7 +143,7 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 ### Named Rules
 **The One Highlighter Rule.** Violet marks only the next action or the brand. Never use it for decoration, body text or large fills.
 
-**The Never Colour Alone Rule.** A risk level always pairs its colour with an icon and a written word ("Peligro" / "Danger", "Cuidado" / "Caution", "Trámite habitual" / "Routine matter"), and differs across at least two non-colour channels.
+**The Never Colour Alone Rule.** A risk level always pairs its colour with an icon and a written word ("Peligro" / "Danger", "Cuidado" / "Caution", "Sin señales claras" / "No clear warning signs"), and differs across at least two non-colour channels.
 
 **The Replace, Don't Tint Rule.** High contrast swaps the whole palette to black/yellow. It never just darkens the warm theme.
 
@@ -152,7 +155,7 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 **Character:** A bookish serif gives headings the warmth of printed letters. A humanist sans keeps long explanations easy to scan for low-vision readers.
 
 ### Hierarchy
-- **Headline** (700, 2.15rem, 1.16): the single `h1` of each sheet, which also receives focus when the screen changes. Grows to 2.35rem on wide desk layouts.
+- **Headline** (700, 2.15rem, 1.16): the single `h1` of each sheet, which also receives focus when the screen changes.
 - **Body** (400, 1rem, 1.55): explanations, steps and the action plan.
 - **Label** (700, 1rem, 1.25): buttons, field labels and toolbar controls.
 
@@ -161,16 +164,15 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 
 ## Layout
 
-A centred single-column reading sheet (max 58rem) on the linen desk on both Home and Result screens, collapsing padding below 640px without side margin notes or decorative columns. The journey runs in two calm screens along one vertical axis: Home (benefit-first heading, choose/drop photo or paste text, trust notice, and a quiet editorial list of fictional practice examples below) and Result (verdict first, urgent recovery if applicable, practical actions, optional `medium`-only context question, collapsible evidence/help, audio playback, and clean print/copy/share export), anchored by a sober `<footer>` landmark (`max 58rem`).
+A centred single-column reading sheet (max 58rem) on the linen desk on both Home and Result screens, collapsing padding below 640px, the only width breakpoint. The journey runs in two calm screens along one vertical axis: Home (benefit-first heading, choose/drop photo or paste text, trust notice, and a quiet editorial list of fictional practice examples below) and Result (verdict first, urgent recovery if applicable, practical actions, optional `medium`-only context question, collapsible evidence/help, audio playback, and clean print/copy/share export), anchored by a sober `<footer>` landmark (`max 58rem`).
 
 ## Elevation & Depth
 
-Depth is soft and physical: paper resting on a desk, not floating cards. The sheet casts a long, low, warm shadow, inner cards a smaller one, and slips (notes) a slightly lifted one. High contrast removes every shadow and texture.
+Depth is soft and physical: paper resting on a desk, not floating cards. The sheet casts a long, low, warm shadow and inner cards a smaller one. High contrast removes every shadow and texture.
 
 ### Shadow Vocabulary
 - **Sheet** (`0 1px 0 #e7e0d2, 0 18px 40px -20px rgba(80, 60, 30, 0.35)`): the main reading sheet.
 - **Card** (`0 8px 18px -14px rgba(80, 60, 30, 0.4)`): cards on the sheet.
-- **Slip** (`0 10px 24px -18px rgba(60, 40, 20, 0.5)`): margin notes and slips.
 
 ## Shapes
 
@@ -188,9 +190,13 @@ Gently softened, never bubbly. The sheet has a barely-there corner (0.35rem). Bu
 ### Cards / Containers
 - **Corner Style:** 0.35rem.
 - **Background:** Warm Paper on the linen desk; Pure Surface for nested cards.
-- **Shadow Strategy:** Sheet, Card or Slip shadows from Elevation & Depth.
+- **Shadow Strategy:** Sheet or Card shadows from Elevation & Depth.
 - **Border:** 1px hairline.
-- **Internal Padding:** 2rem 2.75rem (2.5rem 3rem on the desk grid).
+- **Internal Padding:** 2rem 2.75rem.
+
+### Local help
+
+`No entiendo esto` is a `<summary>` disclosure with local help, not a button or Bedrock request.
 
 ### Navigation
 - **Header toolbar:** pill toggles at least 3rem tall for language (ES / EN), high contrast and `A−` / `A+`. Each group is a labelled `role="group"`, and the selected option uses `aria-pressed` with an ink fill and paper text.
@@ -201,7 +207,7 @@ Gently softened, never bubbly. The sheet has a barely-there corner (0.35rem). Bu
 ### Risk bands, practice samples, and recovery guidance
 The Home screen keeps practice samples as a single calm editorial list (title, short summary, and `"Abrir ejemplo"` / `"Open sample"` arrow CTA) without pre-result traffic-light badges or competing icon circles.
 
-On the Result screen, the verdict uses a non-interactive band, not a pill or button (`Peligro` / `Cuidado` / `Trámite habitual` in ES, `Danger` / `Caution` / `Routine matter` in EN). Each level differs in colour and at least two non-colour channels: high uses a filled `#b91c1c` band with white text and warning triangle, medium an amber `#fef3c7` tint with `#78350f` text, a `2px` `#b45309` border and magnifier, and low a colorblind-safe ice-teal `#eef7f8` surface with petrol-teal `#0e5a6d` text, a `1px` border and circled check. Each includes a visible signal word and cautious explanation; low risk is not a guarantee of safety.
+On the Result screen, the verdict uses a non-interactive band, not a pill or button (`Peligro` / `Cuidado` / `Sin señales claras` in ES, `Danger` / `Caution` / `No clear warning signs` in EN). Each level differs in colour and at least two non-colour channels: high uses a filled `#b91c1c` band with white text and warning triangle, medium an amber `#fef3c7` tint with `#78350f` text, a `2px` `#b45309` border and magnifier, and low a colorblind-safe ice-teal `#eef7f8` surface with petrol-teal `#0e5a6d` text, a `1px` border and circled check. Each includes a visible signal word and cautious explanation; low risk is not a guarantee of safety.
 
 In the black/yellow high-contrast theme, bands never use the `#facc15` solid button fill: high uses `#000000` background with `#fca5a5` text and a `4px double` border, medium uses `#000000` with `#fde68a` text and a `2px solid` border, and low uses `#000000` with sky `#7dd3fc` text and a `1.5px solid` border. In forced colours, system colours replace fills and the bands retain distinct border weights/styles and icons. Never rely on colour alone, and keep text at least 4.5:1 and essential graphics at least 3:1 against their surfaces.
 
