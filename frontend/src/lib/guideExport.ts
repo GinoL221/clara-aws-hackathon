@@ -142,7 +142,7 @@ const copy = {
     levels: {
       high: ["Peligro", "El mensaje presenta señales que requieren mucha precaución. No actúes sin verificar."],
       medium: ["Cuidado", "El mensaje presenta señales que conviene verificar antes de actuar."],
-      low: ["Trámite habitual", "No se identificaron señales de alerta importantes; esto no garantiza que sea seguro."]
+      low: ["Sin señales claras", "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje."]
     },
     avoidByRisk: {
       high: {
@@ -193,7 +193,7 @@ const copy = {
       low: {
         heading: "Qué hacer ahora",
         items: [
-          "Confirma fecha, horario y lugar por el canal oficial que ya conoces.",
+          "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje.",
           "Si tienes dudas, pide ayuda a una persona de confianza."
         ]
       }
@@ -210,7 +210,7 @@ const copy = {
     levels: {
       high: ["Danger", "The message has signs that call for great caution. Do not act without checking."],
       medium: ["Caution", "The message has signs worth checking before you act."],
-      low: ["Routine matter", "No major warning signs were identified; this does not guarantee safety."]
+      low: ["No clear warning signs", "This does not confirm authenticity. Verify through an official channel you already know, independently of the message."]
     },
     avoidByRisk: {
       high: {
@@ -261,7 +261,7 @@ const copy = {
       low: {
         heading: "What to do now",
         items: [
-          "Confirm the date, time, and place through an official channel you already know.",
+          "Verify the message through an official channel you already know, independently of the message.",
           "If you are unsure, ask someone you trust for help."
         ]
       }

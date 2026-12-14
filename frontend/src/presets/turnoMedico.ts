@@ -12,7 +12,7 @@ export const TURNO_MEDICO_PRUEBA: Record<Language, GuidePlan> = {
     cardIcon: "cal",
     riskLevel: "low",
     riskSummary:
-      "No encontramos señales de alerta en este mensaje. Si tienes dudas, verifica por un canal oficial.",
+      "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje.",
     redFlags: [],
     detectedDomains: [],
     detectedEvidence: { signalCodes: [], flaggedDomains: [] },
@@ -59,7 +59,7 @@ export const TURNO_MEDICO_PRUEBA: Record<Language, GuidePlan> = {
     cardIcon: "cal",
     riskLevel: "low",
     riskSummary:
-      "We did not find warning signs in this message. If you have any doubts, verify through an official channel.",
+      "This does not confirm authenticity. Verify through an official channel you already know, independently of the message.",
     redFlags: [],
     detectedDomains: [],
     detectedEvidence: { signalCodes: [], flaggedDomains: [] },

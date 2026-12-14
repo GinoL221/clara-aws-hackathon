@@ -5,10 +5,10 @@ import RiskNotice from "./RiskNotice.svelte";
 const cases = [
   ["high", "es", "Peligro", "Hay señales importantes de posible estafa. No actúes sin verificar."],
   ["medium", "es", "Cuidado", "Hay señales que requieren revisión. Verifica antes de actuar."],
-  ["low", "es", "Trámite habitual", "No encontramos señales de estafa. Confirma por un canal oficial."],
+  ["low", "es", "Sin señales claras", "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje."],
   ["high", "en", "Danger", "There are significant signs of a possible scam. Verify before acting."],
   ["medium", "en", "Caution", "Some signs need review. Verify before acting."],
-  ["low", "en", "Routine matter", "We found no signs of a scam. Confirm through an official channel."]
+  ["low", "en", "No clear warning signs", "This does not confirm authenticity. Verify through an official channel you already know, independently of the message."]
 ] as const;
 
 describe("RiskNotice", () => {

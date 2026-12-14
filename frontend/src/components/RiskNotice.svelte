@@ -7,12 +7,12 @@
     es: {
       high: ["Peligro", "Hay señales importantes de posible estafa. No actúes sin verificar."],
       medium: ["Cuidado", "Hay señales que requieren revisión. Verifica antes de actuar."],
-      low: ["Trámite habitual", "No encontramos señales de estafa. Confirma por un canal oficial."]
+      low: ["Sin señales claras", "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje."]
     },
     en: {
       high: ["Danger", "There are significant signs of a possible scam. Verify before acting."],
       medium: ["Caution", "Some signs need review. Verify before acting."],
-      low: ["Routine matter", "We found no signs of a scam. Confirm through an official channel."]
+      low: ["No clear warning signs", "This does not confirm authenticity. Verify through an official channel you already know, independently of the message."]
     }
   } as const;
   let message = $derived(messages[language][level]);

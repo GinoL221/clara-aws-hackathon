@@ -183,11 +183,11 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     expect(screen.getByText("Cuidado", { selector: "strong" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Revisar otro mensaje" }));
     await user.click(screen.getByRole("button", { name: /Turno médico de prueba/i }));
-    expect(screen.getByText("Trámite habitual", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText("No encontramos señales de estafa. Confirma por un canal oficial.")).toBeInTheDocument();
+    expect(screen.getByText("Sin señales claras", { selector: "strong" })).toBeInTheDocument();
+    expect(within(container.querySelector(".risk-band")!).getByText("Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
-    expect(screen.getByText("Routine matter", { selector: "strong" })).toBeInTheDocument();
-    expect(screen.getByText("We found no signs of a scam. Confirm through an official channel.")).toBeInTheDocument();
+    expect(screen.getByText("No clear warning signs", { selector: "strong" })).toBeInTheDocument();
+    expect(within(container.querySelector(".risk-band")!).getByText("This does not confirm authenticity. Verify through an official channel you already know, independently of the message.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Listen to the guide" })).toBeInTheDocument();
     expect(screen.getByText(/general guidance.*Amazon Polly/i)).toBeInTheDocument();
     expect(screen.getByText("I don't understand this")).toBeInTheDocument();
@@ -270,7 +270,7 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     expect(container.querySelector(".risk-label")).toBeNull();
     expect(screen.queryByText("Peligro")).not.toBeInTheDocument();
     expect(screen.queryByText("Cuidado")).not.toBeInTheDocument();
-    expect(screen.queryByText("Trámite habitual")).not.toBeInTheDocument();
+    expect(screen.queryByText("Sin señales claras")).not.toBeInTheDocument();
 
     // No floating .hc-status-pill in High Contrast (F2)
     await user.click(screen.getByRole("button", { name: /Alto contraste/i }));

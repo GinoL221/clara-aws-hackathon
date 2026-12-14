@@ -56,9 +56,6 @@ const URL_EXTRACT_RE =
 
 const IPV4_HOST_RE = /^(?:\d{1,3}\.){3}\d{1,3}$/;
 
-const SENSITIVE_DATA_RE =
-  /\b(pin|clave|contrasena|password|token|codigo\s+sms|codigo\s+de\s+verificacion|codigo\s+de\s+6\s+digitos|verification\s+code|6-?digit\s+code|otp|cvv|cbu|cvu|alias\s+bancario|security\s+code|bank\s+card|tarjeta\s+de\s+(?:credito|debito)|datos\s+de\s+(?:tu\s+)?tarjeta|transferencia\s+urgente|anydesk|teamviewer|acceso\s+remoto|remote\s+access)\b/i;
-
 const ARTIFICIAL_URGENCY_RE =
   /\b(en\s+\d+\s+horas?|cuenta\s+bloqueada|bloqueo\s+preventivo|ultimo\s+aviso|embargo|suspension\s+inmediata|cierre\s+definitivo|24\s+horas|pago\s+inmediato|hoy\s+mismo|account\s+suspended|account\s+locked|act\s+immediately|final\s+notice|avoid\s+penalty|within\s+\d+\s+hours?)\b/i;
 
@@ -67,6 +64,93 @@ const IMPERSONATION_OR_LURE_RE =
 
 function normalizeForMatching(text: string): string {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+
+type IndirectRequest = { match: RegExpMatchArray; severity: "medium" | "high"; verbEnd: number };
+
+function indirectRequests(text: string): IndirectRequest[] {
+  const indirect = /\b(?:necesito\s+que\s+me\s+(?:hagas|mandes|pases|transfieras|deposites|envies)|me\s+(?:podes|podrias|puede|podria)\s+(?:pasar|mandar|transferir|prestar|depositar|girar|enviar))\b/gi;
+  const objectPattern = /\b(?:transferencia|dinero|plata|ahorros|saldo|codigo|clave|contrasena|pin|token|datos|digitos)\b/i;
+  const danger = /\b(?:urgente|urgencia|hoy|ahora|inmediato|ya|numero\s+nuevo|nuevo\s+numero|cambie\s+de\s+numero|(?:perdi|rompi|robaron|cayo|rompio)[^.!?;\n]{0,40}(?:telefono|celular)|no\s+(?:le\s+digas|digas|llames|avises)|cuenta\s+(?:de\s+(?:mi|un|una|otra|tercero)|ajena|tercero)|(?:y|ademas)\s+(?:tu|el|los)\s+(?:codigo|clave|contrasena|pin|token|datos|digitos))\b/i;
+  const found: IndirectRequest[] = [];
+  for (const match of text.matchAll(indirect)) {
+    const previous = text.slice(0, match.index!).match(/[a-z]+(?:'[a-z]+)?/gi) ?? [];
+    if (previous.slice(-3).some((word) => /^(?:no|nunca|jamas|never|don't|not)$/i.test(word))) continue;
+    const verbEnd = match.index! + match[0].length;
+    const tail = text.slice(verbEnd).split(/[.!?;\n]/, 1)[0] ?? "";
+    const object = tail.match(objectPattern);
+    if (!object) continue;
+    match[0] += tail.slice(0, object.index! + object[0].length);
+    const isData = /^(?:codigo|clave|contrasena|pin|token|datos|digitos)$/i.test(object[0]);
+    const relativeInTrouble = /\b(?:hijo|hija|mama|papa|abu|abuelo|abuela|tia|tio)\b/i.test(text) && /\b(?:problemas|emergencia|accidente|peligro)\b/i.test(text);
+    found.push({ match, verbEnd, severity: isData || danger.test(text) || relativeInTrouble ? "high" : "medium" });
+  }
+  return found;
+}
+
+// Match affirmative requests independently; a nearby negation applies only to that occurrence.
+function sensitiveRequest(text: string, indirect: IndirectRequest[]): RegExpMatchArray | null {
+  const negated = (index: number): boolean => {
+    const previous = text.slice(0, index).match(/[a-z]+(?:'[a-z]+)?/gi) ?? [];
+    return previous.slice(-3).some((word) => /^(?:no|nunca|jamas|never|don't|not)$/i.test(word));
+  };
+  const control = /\b(?:dejame\s+(?:manejar|controlar|entrar)|que\s+(?:controle|maneje)\s+(?:tu|su)\s+(?:pantalla|computadora|celular|telefono|dispositivo)|(?:dar\s+)?acceso\s+remoto|remote\s+access|control\s+your\s+(?:screen|computer|phone|device)|let\s+me\s+(?:control|access)|(?:instala|instale|install)\s+(?:anydesk|teamviewer))\b/gi;
+  for (const match of text.matchAll(control)) {
+    if (!negated(match.index!)) return match;
+  }
+
+  const urgentIndirect = indirect.find((request) => request.severity === "high");
+  if (urgentIndirect) return urgentIndirect.match;
+
+  const enclitic = /\b(?:lee|pasa|manda|dicta|deci|envia|reenvia|comparte|entrega)(?:me|nos)(?:lo|la|los|las)\b/gi;
+  const codeContext = /\b(?:pin|clave|contrasena|codigo|code|numeros|numeritos|digitos|digits|sms|token|datos)\b/i;
+  for (const match of text.matchAll(enclitic)) {
+    if (negated(match.index!)) continue;
+    const before = text.slice(0, match.index!).split(/[.!?;\n]/).slice(-2).join(" ");
+    const after = text.slice(match.index! + match[0].length).split(/[.!?;\n]/, 1)[0] ?? "";
+    if (codeContext.test(before) || codeContext.test(after)) return match;
+  }
+
+  const screenNumber = /\b(?:pasame|pasanos|decime|dime|leeme|manda(?:me|nos)|envia(?:me|nos))\b[^.!?;\n]*\bnumero\b[^.!?;\n]*\b(?:que\s+(?:aparece|sale|te\s+aparece|te\s+llego)|en\s+(?:la\s+)?pantalla)\b/gi;
+  if (/\b(?:instala|instale|descarga|descargue|install|download)\b[^.!?;\n]*\b(?:app|aplicacion|application)\b/i.test(text)) {
+    for (const match of text.matchAll(screenNumber)) {
+      if (!negated(match.index!)) return match;
+    }
+  }
+
+  const safeTransfer = /\b(?:move|mueve|pasa|transferi|transferime|transfiere|deposita|deposite)\b[^.!?;\n]*\b(?:ahorros|plata|dinero|saldo)\b[^.!?;\n]*\bcuenta\s+(?:segura|de\s+resguardo|protegida|nueva\s+que\s+te\s+damos)\b/gi;
+  for (const match of text.matchAll(safeTransfer)) {
+    if (!negated(match.index!)) return match;
+  }
+
+  const request = /\b(?:mandame|mandanos|mandes|manda|mande|envia|enviame|envianos|envie|pasame|pasanos|pasa(?=\s+(?:tu|el|la|los|las)\b)|pasas|reenviame|reenvia|reenvie|dictame|dicta|dicte|leeme|decime|dime|dame|compartime|comparti|comparte|comparta|entrega|entregame|entregue|contesta|conteste|responde|responda|confirmame|confirma|confirme|ingresa|ingrese|transferi|transferime|transfiere|transfiera|gira|girame|girarme|gire|paga|pagame|pague|pagar|deposita|deposite|abona|abone|haceme|haces|send|give|tell|read|share|provide|pay|transfer)\b/gi;
+  const sensitive = /\b(?:pin|clave|contrasena|password|token|codigo|code|numeritos|digitos|digits|numbers|palabra\s+secreta|usuario|otp|cvv|cbu|cvu|alias\s+bancario|datos\s+(?:completos|de)|card\s+details)\b/i;
+  const photo = /\b(?:foto|selfie|photo|picture|datos\s+completos|full\s+details)\b/i;
+  const identity = /\b(?:tarjeta|documento|dni|card|id|identity)\b/i;
+  const paymentVerb = /^(?:mandame|mandanos|mandes|manda|mande|envia|enviame|envianos|envie|transferi|transferime|transfiere|transfiera|gira|girame|girarme|gire|paga|pagame|pague|pagar|deposita|deposite|abona|abone|haceme|haces|send|pay|transfer)$/i;
+  const money = /\b(?:dinero|plata|ahorros|savings|money|cuenta|account|sena|comision|gastos|fee|cash|giro|primero|adelantado|first|advance|transferencia)\b/i;
+  const paymentContext = /\b(?:mama|papa|mom|dad|celular|telefono|phone|numero|number|premio|sorteo|sorteado|trabajo|empleo|sueldo|prize|job|work|primero|adelantado|first|resguardo|safe|ahorros|savings|saldo)\b/i;
+
+  for (const match of text.matchAll(request)) {
+    const index = match.index!;
+    if (negated(index) || indirect.some((item) => index >= item.match.index! && index < item.verbEnd)) continue;
+    const tail = text.slice(index + match[0].length).split(/[.!?;\n]/, 1)[0] ?? "";
+    const object = tail.match(sensitive);
+    const image = tail.match(photo);
+    const identityMatch = tail.match(identity);
+    const amount = tail.match(money);
+    let end = -1;
+    if (object) end = object.index! + object[0].length;
+    else if (image && identityMatch) end = Math.max(image.index! + image[0].length, identityMatch.index! + identityMatch[0].length);
+    else if (paymentVerb.test(match[0]) && paymentContext.test(text) && amount) end = amount.index! + amount[0].length;
+    if (end >= 0) {
+      match[0] = text.slice(index, index + match[0].length + end);
+      return match;
+    }
+  }
+  // Preserve the existing isolated-token check, including a long single-word prefix.
+  return text.match(/^(?:[a-z]{100,}\s+)?pin\s*$/i);
 }
 
 const RISK_ORDER: Record<RiskLevel, number> = {
@@ -150,12 +234,14 @@ export function analyzeScamSignals(text: string): DeterministicScamAnalysis {
     });
   }
 
-  if (SENSITIVE_DATA_RE.test(normalizedText)) {
+  const indirect = indirectRequests(normalizedText);
+  const highSensitiveMatch = sensitiveRequest(normalizedText, indirect);
+  if (highSensitiveMatch || indirect.some((item) => item.severity === "medium")) {
     signals.push({
       code: "SENSITIVE_DATA_REQUEST",
-      severity: "high",
-      labelEs: "Pide claves, códigos SMS, datos de tarjeta o transferencia urgente",
-      labelEn: "Asks for passwords, SMS codes, card details, or urgent payment"
+      severity: highSensitiveMatch ? "high" : "medium",
+      labelEs: highSensitiveMatch ? "Pide claves, códigos SMS, datos de tarjeta o transferencia urgente" : "Pide dinero; conviene verificar por un canal conocido",
+      labelEn: highSensitiveMatch ? "Asks for passwords, SMS codes, card details, or urgent payment" : "Asks for money; verify through a known channel"
     });
   }
 

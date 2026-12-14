@@ -54,11 +54,11 @@ test.describe("Clara accessible E2E flows", () => {
     await expect(page.locator(".interactive-app").getByText("Cuidado", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Revisar otro mensaje" }).click();
     await page.getByRole("button", { name: /Turno médico de prueba/i }).click();
-    await expect(page.locator(".interactive-app").getByText("Trámite habitual", { exact: true })).toBeVisible();
-    await expect(page.getByText("No encontramos señales de estafa. Confirma por un canal oficial.")).toBeVisible();
+    await expect(page.locator(".interactive-app").getByText("Sin señales claras", { exact: true })).toBeVisible();
+    await expect(page.locator(".risk-band").getByText("Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje.")).toBeVisible();
     await page.getByRole("button", { name: /^EN · English$/i }).click();
-    await expect(page.locator(".interactive-app").getByText("Routine matter", { exact: true })).toBeVisible();
-    await expect(page.getByText("We found no signs of a scam. Confirm through an official channel.")).toBeVisible();
+    await expect(page.locator(".interactive-app").getByText("No clear warning signs", { exact: true })).toBeVisible();
+    await expect(page.locator(".risk-band").getByText("This does not confirm authenticity. Verify through an official channel you already know, independently of the message.")).toBeVisible();
     await expect(page.getByLabel(/^Appointment date$/i)).toHaveCount(0);
   });
 

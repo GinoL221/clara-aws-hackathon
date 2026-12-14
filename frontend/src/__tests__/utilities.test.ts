@@ -27,8 +27,8 @@ describe("clientScamRules", () => {
 
     expect(plan.riskLevel).toBe("low");
     expect(plan.redFlags).toEqual([]);
-    expect(plan.riskSummary).toContain(
-      "No encontramos señales de alerta en este mensaje. Si tienes dudas, verifica por un canal oficial."
+    expect(plan.riskSummary).toBe(
+      "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje."
     );
   });
 });

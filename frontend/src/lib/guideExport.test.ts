@@ -6,13 +6,28 @@ import { createGuideExport, formatGuideExport } from "./guideExport";
 const cases = [
   ["high", "es", "Peligro", "Solo abrí el enlace", "Compartí una contraseña", "Pagué o compartí datos de tarjeta", "Qué hacer ahora"],
   ["medium", "es", "Cuidado", "Solo abrí el enlace", "Compartí una contraseña", "Pagué o compartí datos de tarjeta", "Qué hacer ahora"],
-  ["low", "es", "Trámite habitual", null, null, null, "Qué hacer ahora"],
+  ["low", "es", "Sin señales claras", null, null, null, "Qué hacer ahora"],
   ["high", "en", "Danger", "I only opened the link", "I shared a password", "I paid or shared card details", "What to do now"],
   ["medium", "en", "Caution", "I only opened the link", "I shared a password", "I paid or shared card details", "What to do now"],
-  ["low", "en", "Routine matter", null, null, null, "What to do now"]
+  ["low", "en", "No clear warning signs", null, null, null, "What to do now"]
 ] as const;
 
 describe("safe guide export", () => {
+  it.each([
+    ["es", "Sin señales claras", "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje."],
+    ["en", "No clear warning signs", "This does not confirm authenticity. Verify through an official channel you already know, independently of the message."]
+  ] as const)("aligns low-risk copy and print in %s for every source", (language, label, reason) => {
+    for (const source of ["preset", "paste", "upload"] as const) {
+      const data = createGuideExport("low", language, "14/12/2026", { source });
+      const text = formatGuideExport(data);
+      const { container, unmount } = render(PrintGuide, { data });
+      expect(text).toContain(label);
+      expect(text).toContain(reason);
+      expect(container.textContent).toContain(reason);
+      expect(data.steps.items[0]).not.toMatch(/fecha|horario|date|time|place/i);
+      unmount();
+    }
+  });
   it.each(cases)("shares fixed %s content in %s between text and semantic print", (level, language, risk, opened, password, card, steps) => {
     const data = createGuideExport(level, language, "14/12/2026");
     const text = formatGuideExport(data);

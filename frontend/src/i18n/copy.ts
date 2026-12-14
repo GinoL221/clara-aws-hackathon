@@ -33,6 +33,7 @@ export interface UiCopy {
     pasteSubmit: string;
     pasteCancel: string;
     pasteEmptyError: string;
+    pasteLimitError: (excess: number) => string;
     noticeStrong: string;
     noticeBody: string;
     samplesHeading: string;
@@ -114,10 +115,10 @@ export const COPY: Record<Language, UiCopy> = {
     riskLabels: {
       high: "Peligro",
       medium: "Cuidado",
-      low: "Trámite habitual"
+      low: "Sin señales claras"
     },
     lowRiskNuance:
-      "No encontramos señales de alerta en este mensaje. Si tienes dudas, verifica por un canal oficial.",
+      "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje.",
     footerDisclaimer: "Clara señala señales de alerta, pero la decisión final es tuya.",
     home: {
       pageTitle: "Clara — Entiende antes de actuar",
@@ -139,6 +140,7 @@ export const COPY: Record<Language, UiCopy> = {
       pasteSubmit: "Revisar este texto",
       pasteCancel: "Cerrar cuadro de texto",
       pasteEmptyError: "Falta pegar o escribir un mensaje para poder revisarlo.",
+      pasteLimitError: (excess) => `El límite es de 4.000 caracteres. ${excess === 1 ? "Sobra 1 carácter" : `Sobran ${excess} caracteres`}. Revisa el texto por partes.`,
       noticeStrong: "No se realiza ningún pago desde aquí y no subas datos personales reales.",
       noticeBody:
         "Clara detecta señales de alerta y orienta; no reemplaza el canal oficial de tu banco u organismo ni el asesoramiento legal o médico.",
@@ -195,7 +197,7 @@ export const COPY: Record<Language, UiCopy> = {
       helpByRisk: {
         high: "Para verificar, busca el teléfono en tu tarjeta o factura, o entra al sitio oficial que ya conoces. No uses el enlace del mensaje.",
         medium: "Para verificar, busca el teléfono en tu tarjeta o factura, o entra al sitio oficial que ya conoces. No uses el enlace del mensaje.",
-        low: "No encontramos señales de alerta importantes. Si quieres confirmar el horario o el trámite, usa el teléfono o sitio oficial que ya conoces."
+        low: "Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje."
       },
       listenGuide: "Escuchar la guía",
       stopAudio: "Detener audio",
@@ -256,10 +258,10 @@ export const COPY: Record<Language, UiCopy> = {
     riskLabels: {
       high: "Danger",
       medium: "Caution",
-      low: "Routine matter"
+      low: "No clear warning signs"
     },
     lowRiskNuance:
-      "We did not find warning signs in this message. If you have any doubts, verify through an official channel.",
+      "This does not confirm authenticity. Verify through an official channel you already know, independently of the message.",
     footerDisclaimer: "Clara points out warning signs, but the final decision is yours.",
     home: {
       pageTitle: "Clara — Understand before you act",
@@ -281,6 +283,7 @@ export const COPY: Record<Language, UiCopy> = {
       pasteSubmit: "Check this text",
       pasteCancel: "Close text box",
       pasteEmptyError: "Please paste or type a message first.",
+      pasteLimitError: (excess) => `The limit is 4,000 characters. ${excess} ${excess === 1 ? "character" : "characters"} over the limit. Check the text in sections.`,
       noticeStrong: "No payment is made here, and do not upload real personal data.",
       noticeBody:
         "Clara detects warning signs and guides you; it does not replace your bank's or agency's official channel, nor legal or medical advice.",
@@ -337,7 +340,7 @@ export const COPY: Record<Language, UiCopy> = {
       helpByRisk: {
         high: "To verify, look for the phone number on your card or bill, or visit the official website you already know. Do not use the link in the message.",
         medium: "To verify, look for the phone number on your card or bill, or visit the official website you already know. Do not use the link in the message.",
-        low: "No major warning signs were found. If you want to confirm the time or details, use the official phone number or website you already know."
+        low: "This does not confirm authenticity. Verify through an official channel you already know, independently of the message."
       },
       listenGuide: "Listen to the guide",
       stopAudio: "Stop audio",

@@ -9,6 +9,7 @@
   import { COPY } from "./i18n/copy";
   import { analyzeDocumentApi } from "./lib/api";
   import { buildPlanFromPastedText } from "./lib/clientScamRules";
+  import { pastedTextExcess } from "./lib/pastedText";
   import { isSupportedImageFile, prepareImageForUpload } from "./lib/imageResize";
   import {
     applyPreferencesToDom,
@@ -259,6 +260,7 @@
   }
 
   function handleSubmitPastedText(text: string) {
+    if (!text.trim() || pastedTextExcess(text) > 0) return;
     const plan = buildPlanFromPastedText(text, prefs.language);
     startGuideWithPlan(plan, text);
   }

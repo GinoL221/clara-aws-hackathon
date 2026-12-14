@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, tick } from "svelte";
+  import { pastedTextExcess } from "../lib/pastedText";
   import { isSupportedImageFile } from "../lib/imageResize";
   import type { UiCopy } from "../i18n/copy";
   import type { GuidePlan } from "../types/guide";
@@ -58,7 +59,11 @@
   let isDragging = $state(false);
   let showPasteForm = $state(false);
   let pastedText = $state("");
-  let pasteError = $state<string | null>(null);
+  let pasteError = $state<"empty" | "limit" | null>(null);
+  const pasteErrorMessage = $derived(
+    pasteError === "empty" ? copy.home.pasteEmptyError :
+      pasteError === "limit" ? copy.home.pasteLimitError(pastedTextExcess(pastedText)) : null
+  );
 
   function handleOpenFilePicker() {
     fileInputEl?.click();
@@ -82,15 +87,19 @@
     }
   }
 
-  function handlePasteSubmit(event: SubmitEvent) {
+  async function handlePasteSubmit(event: SubmitEvent) {
     event.preventDefault();
-    if (!pastedText.trim()) {
-      pasteError = copy.home.pasteEmptyError;
-      pasteTextareaEl?.focus();
+    if (pastedTextExcess(pastedText) > 0) {
+      pasteError = "limit";
+    } else if (!pastedText.trim()) {
+      pasteError = "empty";
+    } else {
+      pasteError = null;
+      onSubmitPastedText(pastedText);
       return;
     }
-    pasteError = null;
-    onSubmitPastedText(pastedText);
+    await tick();
+    pasteTextareaEl?.focus();
   }
 </script>
 
@@ -217,7 +226,8 @@
           }
           oninput={(event) => {
             pastedText = event.currentTarget.value;
-            if (pasteError && pastedText.trim()) {
+            if ((pasteError === "empty" && pastedText.trim()) ||
+                (pasteError === "limit" && pastedTextExcess(pastedText) === 0)) {
               pasteError = null;
             }
           }}
@@ -225,7 +235,7 @@
         {#if pasteError}
           <p id="pasted-message-error" class="field-error">
             <Icon name="info" />
-            <span>{pasteError}</span>
+            <span>{pasteErrorMessage}</span>
           </p>
         {/if}
 

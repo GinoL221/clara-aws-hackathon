@@ -178,8 +178,8 @@ test.describe("Clara photo upload and OCR pipeline", () => {
       console.log(`LIVE_UPLOAD_MS turno-medico-sintetico: ${elapsedMs}`);
       expect(elapsedMs).toBeLessThanOrEqual(20_000);
 
-      await expect(page.locator(".interactive-app").getByText("Trámite habitual", { exact: true })).toBeVisible();
-      await expect(page.getByText("No encontramos señales de estafa. Confirma por un canal oficial.")).toBeVisible();
+      await expect(page.locator(".interactive-app").getByText("Sin señales claras", { exact: true })).toBeVisible();
+      await expect(page.locator(".risk-band").getByText("Esto no confirma la autenticidad. Verifica por un canal oficial que ya conozcas, fuera del mensaje.")).toBeVisible();
     });
 
     test("analyzes synthetic held-parcel image via Textract + Bedrock in <= 20s", async ({
