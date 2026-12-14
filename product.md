@@ -182,7 +182,7 @@ Turnos médicos, becas, boletas de servicios y prospectos de medicamentos depend
 | **RF-10** | "Escuchar" | Debe | Reproduce el paso actual con **Polly** (voz estándar en `us-east-2` para el idioma activo), con reproducir y pausar. Si Polly falla, usa automáticamente la Web Speech API del navegador sin mostrar un error técnico | AWS, IMP |
 | **RF-11** | Velocidad de voz | Debería | Selector 0.8× / 1× / 1.25×, persistido | IMP |
 | **RF-12** | Plan de acción final | Debe | Muestra el semáforo final de riesgo, los datos completados y **"Qué hacer ahora"** (`recommendedActions`), con botones **"Imprimir / Guardar PDF"** (`window.print()`) y **"Copiar mensaje para avisar a un familiar"**. Indica que es una **guía de prueba** | FUN, IMP |
-| **RF-13** | Retomar progreso | Debería | Al recargar, ofrece continuar desde el último paso (guardado en `localStorage`) | IMP |
+| **RF-13** | Retomar progreso | ~~Debería~~ Descartado *(D-19)* | Al recargar, ofrece continuar desde el último paso (guardado en `localStorage`) | IMP |
 | **RF-14** | Idioma: español simple / inglés simple | Debe | Un selector cambia los textos de la interfaz, los 3 casos precargados, las respuestas de Bedrock (RF-04, RF-09) y la voz de Polly (RF-10). La elección persiste | IMP, INN |
 | **RF-15** | Aviso de uso | Debe | Visible en inicio y al subir una foto: *"Clara detecta señales de alerta y orienta; no reemplaza el canal oficial de tu banco u organismo ni el asesoramiento legal o médico. No subas documentos con datos personales reales."* (y su versión en inglés) | IMP |
 
@@ -423,6 +423,7 @@ La entrega está lista cuando **todo** lo siguiente es verdadero:
 | D-16 | 13/12 | Identidad visual Warm Linen Reading Desk con violeta y logo Mensaje resaltado | Dirección comp-led aprobada; conserva alto contraste negro/amarillo de RNF-02 (ver Identidad visual aprobada) |
 | D-17 | 13/12 | Frontend migrado a Svelte 5 + Vite + TypeScript (reemplaza React) | Menor bundle JS para dispositivos modestos, compilación directa al DOM real y control limpio de foco/accesibilidad manteniendo los mismos estilos D-16 y tests E2E Playwright + axe-core |
 | D-18 | 14/12 | Promovido RF-05 (respaldo OCR multimodal con Bedrock Nova Lite) y documentada cuota Lambda en cuenta nueva | En el proyecto AWS de cuenta nueva, una SCP de AWS Organizations deniega `textract:DetectDocumentText` y la cuota Lambda es 10/10 sin reserva; el fallback multimodal con Nova Lite + `ReservedConcurrency=-1` mantiene el flujo completo operativo |
+| D-19 | 14/12 | Descartado RF-13 (retomar progreso); Fase 4 se limita a RF-11 + SEO (`meta-description`, `robots.txt`) | Retomar exige guardar en `localStorage` el plan derivado del documento real del usuario; en equipos compartidos (bibliotecas, familiares) eso deja contenido sensible expuesto y contradice el enfoque cero-PII. Solo se persisten preferencias de accesibilidad (idioma, contraste, tamaño, velocidad de voz) |
 
 ---
 

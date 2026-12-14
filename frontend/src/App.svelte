@@ -24,7 +24,8 @@
     ExplainStepResponse,
     GuidePlan,
     GuideStep,
-    Language
+    Language,
+    SpeakRate
   } from "./types/guide";
 
   let prefs = $state<UserPreferences>(loadPreferences());
@@ -103,7 +104,13 @@
       onEnd: () => {
         isSpeaking = false;
       }
-    });
+    }, prefs.speechRate);
+  }
+
+  function handleChangeSpeechRate(rate: SpeakRate) {
+    if (rate === prefs.speechRate) return;
+    stopSpeech();
+    prefs = { ...prefs, speechRate: rate };
   }
 
   function handleChangeLanguage(nextLang: Language) {
@@ -237,11 +244,13 @@
     language={prefs.language}
     highContrast={prefs.highContrast}
     fontScale={prefs.fontScale}
+    speechRate={prefs.speechRate}
     onGoHome={handleGoHome}
     onChangeLanguage={handleChangeLanguage}
     onToggleHighContrast={handleToggleHighContrast}
     onDecreaseFont={handleDecreaseFont}
     onIncreaseFont={handleIncreaseFont}
+    onChangeSpeechRate={handleChangeSpeechRate}
   />
 
   <main class="container">

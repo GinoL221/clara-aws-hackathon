@@ -34,11 +34,12 @@ describe("clientScamRules", () => {
 });
 
 describe("preferences persistence", () => {
-  it("persists and restores language, high contrast, and font scale", () => {
+  it("persists and restores language, high contrast, font scale, and voice speed", () => {
     const prefs = {
       language: "en" as const,
       highContrast: true,
-      fontScale: 2 as const
+      fontScale: 2 as const,
+      speechRate: 1.25 as const
     };
     savePreferences(prefs);
     applyPreferencesToDom(prefs);
@@ -47,6 +48,16 @@ describe("preferences persistence", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("high-contrast");
     expect(document.documentElement.getAttribute("data-font-scale")).toBe("2");
     expect(document.documentElement.lang).toBe("en");
+  });
+});
+
+describe("voice speed preference (RF-11)", () => {
+  it("defaults to 1x when nothing or an unsupported value is stored", () => {
+    expect(loadPreferences().speechRate).toBe(1);
+    window.localStorage.setItem("clara:speechRate", "3");
+    expect(loadPreferences().speechRate).toBe(1);
+    window.localStorage.setItem("clara:speechRate", "0.8");
+    expect(loadPreferences().speechRate).toBe(0.8);
   });
 });
 
@@ -106,5 +117,36 @@ describe("speech fallback", () => {
 
     expect(onStart).toHaveBeenCalledWith(true);
     expect(speakMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the chosen voice speed to Polly and applies it to the Web Speech fallback (RF-11)", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Network down"));
+    const speakMock = vi.fn();
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: { speak: speakMock, cancel: vi.fn() }
+    });
+    class MockUtterance {
+      text: string;
+      lang = "";
+      rate = 1;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      configurable: true,
+      value: MockUtterance
+    });
+
+    const controller = createSpeechController();
+    await controller.playText("Hola Clara", "es", { onStart: vi.fn(), onEnd: vi.fn() }, 1.25);
+
+    const [, init] = fetchSpy.mock.calls[0] ?? [];
+    const body = JSON.parse(String(init?.body));
+    expect(body.rate).toBe(1.25);
+    expect(speakMock.mock.calls[0]?.[0].rate).toBe(1.25);
   });
 });

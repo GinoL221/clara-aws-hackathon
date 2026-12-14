@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { UiCopy } from "../i18n/copy";
-  import type { FontScale } from "../lib/preferences";
-  import type { Language } from "../types/guide";
+  import { SPEECH_RATES, type FontScale } from "../lib/preferences";
+  import type { Language, SpeakRate } from "../types/guide";
   import ClaraSymbol from "./ClaraSymbol.svelte";
   import Icon from "./Icon.svelte";
 
@@ -10,11 +10,13 @@
     language: Language;
     highContrast: boolean;
     fontScale: FontScale;
+    speechRate: SpeakRate;
     onGoHome: () => void;
     onChangeLanguage: (lang: Language) => void;
     onToggleHighContrast: () => void;
     onDecreaseFont: () => void;
     onIncreaseFont: () => void;
+    onChangeSpeechRate: (rate: SpeakRate) => void;
   }
 
   let {
@@ -22,11 +24,13 @@
     language,
     highContrast,
     fontScale,
+    speechRate,
     onGoHome,
     onChangeLanguage,
     onToggleHighContrast,
     onDecreaseFont,
-    onIncreaseFont
+    onIncreaseFont,
+    onChangeSpeechRate
   }: Props = $props();
 
   const canDecrease = $derived(fontScale > 0);
@@ -102,5 +106,19 @@
       <span aria-hidden="true">A+</span>
       <span class="visually-hidden">A+ · {copy.increaseFontLabel}</span>
     </button>
+
+    <div class="lang-group" role="group" aria-label={copy.speechRateLabel}>
+      {#each SPEECH_RATES as rate (rate)}
+        {@const option = copy.speechRateOptions[String(rate) as "0.8" | "1" | "1.25"]}
+        <button
+          type="button"
+          class="lang-btn"
+          aria-pressed={speechRate === rate}
+          onclick={() => onChangeSpeechRate(rate)}
+        >
+          {option.short}<span class="visually-hidden"> · {option.description}</span>
+        </button>
+      {/each}
+    </div>
   </div>
 </header>

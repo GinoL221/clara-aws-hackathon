@@ -10,6 +10,8 @@ export interface UiCopy {
   highContrastBadge: string;
   decreaseFontLabel: string;
   increaseFontLabel: string;
+  speechRateLabel: string;
+  speechRateOptions: Record<"0.8" | "1" | "1.25", { short: string; description: string }>;
   progressLabel: string;
   stages: [string, string, string, string];
   stepOfFour: (n: 1 | 2 | 3 | 4) => string;
@@ -123,6 +125,12 @@ export const COPY: Record<Language, UiCopy> = {
     highContrastBadge: "Alto contraste activado · negro / amarillo",
     decreaseFontLabel: "Reducir tamaño de letra",
     increaseFontLabel: "Aumentar tamaño de letra",
+    speechRateLabel: "Velocidad de voz",
+    speechRateOptions: {
+      "0.8": { short: "0,8×", description: "Más lenta" },
+      "1": { short: "1×", description: "Normal" },
+      "1.25": { short: "1,25×", description: "Más rápida" }
+    },
     progressLabel: "Progreso de la guía",
     stages: [
       "1 · Sube o pega",
@@ -250,6 +258,12 @@ export const COPY: Record<Language, UiCopy> = {
     highContrastBadge: "High contrast active · black / yellow",
     decreaseFontLabel: "Decrease text size",
     increaseFontLabel: "Increase text size",
+    speechRateLabel: "Voice speed",
+    speechRateOptions: {
+      "0.8": { short: "0.8×", description: "Slower" },
+      "1": { short: "1×", description: "Normal" },
+      "1.25": { short: "1.25×", description: "Faster" }
+    },
     progressLabel: "Guide progress",
     stages: [
       "1 · Upload or paste",

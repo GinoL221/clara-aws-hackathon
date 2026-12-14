@@ -160,6 +160,29 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     expect(window.localStorage.getItem("clara:fontScale")).toBe("2");
   });
 
+  it("selects and persists the voice speed 0.8x / 1x / 1.25x (RF-11)", async () => {
+    const user = userEvent.setup();
+    const { container } = render(App);
+
+    const group = screen.getByRole("group", { name: /Velocidad de voz/i });
+    const slow = screen.getByRole("button", { name: /0,8×/ });
+    const normal = screen.getByRole("button", { name: /^1×/ });
+    const fast = screen.getByRole("button", { name: /1,25×/ });
+
+    expect(group).toContainElement(fast);
+    expect(normal).toHaveAttribute("aria-pressed", "true");
+    expect(slow).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(fast);
+    expect(fast).toHaveAttribute("aria-pressed", "true");
+    expect(normal).toHaveAttribute("aria-pressed", "false");
+    expect(window.localStorage.getItem("clara:speechRate")).toBe("1.25");
+
+    await user.click(slow);
+    expect(window.localStorage.getItem("clara:speechRate")).toBe("0.8");
+    await expectNoAxeViolations(container);
+  });
+
   it("analyzes pasted text locally and flows to action plan", async () => {
     const user = userEvent.setup();
     render(App);

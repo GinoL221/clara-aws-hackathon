@@ -1,4 +1,4 @@
-import type { Language } from "../types/guide";
+import type { Language, SpeakRate } from "../types/guide";
 import { speakApi } from "./api";
 
 export interface SpeechController {
@@ -8,7 +8,8 @@ export interface SpeechController {
     callbacks: {
       onStart: (usedFallback: boolean) => void;
       onEnd: () => void;
-    }
+    },
+    rate?: SpeakRate
   ) => Promise<void>;
   stop: () => void;
 }
@@ -16,6 +17,7 @@ export interface SpeechController {
 /**
  * Manages read-aloud playback via Amazon Polly (/api/speak) with automatic,
  * silent fallback to browser Web Speech API when Polly or network is unavailable (RF-10).
+ * The chosen voice speed applies to both Polly and the fallback (RF-11).
  */
 export function createSpeechController(): SpeechController {
   let currentAudio: HTMLAudioElement | null = null;
@@ -46,7 +48,8 @@ export function createSpeechController(): SpeechController {
     text: string,
     language: Language,
     token: number,
-    callbacks: { onStart: (usedFallback: boolean) => void; onEnd: () => void }
+    callbacks: { onStart: (usedFallback: boolean) => void; onEnd: () => void },
+    rate: SpeakRate
   ): void => {
     if (
       typeof window === "undefined" ||
@@ -61,7 +64,7 @@ export function createSpeechController(): SpeechController {
       window.speechSynthesis.cancel();
       const utterance = new window.SpeechSynthesisUtterance(text);
       utterance.lang = language === "es" ? "es-ES" : "en-US";
-      utterance.rate = 0.98;
+      utterance.rate = rate;
       utterance.onend = () => {
         if (activeToken === token) {
           callbacks.onEnd();
@@ -79,12 +82,12 @@ export function createSpeechController(): SpeechController {
     }
   };
 
-  const playText: SpeechController["playText"] = async (text, language, callbacks) => {
+  const playText: SpeechController["playText"] = async (text, language, callbacks, rate = 1) => {
     stop();
     const token = activeToken;
 
     try {
-      const { audioBase64, mimeType } = await speakApi({ text, language, rate: 1 });
+      const { audioBase64, mimeType } = await speakApi({ text, language, rate });
       if (activeToken !== token) return;
 
       const binary = atob(audioBase64);
@@ -109,7 +112,7 @@ export function createSpeechController(): SpeechController {
       audio.onerror = () => {
         if (activeToken === token) {
           stop();
-          speakWithWebSpeech(text, language, token, callbacks);
+          speakWithWebSpeech(text, language, token, callbacks, rate);
         }
       };
 
@@ -117,7 +120,7 @@ export function createSpeechController(): SpeechController {
       await audio.play();
     } catch {
       if (activeToken === token) {
-        speakWithWebSpeech(text, language, token, callbacks);
+        speakWithWebSpeech(text, language, token, callbacks, rate);
       }
     }
   };
