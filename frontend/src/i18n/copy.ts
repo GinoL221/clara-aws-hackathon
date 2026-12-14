@@ -16,16 +16,10 @@ export interface UiCopy {
   footerDisclaimer: string;
   home: {
     pageTitle: string;
-    marginStepKicker: string;
-    marginStepText: string;
-    marginListenKicker: string;
-    marginListenText: string;
     heading: string;
     lead: string;
     choosePhoto: string;
     pasteText: string;
-    uploadHint: string;
-    dropzoneHint: string;
     analyzingPhoto: string;
     photoPreview: string;
     photoDisclosure: string;
@@ -121,16 +115,10 @@ export const COPY: Record<Language, UiCopy> = {
     footerDisclaimer: "Clara señala señales de alerta, pero la decisión final es tuya.",
     home: {
       pageTitle: "Clara — Entiende antes de actuar",
-      marginStepKicker: "Revisar mensaje",
-      marginStepText: "Primero revisamos el mensaje juntos. No se realiza ningún pago desde aquí.",
-      marginListenKicker: "Escuchar",
-      marginListenText: "En el resultado puedes escuchar la orientación en voz alta.",
-      heading: "Sube una foto o pega un mensaje, aviso o boleta",
-      lead: "Clara marca las señales de alerta y te explica, con palabras simples, qué dice y qué puedes hacer.",
+      heading: "¿Recibiste un mensaje o aviso dudoso? Revísalo antes de actuar",
+      lead: "Sube o arrastra una foto (JPG o PNG), o pega el texto. Clara marca señales de alerta, te explica qué hacer y puedes escucharlo en voz alta.",
       choosePhoto: "Elegir foto",
       pasteText: "Pegar texto",
-      uploadHint: "Sirve una foto del papel, una captura del celular o el texto copiado (JPG o PNG).",
-      dropzoneHint: "También puedes arrastrar una foto JPG o PNG hasta aquí.",
       analyzingPhoto: "Leyendo la imagen y revisando señales de alerta...",
       photoPreview: "Vista previa de la foto seleccionada",
       photoDisclosure: "Antes de enviar, tapa los datos personales, números de tarjeta o cuenta y claves. La foto se enviará a AWS (Amazon Textract y Amazon Bedrock) para leer el texto.",
@@ -145,7 +133,7 @@ export const COPY: Record<Language, UiCopy> = {
       pasteSubmit: "Revisar este texto",
       pasteCancel: "Cerrar cuadro de texto",
       pasteEmptyError: "Falta pegar o escribir un mensaje para poder revisarlo.",
-      noticeStrong: "No subas documentos con datos personales reales.",
+      noticeStrong: "No se realiza ningún pago desde aquí y no subas datos personales reales.",
       noticeBody:
         "Clara detecta señales de alerta y orienta; no reemplaza el canal oficial de tu banco u organismo ni el asesoramiento legal o médico.",
       samplesHeading: "Ejemplos para practicar",
@@ -258,16 +246,10 @@ export const COPY: Record<Language, UiCopy> = {
     footerDisclaimer: "Clara points out warning signs, but the final decision is yours.",
     home: {
       pageTitle: "Clara — Understand before you act",
-      marginStepKicker: "Check a message",
-      marginStepText: "First we check the message together. No payment is made here.",
-      marginListenKicker: "Listen",
-      marginListenText: "On the result, you can listen to the guidance out loud.",
-      heading: "Upload a photo or paste a message, notice, or bill",
-      lead: "Clara highlights warning signs and explains, in plain words, what it says and what you can do.",
+      heading: "Received a suspicious message or notice? Check it before you act",
+      lead: "Upload or drop a photo (JPG or PNG), or paste the text. Clara highlights warning signs, explains what to do, and reads the guide out loud.",
       choosePhoto: "Choose photo",
       pasteText: "Paste text",
-      uploadHint: "A photo of a paper letter, a phone screenshot, or copied text works (JPG or PNG).",
-      dropzoneHint: "You can also drag and drop a JPG or PNG photo here.",
       analyzingPhoto: "Reading the image and checking for warning signs...",
       photoPreview: "Preview of the selected photo",
       photoDisclosure: "Before sending, cover personal information, card or account numbers, and passwords. The photo will be sent to AWS (Amazon Textract and Amazon Bedrock) to read the text.",
@@ -282,7 +264,7 @@ export const COPY: Record<Language, UiCopy> = {
       pasteSubmit: "Check this text",
       pasteCancel: "Close text box",
       pasteEmptyError: "Please paste or type a message first.",
-      noticeStrong: "Do not upload documents with real personal data.",
+      noticeStrong: "No payment is made here, and do not upload real personal data.",
       noticeBody:
         "Clara detects warning signs and guides you; it does not replace your bank's or agency's official channel, nor legal or medical advice.",
       samplesHeading: "Examples to practice",

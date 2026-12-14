@@ -257,7 +257,12 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
 
     const { container } = render(App);
 
-    // Calm editorial list on Home without double icons or traffic-light badges
+    // Calm single-column Home without decorative side notes, redundant dropzone, or traffic-light badges
+    expect(container.querySelector(".desk-grid")).toBeNull();
+    expect(container.querySelector(".margin-note")).toBeNull();
+    expect(container.querySelector(".dropzone")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Revísalo antes de actuar/i);
+    expect(screen.getByText(/No se realiza ningún pago/i)).toBeInTheDocument();
     const samplesList = container.querySelector(".samples-list");
     expect(samplesList).not.toBeNull();
     expect(samplesList!.querySelectorAll("button.sample-row")).toHaveLength(3);
@@ -301,7 +306,7 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
 
     // Top back button returns to Home (F12)
     await user.click(screen.getByRole("button", { name: /^Volver al inicio$/i }));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Sube una foto o pega/i);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Revísalo antes de actuar/i);
 
     // Pasted text re-translates signals when toggling language (F16)
     await user.click(screen.getByRole("button", { name: "Pegar texto" }));

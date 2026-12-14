@@ -161,7 +161,7 @@ A warm, low-glare paper palette with one violet accent and three earthy risk sig
 
 ## Layout
 
-A centred single-column sheet (max 58rem) on the linen desk, with a three-column "desk grid" on wide screens where margin notes sit beside the Home sheet. Layout collapses to one column below 1024px (with the main sheet ordered above margin notes) and tightens padding below 640px. The journey runs in two calm screens: Home (choose photo, paste text, or open a fictional example) and Result (verdict first, urgent recovery if applicable, practical actions, collapsible evidence/help, audio playback, and clean print/copy export).
+A centred single-column reading sheet (max 58rem) on the linen desk on both Home and Result screens, collapsing padding below 640px without side margin notes or decorative columns. The journey runs in two calm screens along one vertical axis: Home (benefit-first heading, choose/drop photo or paste text, trust notice, and a quiet editorial list of fictional practice examples below) and Result (verdict first, urgent recovery if applicable, practical actions, optional `medium`-only context question, collapsible evidence/help, audio playback, and clean print/copy/share export).
 
 ## Elevation & Depth
 

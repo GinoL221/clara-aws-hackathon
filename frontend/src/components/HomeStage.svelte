@@ -94,17 +94,26 @@
   }
 </script>
 
-<div class="desk-grid">
-  <aside class="margin-note" aria-label={copy.home.marginStepKicker}>
-    <span class="margin-kicker">{copy.home.marginStepKicker}</span>
-    {copy.home.marginStepText}
-  </aside>
-
-  <section class="sheet sheet--ruled">
-    <h1 id="main-heading" tabindex="-1">
-      {copy.home.heading}
-    </h1>
-    <p class="lead">{copy.home.lead}</p>
+<section
+  aria-label={copy.home.heading}
+  class={`sheet sheet--ruled home-sheet${isDragging ? " is-dragging" : ""}`}
+  ondragover={(event) => {
+    if (!isUploading) {
+      event.preventDefault();
+      isDragging = true;
+    }
+  }}
+  ondragleave={(event) => {
+    if (event.currentTarget === event.target) {
+      isDragging = false;
+    }
+  }}
+  ondrop={handleDrop}
+>
+  <h1 id="main-heading" tabindex="-1">
+    {copy.home.heading}
+  </h1>
+  <p class="lead">{copy.home.lead}</p>
 
     <input
       bind:this={fileInputEl}
@@ -147,8 +156,6 @@
           <span>{copy.home.pasteText}</span>
         </button>
       </div>
-
-      <p class="hint-copy">{copy.home.uploadHint}</p>
     {/if}
 
     {#if selectedFile && previewUrl}
@@ -176,29 +183,6 @@
         <p class="plain-copy" style="margin-top: 0">{copy.home.analyzingPhoto}</p>
         <progress class="upload-progress" aria-label={copy.home.analyzingPhoto}></progress>
       </div>
-    {/if}
-
-    {#if !(selectedFile && previewUrl)}
-      <button
-        type="button"
-        class={`dropzone${isDragging ? " is-dragging" : ""}`}
-        aria-label={copy.home.dropzoneHint}
-        onclick={() => {
-          if (!isUploading) handleOpenFilePicker();
-        }}
-        ondragover={(event) => {
-          event.preventDefault();
-          isDragging = true;
-        }}
-        ondragleave={() => {
-          isDragging = false;
-        }}
-        ondrop={handleDrop}
-      >
-        <span class="hint-copy" style="margin-top: 0">
-          {copy.home.dropzoneHint}
-        </span>
-      </button>
     {/if}
 
     {#if uploadError}
@@ -271,13 +255,7 @@
         {copy.home.noticeBody}
       </p>
     </div>
-  </section>
-
-  <aside class="margin-note" aria-label={copy.home.marginListenKicker}>
-    <span class="margin-kicker">{copy.home.marginListenKicker}</span>
-    {copy.home.marginListenText}
-  </aside>
-</div>
+</section>
 
 <section class="samples-section">
   <h2 id="samples-heading" class="samples-heading">

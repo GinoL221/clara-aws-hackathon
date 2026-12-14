@@ -232,36 +232,6 @@ svg.ic {
   cursor: not-allowed;
 }
 
-/* Main reading desk layout */
-.desk-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 42rem) minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: start;
-  margin-top: 0.85rem;
-}
-
-.margin-note {
-  padding-top: 2.5rem;
-  font-family: var(--font-serif);
-  font-style: italic;
-  color: var(--color-stone);
-  font-size: 0.94rem;
-  line-height: 1.5;
-}
-
-.margin-kicker {
-  font-style: normal;
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-stone);
-  display: block;
-  margin-bottom: 0.45rem;
-}
-
 /* Paper Sheet */
 .sheet {
   width: 100%;
@@ -274,18 +244,19 @@ svg.ic {
   padding: 2rem 2.75rem 1.85rem;
   position: relative;
   min-width: 0;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-.desk-grid .sheet {
-  margin-top: 0;
-  padding: 2.5rem 3rem 2.25rem;
+.home-sheet.is-dragging {
+  border: 2px dashed var(--color-brand);
+  background: var(--color-lavender);
 }
 
 .sheet--ruled::before {
   content: "";
   position: absolute;
-  left: 3rem;
-  right: 3rem;
+  left: 2.75rem;
+  right: 2.75rem;
   top: 1.35rem;
   border-top: 1px solid var(--color-hairline);
 }
@@ -299,10 +270,6 @@ svg.ic {
   letter-spacing: -0.015em;
   color: var(--color-ink);
   text-wrap: balance;
-}
-
-.desk-grid .sheet h1 {
-  font-size: 2.35rem;
 }
 
 .lead {
@@ -398,26 +365,7 @@ svg.ic {
   width: 100%;
 }
 
-/* Upload dropzone, photo preview & Paste panel */
-.dropzone {
-  display: block;
-  width: 100%;
-  text-align: left;
-  margin-top: 1rem;
-  padding: 1rem 1.15rem;
-  min-block-size: 3rem;
-  border: 2px dashed var(--color-border);
-  border-radius: 0.55rem;
-  background: var(--color-linen);
-  transition: border-color 140ms ease, background-color 140ms ease;
-}
-
-.dropzone:hover,
-.dropzone.is-dragging {
-  border-color: var(--color-brand);
-  background: var(--color-lavender);
-}
-
+/* Photo preview & Paste panel */
 .photo-preview-card {
   margin-top: 1.25rem;
   padding: 1.15rem;
@@ -542,7 +490,9 @@ progress.upload-progress {
 
 /* Practice samples editorial list */
 .samples-section {
-  margin-top: 2rem;
+  width: 100%;
+  max-width: 58rem;
+  margin: 2rem auto 0;
 }
 
 .samples-heading {
@@ -700,8 +650,7 @@ progress.upload-progress {
 
 /* High contrast specific overrides matching GUIA-DE-MARCA.md & v5-hc */
 html[data-theme="high-contrast"] .brand-name,
-html[data-theme="high-contrast"] .brand-tagline,
-html[data-theme="high-contrast"] .margin-note {
+html[data-theme="high-contrast"] .brand-tagline {
   font-style: normal;
   font-family: var(--font-sans);
 }
@@ -712,10 +661,14 @@ html[data-theme="high-contrast"] .action-item,
 html[data-theme="high-contrast"] .checklist-box,
 html[data-theme="high-contrast"] .paste-form,
 html[data-theme="high-contrast"] .photo-preview-card,
-html[data-theme="high-contrast"] .dropzone,
 html[data-theme="high-contrast"] .field-control {
   border: 2px solid #ffffff;
   border-radius: 0.4rem;
+}
+
+html[data-theme="high-contrast"] .home-sheet.is-dragging {
+  border: 3px dashed #facc15;
+  background: #000000;
 }
 
 html[data-theme="high-contrast"] .sheet {
@@ -782,22 +735,6 @@ html[data-theme="high-contrast"] .btn-secondary.is-active {
   }
 }
 
-/* Tablet & smaller desktop */
-@media (max-width: 1024px) {
-  .desk-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .desk-grid .sheet {
-    order: 1;
-  }
-
-  .margin-note {
-    order: 2;
-    padding-top: 0;
-  }
-}
-
 /* Mobile & 360px reflow with A+ max scaling (RNF-03) */
 @media (max-width: 640px) {
   .container {
@@ -817,8 +754,7 @@ html[data-theme="high-contrast"] .btn-secondary.is-active {
     justify-content: flex-start;
   }
 
-  .sheet,
-  .desk-grid .sheet {
+  .sheet {
     padding: 1.2rem 1rem;
   }
 
@@ -826,8 +762,7 @@ html[data-theme="high-contrast"] .btn-secondary.is-active {
     display: none;
   }
 
-  .sheet h1,
-  .desk-grid .sheet h1 {
+  .sheet h1 {
     font-size: 1.55rem;
   }
 
@@ -839,11 +774,5 @@ html[data-theme="high-contrast"] .btn-secondary.is-active {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
-  }
-}
-
-@media (max-width: 640px), (hover: none) {
-  .dropzone {
-    display: none;
   }
 }
