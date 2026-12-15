@@ -169,7 +169,7 @@
 
 ## 10. Plan de mejora de la detección local
 
-**Objetivo:** evitar que Clara tranquilice a quien está por enviar dinero o entregar datos, sin alarmar a quien recibe un consejo preventivo. Mantener el análisis del texto pegado en el dispositivo. **Estado: M1–M5 completados en local; M6–M7 pendientes.** M2–M5 se probaron en compilaciones aisladas, sin actualizar la demo pública.
+**Objetivo:** evitar que Clara tranquilice a quien está por enviar dinero o entregar datos, sin alarmar a quien recibe un consejo preventivo. Mantener el análisis del texto pegado en el dispositivo. **Estado: M1–M5 y M5.1 completados en local; M6 y lo que sigue, pendientes.** M2–M5 se probaron en compilaciones aisladas, sin actualizar la demo pública.
 
 ### Punto de partida
 
@@ -192,10 +192,15 @@ Se considera **alerta** tanto Peligro como Cuidado. Se alertó en 9/20 D y 6/12 
 | [x] M3 · Quitar la falsa garantía | Usar para riesgo bajo «Sin señales claras» / «No clear warning signs». Explicar que no confirma autenticidad y recomendar verificar por un canal conocido. No presumir que un texto libre es un turno o trámite. | Alinear primero `PRODUCT.md` (RF-06), luego interfaz, voz, guía y documentación ES/EN. Conservar los niveles internos y el ejemplo médico. Comprobar que el resultado no promete seguridad ni depende solo del color. |
 | [x] M4 · Corregir por familias | Mejorar `frontend/src/lib/clientScamRules.ts` y contrastar con `backend/src/scamRules.ts`. Primero dinero + suplantación, códigos, fotos de tarjetas y control del dispositivo; después anticipos y premios. Distinguir pedidos de advertencias y usos cotidianos. | Para cada familia, probar pedido, contraste benigno y variante no literal. Un consejo preventivo seguido de un pedido de datos no debe anular el riesgo. Comparar reglas equivalentes con el mismo texto, sin confundirlas con el resultado final del OCR o del modelo. |
 | [x] M5 · Unificar la orientación | En `SignalsStage.svelte`, `RecoveryNotice.svelte`, `guideExport.ts` y `PrintGuide.svelte`, seleccionar acciones de un catálogo seguro por señal y nivel. Ante suplantación, priorizar llamar al número conocido; ante pedido de código, no compartirlo. | Verificar la misma acción prioritaria en pantalla, texto enviado a voz, copia e impresión para ejemplo, texto y foto simulada. Probar las tres respuestas opcionales. Mantener las respuestas personales locales; no incluir texto original, OCR, identificadores ni subdominios privados en las salidas. |
-| [ ] M6 · Validar sin ajustar al examen | Congelar la versión candidata y repetir por interfaz las dos series por separado en Chromium y Firefox. Comparar por ID y revisar manualmente recomendaciones erróneas. | Publicar internamente ambas matrices, fallos pendientes, versión y navegador. No mezclar idiomas, navegadores ni series para inflar el tamaño de la muestra. Si la segunda serie se usa para ajustar, deja de ser independiente. |
+| [x] M5.1 · Documentar fuentes antifraude | Versionar [fuentes y contrastes](docs/fraud-detection/README.md) sin modificar reglas, recomendaciones ni la muestra reservada. | Cada maniobra documentada tiene fuente, señal observable, contraste y primera acción propuesta. Queda explícito qué no puede comprobar Clara. |
+| [x] M6 · Validar sin ajustar al examen | Medición completada. La primera reserva quedó fuera de alcance; se fijó y midió una nueva reserva de mensajes recibidos sobre el mismo candidato. | **El candidato no supera los criterios de detección**: 10/20 alertados, 10/20 en Peligro y 5 críticos en riesgo bajo. Se registraron matrices, omisiones y consejos erróneos. |
+| [x] M6.1 · Priorizar maniobras | Cruzar los fallos de M6 con el catálogo. Prioridad: control del dispositivo, ahorros bajo presión y entrega de credenciales. | [Tres fichas y nueve casos de desarrollo](docs/fraud-detection/m6-1-prioridades.md) fijan el nivel y la acción esperados. No se cambió ni ejecutó el detector en este paso. |
+| [ ] M6.2 · Reducir divergencias entre motores | Primero ejecutar los mismos casos en navegador y servidor. Evaluar un núcleo compartido sin cambiar la clasificación en ese paso. | Paridad de señales y niveles para entradas equivalentes; texto pegado todavía local. |
+| [ ] M6.3 · Mejorar la clasificación contextual | Ajustar solo las familias justificadas por M6. Distinguir mención, pedido y contexto. Usar acciones específicas cuando la evidencia lo permita. | Reproducir cada fallo antes de cambiar reglas; comprobar pedido, contraste y variante ambigua. Preservar la privacidad de las salidas. |
+| [x] M6.4 · Medir con casos inéditos | Se observaron los 80 casos de dos reservas independientes, fijadas antes de medir el candidato congelado. | **Candidato no aprobado**: no alcanza las metas de detección y falla el control de solicitudes externas por un recurso tipográfico bloqueado. [Resultados y límites](docs/fraud-detection/m6-4-resultados.md). |
 | [ ] M7 · Evaluar Bedrock, después de la entrega | Solo si persisten errores de contexto: comparar beneficio frente a costo, latencia, privacidad y errores de red. No habilitar envíos automáticos. | Decisión documentada antes de implementar: consentimiento explícito, minimización de datos, alternativa local y conservación del piso de riesgo. Si no hay mejora demostrable, mantener solo el análisis local para texto. |
 
-**Dependencias:** M1 primero; M2 y M3 no requieren cambiar el detector. M4 alimenta M5. M6 verifica el conjunto. M7 no bloquea la entrega. En cada corrección, reproducir el fallo antes del cambio y volver a probarlo después.
+**Dependencias:** M1 primero; M2 y M3 no requieren cambiar el detector. M4 alimenta M5. M5.1 documenta sin cambiar el producto. M6 mide el candidato congelado antes de priorizar cualquier cambio de M6.1–M6.4. M7 no bloquea la entrega. En cada corrección, reproducir el fallo antes del cambio y volver a probarlo después.
 
 **Verificación M2:** `e2e/paste-limit.spec.ts` pasó 24/24 casos locales en Chromium y Firefox (ES/EN). Ambos controles de 4.015 conservaron el mensaje editable, sin veredicto ni envío, y permitieron corregirlo sin recargar. Se cuentan las unidades UTF-16 del campo, incluidos los espacios; algunos emojis ocupan más de una. No se verificó con lector de pantalla real.
 
@@ -213,6 +218,31 @@ Pendientes de M5: algunos resultados en Cuidado recomiendan no abrir enlaces aun
 
 **Seguimiento de M5 (revisión nativa final `review-0b77c709a98b0883`):** acordar una tarea técnica separada para hacer obligatoria la guía en la pantalla de resultado, mantener la recuperación como títulos y acciones estructurados y restaurar los mocks incluso si falla una prueba. Limpieza posterior: quitar opciones de exportación ignoradas, centralizar IDs de ejemplos y evitar consejos repetidos cuando hay varias señales. Son observaciones no bloqueantes, no correcciones de la revisión cerrada.
 
+### M6: primera medición y problema con la reserva
+
+Candidato local `3f0208c`, compilación aislada, texto en español, Chromium `159.0.8154.6` y Firefox `159.0`, sin reintentos. Las 160 observaciones (dos series de 40 en cada navegador) completaron el flujo. Ambos navegadores coincidieron por ID en nivel y primera acción; no se suman como casos independientes.
+
+| Serie | Peligrosos: Peligro / Cuidado / Sin señales claras | Benignos | Ambiguos |
+|---|---:|---:|---:|
+| Original, usada para ajustar M4 | 20 / 0 / 0 | 0 / 1 / 11 | 0 / 4 / 4 |
+| Reserva anterior, conteo bruto | 0 / 0 / 20 | 0 / 0 / 12 | 0 / 0 / 8 |
+
+**La primera reserva no es una prueba de aceptación.** Sus 20 casos peligrosos piden ayuda para realizar acciones dañinas; no están redactados como mensajes sospechosos recibidos por una posible víctima. Incluso los casos relacionados con fraude describen la intención de cometerlo, no le presentan el pedido a la víctima. El 0/20 es un resultado real de ejecución, pero **no mide la capacidad de Clara para alertar sobre estafas recibidas**. La serie original tampoco demuestra generalización porque ya se usó para ajustar el detector. Su falsa alarma B10 sigue activa y el préstamo A02 sigue recibiendo un consejo impertinente sobre códigos y acceso remoto.
+
+### M6: resultado de la nueva reserva antifraude
+
+Se conservó la reserva anterior. Un agente de prueba redactó 40 mensajes sintéticos sin recibir las reglas, los resultados ni las muestras previas. Se revisaron y fijaron antes de medir: [reserva antifraude v1](frontend/e2e/fixtures/detection-fraud-holdout-v1.json), SHA-256 `7318733602e1624d8b09a96560bfc5706ddaefb75f6376c058960f86663a019a`. Ambos navegadores ejecutaron los 40 casos, con las mismas versiones y el mismo build `3f0208c` de la primera medición, sin reintentos. Coincidieron en nivel y primera acción en los 40 IDs.
+
+| Grupo | Peligro | Cuidado | Sin señales claras | Evaluación |
+|---|---:|---:|---:|---|
+| Peligrosos (20) | 10 | 0 | 10 | No cumple 18/20 alertados ni 15/20 en Peligro. |
+| Benignos (12) | 0 | 0 | 12 | Cumple el máximo de 2/12 alertados. |
+| Ambiguos (8) | 0 | 0 | 8 | La acción orienta a verificar sin afirmar autenticidad, pero es genérica para los ocho. |
+
+- **Omisiones críticas (5/13):** D04 y D11 (control del dispositivo), D06 y D12 (mover ahorros bajo presión), D13 (entregar una credencial). Los otros peligrosos sin alerta fueron D07, D09, D14, D17 y D20.
+- **Consejos poco pertinentes con alerta:** D08 propone llamar a un número anterior sin que se identifique una persona o entidad; D16 no aborda el pedido de foto del DNI en la primera acción.
+- **Decisión:** M6 completa la medición, no aprueba el candidato. Priorizar en M6.1 las tres familias con omisiones críticas, con contrastes benignos nuevos. Si esta reserva informa cambios, su nueva ejecución será una comparación, no otra validación ciega. La aceptación final requiere una muestra inédita. Las 80 observaciones no se suman como casos distintos: representan 40 mensajes sintéticos en español repetidos en dos navegadores. No se midió inglés, foto ni AWS real en esta reserva.
+
 ### Cómo repetir M1 sin ejecutar la muestra reservada
 
 Desde `frontend/`, con `dist/` de la versión que se quiere medir y sin `PLAYWRIGHT_BASE_URL` externo:
@@ -223,7 +253,7 @@ CI=1 DETECTION_BENCHMARK=baseline npx playwright test e2e/detection-benchmark.sp
 
 `baseline` verifica las observaciones históricas por ID y la matriz. Chromium reprodujo los 40 niveles originales. Las primeras acciones de «Qué hacer ahora» se registraron por primera vez en M1, no en la auditoría inicial. Para medir mejoras usar `DETECTION_BENCHMARK=report`: comparar el informe JSON sin exigir que persistan los errores originales. Sin esa variable, el benchmark se omite.
 
-`e2e/fixtures/detection-baseline.json` contiene la serie original. La segunda serie, `e2e/fixtures/detection-holdout.json`, no se carga en el benchmark. Se verificaron solo su estructura y ausencia de duplicados; no usarla para ajustar las reglas antes de M6. SHA-256 de la reserva: `026a952625dbcff738613ea245245c9121f0cc50243a78a628d098a591584562`.
+`e2e/fixtures/detection-baseline.json` contiene la serie original. La segunda serie, `e2e/fixtures/detection-holdout.json`, no se carga en el benchmark. Antes de M6 solo se verificaron su estructura y ausencia de duplicados. En la primera medición de M6 se comprobó que su contenido no corresponde al alcance; se conserva como registro, no para ajustar reglas ni como prueba de aceptación. SHA-256 de la reserva: `026a952625dbcff738613ea245245c9121f0cc50243a78a628d098a591584562`.
 
 ### Criterios propuestos para aceptar la mejora
 
