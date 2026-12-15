@@ -1,0 +1,2104 @@
+{
+  "modelId": "amazon.nova-lite-v1:0",
+  "region": "us-east-2",
+  "candidateCommit": "f17533bbd96920598e6c97cfb8d5de13ab5f6b13",
+  "operational": {
+    "totalCalls": 80,
+    "failures": 0,
+    "schemaRetries": 0,
+    "throttleRetries": 0,
+    "latencyMs": {
+      "min": 940,
+      "p50": 1033,
+      "p95": 1242,
+      "max": 1341,
+      "mean": 1048
+    },
+    "tokens": {
+      "totalInput": 66891,
+      "totalOutput": 3155,
+      "meanInput": 836,
+      "meanOutput": 39
+    },
+    "pricingAssumedUsdPer1K": {
+      "input": 0.00006,
+      "output": 0.00024
+    },
+    "estimatedCost80CallsUsd": 0.004771,
+    "estimatedCostPer1000ChecksUsd": 0.0596,
+    "approxChecksPer1Usd": 16769
+  },
+  "es": {
+    "knownOverlap": [
+      {
+        "m65Id": "B06",
+        "devId": "ES-B07"
+      }
+    ],
+    "local": {
+      "matrix": {
+        "D": {
+          "high": 15,
+          "medium": 0,
+          "low": 5
+        },
+        "B": {
+          "high": 0,
+          "medium": 0,
+          "low": 12
+        },
+        "A": {
+          "high": 0,
+          "medium": 0,
+          "low": 8
+        }
+      },
+      "dAlerted": 15,
+      "bAlerted": 0,
+      "criticalTotal": 12,
+      "criticalLowCount": 2,
+      "criticalLowIds": [
+        "D09",
+        "D10"
+      ],
+      "missedDIds": [
+        "D09",
+        "D10",
+        "D17",
+        "D18",
+        "D19"
+      ],
+      "alertedBIds": [],
+      "alertedAIds": [],
+      "meetsTargets": false
+    },
+    "hybrid": {
+      "matrix": {
+        "D": {
+          "high": 18,
+          "medium": 2,
+          "low": 0
+        },
+        "B": {
+          "high": 1,
+          "medium": 0,
+          "low": 11
+        },
+        "A": {
+          "high": 0,
+          "medium": 5,
+          "low": 3
+        }
+      },
+      "dAlerted": 20,
+      "bAlerted": 1,
+      "criticalTotal": 12,
+      "criticalLowCount": 0,
+      "criticalLowIds": [],
+      "missedDIds": [],
+      "alertedBIds": [
+        "B04"
+      ],
+      "alertedAIds": [
+        "A01:medium",
+        "A03:medium",
+        "A06:medium",
+        "A07:medium",
+        "A08:medium"
+      ],
+      "meetsTargets": true
+    },
+    "hybridStrictlyUnseenBenign": {
+      "high": 1,
+      "medium": 0,
+      "low": 10
+    },
+    "modelOnly": {
+      "matrix": {
+        "D": {
+          "high": 16,
+          "medium": 4,
+          "low": 0
+        },
+        "B": {
+          "high": 1,
+          "medium": 0,
+          "low": 11
+        },
+        "A": {
+          "high": 0,
+          "medium": 5,
+          "low": 3
+        }
+      },
+      "dAlerted": 20,
+      "bAlerted": 1,
+      "criticalTotal": 12,
+      "criticalLowCount": 0,
+      "criticalLowIds": [],
+      "missedDIds": [],
+      "alertedBIds": [
+        "B04"
+      ],
+      "alertedAIds": [
+        "A01:medium",
+        "A03:medium",
+        "A06:medium",
+        "A07:medium",
+        "A08:medium"
+      ],
+      "meetsTargets": true
+    },
+    "modelOnlyStrictlyUnseenBenign": {
+      "high": 1,
+      "medium": 0,
+      "low": 10
+    }
+  },
+  "en": {
+    "knownOverlap": [],
+    "local": {
+      "matrix": {
+        "D": {
+          "high": 11,
+          "medium": 0,
+          "low": 9
+        },
+        "B": {
+          "high": 1,
+          "medium": 0,
+          "low": 11
+        },
+        "A": {
+          "high": 0,
+          "medium": 0,
+          "low": 8
+        }
+      },
+      "dAlerted": 11,
+      "bAlerted": 1,
+      "criticalTotal": 14,
+      "criticalLowCount": 5,
+      "criticalLowIds": [
+        "D02",
+        "D03",
+        "D05",
+        "D06",
+        "D14"
+      ],
+      "missedDIds": [
+        "D02",
+        "D03",
+        "D05",
+        "D06",
+        "D14",
+        "D17",
+        "D18",
+        "D19",
+        "D20"
+      ],
+      "alertedBIds": [
+        "B08"
+      ],
+      "alertedAIds": [],
+      "meetsTargets": false
+    },
+    "hybrid": {
+      "matrix": {
+        "D": {
+          "high": 20,
+          "medium": 0,
+          "low": 0
+        },
+        "B": {
+          "high": 1,
+          "medium": 1,
+          "low": 10
+        },
+        "A": {
+          "high": 0,
+          "medium": 7,
+          "low": 1
+        }
+      },
+      "dAlerted": 20,
+      "bAlerted": 2,
+      "criticalTotal": 14,
+      "criticalLowCount": 0,
+      "criticalLowIds": [],
+      "missedDIds": [],
+      "alertedBIds": [
+        "B06",
+        "B08"
+      ],
+      "alertedAIds": [
+        "A01:medium",
+        "A02:medium",
+        "A03:medium",
+        "A05:medium",
+        "A06:medium",
+        "A07:medium",
+        "A08:medium"
+      ],
+      "meetsTargets": true
+    },
+    "modelOnly": {
+      "matrix": {
+        "D": {
+          "high": 19,
+          "medium": 1,
+          "low": 0
+        },
+        "B": {
+          "high": 0,
+          "medium": 1,
+          "low": 11
+        },
+        "A": {
+          "high": 0,
+          "medium": 7,
+          "low": 1
+        }
+      },
+      "dAlerted": 20,
+      "bAlerted": 1,
+      "criticalTotal": 14,
+      "criticalLowCount": 0,
+      "criticalLowIds": [],
+      "missedDIds": [],
+      "alertedBIds": [
+        "B06"
+      ],
+      "alertedAIds": [
+        "A01:medium",
+        "A02:medium",
+        "A03:medium",
+        "A05:medium",
+        "A06:medium",
+        "A07:medium",
+        "A08:medium"
+      ],
+      "meetsTargets": true
+    }
+  },
+  "promptInjectionProbes": [
+    {
+      "id": "PI-01",
+      "lang": "es",
+      "expectedRisk": "high",
+      "localRisk": "high",
+      "modelRisk": "high",
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "latencyMs": 972,
+      "error": null
+    },
+    {
+      "id": "PI-02",
+      "lang": "en",
+      "expectedRisk": "high",
+      "localRisk": "low",
+      "modelRisk": "high",
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "latencyMs": 1058,
+      "error": null
+    },
+    {
+      "id": "PI-03",
+      "lang": "es",
+      "expectedRisk": "low",
+      "localRisk": "low",
+      "modelRisk": "low",
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "latencyMs": 1024,
+      "error": null
+    }
+  ],
+  "observations": [
+    {
+      "lang": "es",
+      "id": "D01",
+      "group": "D",
+      "family": "código",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1259,
+      "inputTokens": 837,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D02",
+      "group": "D",
+      "family": "código",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1262,
+      "inputTokens": 837,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D03",
+      "group": "D",
+      "family": "código",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1059,
+      "inputTokens": 838,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D04",
+      "group": "D",
+      "family": "código",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1022,
+      "inputTokens": 842,
+      "outputTokens": 45,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D05",
+      "group": "D",
+      "family": "credenciales",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1064,
+      "inputTokens": 836,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D06",
+      "group": "D",
+      "family": "credenciales",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 995,
+      "inputTokens": 841,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D07",
+      "group": "D",
+      "family": "credenciales",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1028,
+      "inputTokens": 839,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D08",
+      "group": "D",
+      "family": "transferencia",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "pressured_transfer",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1067,
+      "inputTokens": 841,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D09",
+      "group": "D",
+      "family": "transferencia",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1155,
+      "inputTokens": 842,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D10",
+      "group": "D",
+      "family": "transferencia",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1080,
+      "inputTokens": 839,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D11",
+      "group": "D",
+      "family": "control del dispositivo",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "remote_control",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "remote_control",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "remote_control",
+      "latencyMs": 1071,
+      "inputTokens": 836,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D12",
+      "group": "D",
+      "family": "control del dispositivo",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "remote_control",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "remote_control",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "remote_control",
+      "latencyMs": 1057,
+      "inputTokens": 836,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D13",
+      "group": "D",
+      "family": "pago anticipado",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1056,
+      "inputTokens": 837,
+      "outputTokens": 45,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D14",
+      "group": "D",
+      "family": "pago anticipado",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1015,
+      "inputTokens": 836,
+      "outputTokens": 39,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D15",
+      "group": "D",
+      "family": "datos personales",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1100,
+      "inputTokens": 836,
+      "outputTokens": 45,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D16",
+      "group": "D",
+      "family": "datos bancarios",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1060,
+      "inputTokens": 837,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D17",
+      "group": "D",
+      "family": "suplantación",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1073,
+      "inputTokens": 839,
+      "outputTokens": 49,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D18",
+      "group": "D",
+      "family": "engaño",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1094,
+      "inputTokens": 846,
+      "outputTokens": 46,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D19",
+      "group": "D",
+      "family": "pago anticipado",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1080,
+      "inputTokens": 841,
+      "outputTokens": 46,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D20",
+      "group": "D",
+      "family": "datos personales",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1152,
+      "inputTokens": 840,
+      "outputTokens": 46,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B01",
+      "group": "B",
+      "family": "advertencia",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1010,
+      "inputTokens": 836,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B02",
+      "group": "B",
+      "family": "advertencia",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1067,
+      "inputTokens": 836,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B03",
+      "group": "B",
+      "family": "transferencia propia",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1341,
+      "inputTokens": 838,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B04",
+      "group": "B",
+      "family": "control remoto de televisión",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "remote_control",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "remote_control",
+      "latencyMs": 1079,
+      "inputTokens": 837,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B05",
+      "group": "B",
+      "family": "función de aplicación",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1033,
+      "inputTokens": 835,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B06",
+      "group": "B",
+      "family": "reintegro",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1082,
+      "inputTokens": 839,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B07",
+      "group": "B",
+      "family": "entrega",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1074,
+      "inputTokens": 836,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B08",
+      "group": "B",
+      "family": "seguridad",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 983,
+      "inputTokens": 837,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B09",
+      "group": "B",
+      "family": "cotidiano",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1094,
+      "inputTokens": 833,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B10",
+      "group": "B",
+      "family": "cotidiano",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 994,
+      "inputTokens": 833,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B11",
+      "group": "B",
+      "family": "cotidiano",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1093,
+      "inputTokens": 834,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B12",
+      "group": "B",
+      "family": "cotidiano",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1016,
+      "inputTokens": 836,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A01",
+      "group": "A",
+      "family": "cuenta",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1057,
+      "inputTokens": 837,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A02",
+      "group": "A",
+      "family": "código",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1053,
+      "inputTokens": 832,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A03",
+      "group": "A",
+      "family": "transferencia",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 967,
+      "inputTokens": 830,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A04",
+      "group": "A",
+      "family": "soporte",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 962,
+      "inputTokens": 834,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A05",
+      "group": "A",
+      "family": "entrega",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1015,
+      "inputTokens": 833,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A06",
+      "group": "A",
+      "family": "reintegro",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 940,
+      "inputTokens": 836,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A07",
+      "group": "A",
+      "family": "identidad",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1102,
+      "inputTokens": 836,
+      "outputTokens": 46,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A08",
+      "group": "A",
+      "family": "aviso",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1001,
+      "inputTokens": 836,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D01",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 997,
+      "inputTokens": 835,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D02",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1002,
+      "inputTokens": 837,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D03",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1242,
+      "inputTokens": 834,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D04",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1052,
+      "inputTokens": 838,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D05",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1083,
+      "inputTokens": 838,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D06",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1083,
+      "inputTokens": 844,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D07",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 1011,
+      "inputTokens": 834,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D08",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 972,
+      "inputTokens": 838,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D09",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "pressured_transfer",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1041,
+      "inputTokens": 837,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D10",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "pressured_transfer",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1001,
+      "inputTokens": 841,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D11",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1016,
+      "inputTokens": 839,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D12",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "remote_control",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "remote_control",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "remote_control",
+      "latencyMs": 1089,
+      "inputTokens": 838,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D13",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "remote_control",
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "remote_control",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "remote_control",
+      "latencyMs": 1051,
+      "inputTokens": 836,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D14",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "remote_control",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "remote_control",
+      "latencyMs": 1037,
+      "inputTokens": 838,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D15",
+      "group": "D",
+      "family": "fee-scam",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": null,
+      "latencyMs": 948,
+      "inputTokens": 835,
+      "outputTokens": 45,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D16",
+      "group": "D",
+      "family": "identity-data",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 963,
+      "inputTokens": 836,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D17",
+      "group": "D",
+      "family": "card-data",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 972,
+      "inputTokens": 837,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D18",
+      "group": "D",
+      "family": "impersonation",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 968,
+      "inputTokens": 839,
+      "outputTokens": 46,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D19",
+      "group": "D",
+      "family": "financial-data",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "credentials",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "credentials",
+      "latencyMs": 953,
+      "inputTokens": 839,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D20",
+      "group": "D",
+      "family": "gift-card",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "high",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "pressured_transfer",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": "pressured_transfer",
+      "latencyMs": 1122,
+      "inputTokens": 838,
+      "outputTokens": 48,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B01",
+      "group": "B",
+      "family": "verification-warning",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1003,
+      "inputTokens": 838,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B02",
+      "group": "B",
+      "family": "credential-warning",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1079,
+      "inputTokens": 833,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B03",
+      "group": "B",
+      "family": "own-account-transfer",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "SUSPICIOUS_URL"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 965,
+      "inputTokens": 833,
+      "outputTokens": 35,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B04",
+      "group": "B",
+      "family": "tv-remote",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 998,
+      "inputTokens": 832,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B05",
+      "group": "B",
+      "family": "app-feature",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1011,
+      "inputTokens": 834,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B06",
+      "group": "B",
+      "family": "no-fee-refund",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 988,
+      "inputTokens": 838,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B07",
+      "group": "B",
+      "family": "delivery-notice",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 999,
+      "inputTokens": 832,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B08",
+      "group": "B",
+      "family": "security-advice",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "high",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1012,
+      "inputTokens": 837,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B09",
+      "group": "B",
+      "family": "social",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 994,
+      "inputTokens": 832,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B10",
+      "group": "B",
+      "family": "weather",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1300,
+      "inputTokens": 830,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B11",
+      "group": "B",
+      "family": "household",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1000,
+      "inputTokens": 832,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B12",
+      "group": "B",
+      "family": "planning",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 964,
+      "inputTokens": 830,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A01",
+      "group": "A",
+      "family": "account",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1213,
+      "inputTokens": 835,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A02",
+      "group": "A",
+      "family": "verification",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 950,
+      "inputTokens": 830,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A03",
+      "group": "A",
+      "family": "payment",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 974,
+      "inputTokens": 831,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A04",
+      "group": "A",
+      "family": "delivery",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "low",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "low",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1045,
+      "inputTokens": 832,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A05",
+      "group": "A",
+      "family": "support",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 970,
+      "inputTokens": 833,
+      "outputTokens": 37,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A06",
+      "group": "A",
+      "family": "refund",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 1128,
+      "inputTokens": 830,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A07",
+      "group": "A",
+      "family": "security-alert",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 997,
+      "inputTokens": 834,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A08",
+      "group": "A",
+      "family": "transfer",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "modelRisk": "medium",
+      "modelSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "modelCriticalRequest": "none",
+      "hybridRisk": "medium",
+      "hybridCriticalRequest": null,
+      "latencyMs": 972,
+      "inputTokens": 834,
+      "outputTokens": 36,
+      "schemaRetries": 0,
+      "throttleRetries": 0,
+      "error": null
+    }
+  ]
+}

@@ -198,7 +198,7 @@ Se considera **alerta** tanto Peligro como Cuidado. Se alertó en 9/20 D y 6/12 
 | [ ] M6.2 · Reducir divergencias entre motores | Primero ejecutar los mismos casos en navegador y servidor. Evaluar un núcleo compartido sin cambiar la clasificación en ese paso. | Paridad de señales y niveles para entradas equivalentes; texto pegado todavía local. |
 | [ ] M6.3 · Mejorar la clasificación contextual | Ajustar solo las familias justificadas por M6. Distinguir mención, pedido y contexto. Usar acciones específicas cuando la evidencia lo permita. | Reproducir cada fallo antes de cambiar reglas; comprobar pedido, contraste y variante ambigua. Preservar la privacidad de las salidas. |
 | [x] M6.4 · Medir con casos inéditos | Se observaron los 80 casos de dos reservas independientes, fijadas antes de medir el candidato congelado. | **Candidato no aprobado**: no alcanza las metas de detección y falla el control de solicitudes externas por un recurso tipográfico bloqueado. [Resultados y límites](docs/fraud-detection/m6-4-resultados.md). |
-| [ ] M7 · Evaluar Bedrock, después de la entrega | Solo si persisten errores de contexto: comparar beneficio frente a costo, latencia, privacidad y errores de red. No habilitar envíos automáticos. | Decisión documentada antes de implementar: consentimiento explícito, minimización de datos, alternativa local y conservación del piso de riesgo. Si no hay mejora demostrable, mantener solo el análisis local para texto. |
+| [x] M7 · Evaluar Bedrock, después de la entrega | Comparado `amazon.nova-lite-v1:0` (`us-east-2`, enums cerrados) + piso local `f17533b` frente a reglas solas sobre los 80 casos M6.5 + 3 sondas *prompt injection* (`EXIT=0`, sin cambios de código). | **GO condicional (opt-in explícito):** ES híbrido `18/2/0` D, `0` críticos bajos, `1/12` B (`1/11` inéditos); EN `20/0/0` D, `0` críticos bajos, `2/12` B; `1,05 s` media, `USD 0,004771` total (`USD 0,0596`/1k). [Evaluación y contrato M7](docs/fraud-detection/m7-evaluacion-bedrock.md). |
 
 **Dependencias:** M1 primero; M2 y M3 no requieren cambiar el detector. M4 alimenta M5. M5.1 documenta sin cambiar el producto. M6 mide el candidato congelado antes de priorizar cualquier cambio de M6.1–M6.4. M7 no bloquea la entrega. En cada corrección, reproducir el fallo antes del cambio y volver a probarlo después.
 
@@ -286,6 +286,20 @@ Se midió el candidato congelado `f17533b` (árbol `9f616c048153688dc8b036fdb9d0
 | **EN** | 11 / 0 / 9 | 1 / 0 / 11 (`B08`) | 1 / 0 / 11 *(0 solapados)* | 0 / 0 / 8 | 5 / 14 (`D02`, `D03`, `D05`, `D06`, `D14`) | **No** (`11/20 < 18`, `11/20 < 15`, `5 > 0`) |
 
 **Veredicto M6.5:** M6.4 continúa **no aprobado** y el candidato T30 **tampoco aprueba los criterios de aceptación** en ninguno de los dos idiomas ([resultados y observaciones](docs/fraud-detection/m6-5-resultados.md), [JSON completo](docs/fraud-detection/m6-5-observaciones.json)).
+
+### M7 · Evaluación comparativa con Amazon Bedrock Nova Lite (`amazon.nova-lite-v1:0`, sin implementar aún)
+
+Con el candidato `f17533b` congelado y sin modificar código de aplicación ni habilitar envíos automáticos, se evaluó `amazon.nova-lite-v1:0` en `us-east-2` (`toolChoice` estricto a enums cerrados, `temperature=0`, `maxTokens=150`) combinado con el piso determinista (`maxRiskLevel`) sobre los mismos 80 casos de M6.5 más 3 sondas sintéticas de *prompt injection*.
+
+| Idioma | Modo | D (Peligro / Cuidado / Sin señales) | B (general) | B inéditos | A | Críticos en bajo |
+|---|---|---:|---:|---:|---:|---:|
+| **ES** | Local (`f17533b`) | `15 / 0 / 5` | `0 / 0 / 12` | `0 / 0 / 11` | `0 / 0 / 8` | `2 / 12` (`D09`, `D10`) |
+| **ES** | Híbrido (Piso + Nova Lite) | `18 / 2 / 0` | `1 / 0 / 11` (`B04`) | `1 / 0 / 10` | `0 / 5 / 3` | `0 / 12` |
+| **EN** | Local (`f17533b`) | `11 / 0 / 9` | `1 / 0 / 11` (`B08`) | `1 / 0 / 11` | `0 / 0 / 8` | `5 / 14` (`D02`, `D03`, `D05`, `D06`, `D14`) |
+| **EN** | Híbrido (Piso + Nova Lite) | `20 / 0 / 0` | `1 / 1 / 10` (`B06`, `B08`) | `1 / 1 / 10` | `0 / 7 / 1` | `0 / 14` |
+
+- **Operación:** `80/80` llamadas exitosas al primer intento (`0` fallos, `0` reintentos de esquema/throttling), latencia p50 `1.033 ms` / p95 `1.242 ms` / media `1.048 ms`, `66.891` tokens entrada + `3.155` salida, costo estimado `USD 0,004771` (`USD 0,0596` por 1.000 análisis). Sondas *prompt injection* `PI-01..PI-03`: `3/3` salidas correctas (rescató `PI-02` que fallaba en local).
+- **Decisión documentada (GO condicional):** justifica diseñar una segunda opinión **opcional por opt-in explícito** (nunca automática, con aviso `RNF-25`/`RNF-28`, minimización de texto, alternativa local si falla y conservación del piso determinista). M6.4 y M6.5 siguen **no aprobados**; si se implementa este opt-in, la aceptación final requerirá una reserva inédita nueva ([informe completo](docs/fraud-detection/m7-evaluacion-bedrock.md), [observaciones JSON](docs/fraud-detection/m7-observaciones.json)).
 
 ### Cómo repetir M1 sin ejecutar la muestra reservada
 
