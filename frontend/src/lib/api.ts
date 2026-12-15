@@ -3,7 +3,8 @@ import type {
   GuidePlan,
   GuideStep,
   Language,
-  SpeakRate
+  SpeakRate,
+  TextSecondOpinionResponse
 } from "../types/guide";
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
@@ -45,6 +46,13 @@ export async function analyzeDocumentApi(params: {
   language: Language;
 }): Promise<GuidePlan> {
   return postJson<GuidePlan>("/api/analyze-document", params, 28000);
+}
+
+export async function analyzeTextApi(params: {
+  text: string;
+  language: Language;
+}): Promise<TextSecondOpinionResponse> {
+  return postJson<TextSecondOpinionResponse>("/api/analyze-text", params, 15000);
 }
 
 export async function explainStepApi(params: {

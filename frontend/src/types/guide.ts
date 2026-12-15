@@ -53,6 +53,12 @@ export interface ExplainStepResponse {
   example: string;
 }
 
+export interface TextSecondOpinionResponse {
+  riskLevel: RiskLevel;
+  signalCodes: ScamSignalCode[];
+  criticalRequest: CriticalRequest | "none";
+}
+
 export interface SignalDetail {
   title: string;
   detail: string;

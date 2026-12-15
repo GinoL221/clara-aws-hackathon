@@ -16,10 +16,18 @@ const analyzeMock = vi.hoisted(() =>
     photoEvidence: undefined as undefined | { signalCodes: string[]; flaggedDomains: string[] }
   }))
 );
+const analyzeTextMock = vi.hoisted(() =>
+  vi.fn(async () => ({
+    riskLevel: "high" as const,
+    signalCodes: ["SENSITIVE_DATA_REQUEST" as const],
+    criticalRequest: "credentials" as const
+  }))
+);
 vi.mock("../lib/speech", () => ({ createSpeechController: () => speechMock }));
 vi.mock("../lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/api")>()),
-  analyzeDocumentApi: analyzeMock
+  analyzeDocumentApi: analyzeMock,
+  analyzeTextApi: analyzeTextMock
 }));
 vi.mock("../lib/imageResize", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/imageResize")>()),
@@ -623,5 +631,67 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
       "href",
       "#main-heading"
     );
+  });
+
+  it("offers opt-in AI second opinion only for pasted text, requires explicit consent after optional redaction, and preserves local guidance on failure", async () => {
+    const user = userEvent.setup();
+    const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    analyzeTextMock.mockClear();
+
+    const { container } = render(App);
+
+    // Preset must NOT show the pasted-text opt-in section
+    await user.click(screen.getByRole("button", { name: /Turno médico de prueba/i }));
+    expect(screen.queryByRole("button", { name: /Pedir segunda opinión con IA/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Volver al inicio$/i }));
+
+    // Pasting text remains 100% local on initial check (0 API calls)
+    await user.click(screen.getByRole("button", { name: "Pegar texto" }));
+    await user.type(screen.getByLabelText(/Pega aquí el texto/i), "Reply with the password you use to sign in. Juan");
+    await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
+    expect(analyzeTextMock).not.toHaveBeenCalled();
+    expect(screen.getByText("Sin señales claras", { selector: "strong" })).toBeInTheDocument();
+
+    // Opening opt-in reveals disclosure + editable autocomplete=off textarea without sending yet
+    await user.click(screen.getByRole("button", { name: /Pedir segunda opinión con IA/i }));
+    expect(analyzeTextMock).not.toHaveBeenCalled();
+    expect(screen.getByText(/Amazon Bedrock/i)).toBeVisible();
+    const redactBox = screen.getByLabelText(/Revisa o borra datos personales antes de enviar/i);
+    expect(redactBox).toHaveAttribute("autocomplete", "off");
+    expect(redactBox).toHaveValue("Reply with the password you use to sign in. Juan");
+
+    // Simulate failure first: local verdict stays intact and error alert is shown
+    analyzeTextMock.mockRejectedValueOnce(new Error("Service unavailable"));
+    await user.click(screen.getByRole("button", { name: /Confirmar y enviar para segunda opinión/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/No pudimos obtener la segunda opinión/i);
+    expect(screen.getByText("Sin señales claras", { selector: "strong" })).toBeInTheDocument();
+
+    // Redact personal name before confirming and succeed
+    await user.clear(redactBox);
+    await user.type(redactBox, "Reply with the password you use to sign in.");
+    await user.click(screen.getByRole("button", { name: /Confirmar y enviar para segunda opinión/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Peligro", { selector: "strong" })).toBeInTheDocument();
+    });
+    expect(analyzeTextMock).toHaveBeenLastCalledWith({
+      text: "Reply with the password you use to sign in.",
+      language: "es"
+    });
+    expect(container.querySelector(".plan-list .action-text")!.textContent).toMatch(/No compartas la clave/i);
+    expect(screen.getByText(/Segunda opinión con IA aplicada/i)).toBeVisible();
+    expect(JSON.stringify(window.localStorage)).not.toContain("password");
+
+    // Switching language translates the second-opinion result without another API call
+    const callsBeforeLangSwitch = analyzeTextMock.mock.calls.length;
+    await user.click(screen.getByRole("button", { name: /^EN · English$/i }));
+    expect(screen.getByText("Danger", { selector: "strong" })).toBeInTheDocument();
+    expect(container.querySelector(".plan-list .action-text")!.textContent).toMatch(/Do not share your password/i);
+    expect(analyzeTextMock).toHaveBeenCalledTimes(callsBeforeLangSwitch);
+
+    // Export never leaks raw pasted text
+    await user.click(screen.getByRole("button", { name: "Copy steps" }));
+    expect(clipboard.mock.lastCall![0]).not.toContain("Reply with the password");
+    clipboard.mockRestore();
   });
 });

@@ -7,8 +7,9 @@
   import { createGuideExport } from "./lib/guideExport";
   import SignalsStage from "./components/SignalsStage.svelte";
   import { COPY } from "./i18n/copy";
-  import { analyzeDocumentApi } from "./lib/api";
+  import { analyzeDocumentApi, analyzeTextApi } from "./lib/api";
   import { buildPlanFromPastedText } from "./lib/clientScamRules";
+  import { applyAiSecondOpinion } from "./lib/secondOpinion";
   import { pastedTextExcess } from "./lib/pastedText";
   import { isSupportedImageFile, prepareImageForUpload } from "./lib/imageResize";
   import {
@@ -24,7 +25,8 @@
     AppStage,
     GuidePlan,
     Language,
-    SpeakRate
+    SpeakRate,
+    TextSecondOpinionResponse
   } from "./types/guide";
 
   let prefs = $state<UserPreferences>(loadPreferences());
@@ -55,6 +57,9 @@
 
   let isUploading = $state(false);
   let uploadError = $state<string | null>(null);
+  let secondOpinionResult = $state<TextSecondOpinionResponse | null>(null);
+  let isSecondOpinionLoading = $state(false);
+  let secondOpinionError = $state<string | null>(null);
 
   let isSpeaking = $state(false);
   let isSpeechLoading = $state(false);
@@ -165,7 +170,10 @@
         activePlan = translated;
       }
     } else if (activePlan && !isPhotoResult && pastedRawText !== null) {
-      activePlan = buildPlanFromPastedText(pastedRawText, nextLang);
+      const localPlan = buildPlanFromPastedText(pastedRawText, nextLang);
+      activePlan = secondOpinionResult
+        ? applyAiSecondOpinion(localPlan, secondOpinionResult, nextLang)
+        : localPlan;
     }
   }
 
@@ -189,6 +197,9 @@
     resultDate = new Date();
     isPhotoResult = false;
     pastedRawText = rawPastedText;
+    secondOpinionResult = null;
+    isSecondOpinionLoading = false;
+    secondOpinionError = null;
     stage = "signals";
     if (wasHome && typeof window !== "undefined") {
       try {
@@ -206,6 +217,9 @@
     activePlan = null;
     isPhotoResult = false;
     pastedRawText = null;
+    secondOpinionResult = null;
+    isSecondOpinionLoading = false;
+    secondOpinionError = null;
     focusMainHeading();
   }
 
@@ -265,6 +279,27 @@
     const plan = buildPlanFromPastedText(text, prefs.language);
     startGuideWithPlan(plan, text);
   }
+
+  async function handleRequestSecondOpinion(redactedText: string) {
+    if (!activePlan || isPhotoResult || isSecondOpinionLoading) return;
+    const trimmed = redactedText.trim();
+    if (!trimmed || pastedTextExcess(trimmed) > 0) return;
+    isSecondOpinionLoading = true;
+    secondOpinionError = null;
+    try {
+      const response = await analyzeTextApi({ text: trimmed, language: prefs.language });
+      secondOpinionResult = response;
+      const localBase =
+        pastedRawText !== null ? buildPlanFromPastedText(pastedRawText, prefs.language) : activePlan;
+      activePlan = applyAiSecondOpinion(localBase, response, prefs.language);
+      announce(copy.result.secondOpinion.appliedNotice);
+    } catch {
+      secondOpinionError = copy.result.secondOpinion.errorNotice;
+      announce(copy.result.secondOpinion.errorNotice);
+    } finally {
+      isSecondOpinionLoading = false;
+    }
+  }
 </script>
 
 <div class="app-shell interactive-app">
@@ -311,6 +346,13 @@
         onListen={handleToggleListen}
         onAnnounce={announce}
         onBack={handleGoHome}
+        canRequestSecondOpinion={!isPhotoResult && activePlan.sourceType !== "preset" && pastedRawText !== null}
+        {pastedRawText}
+        hasSecondOpinion={secondOpinionResult !== null}
+        {isSecondOpinionLoading}
+        {secondOpinionError}
+        onRequestSecondOpinion={handleRequestSecondOpinion}
+        onClearSecondOpinionError={() => { secondOpinionError = null; }}
       />
     {/if}
   </main>

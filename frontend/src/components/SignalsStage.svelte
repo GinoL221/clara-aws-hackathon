@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { UiCopy } from "../i18n/copy";
   import { SPEECH_RATES } from "../lib/preferences";
+  import { pastedTextExcess } from "../lib/pastedText";
   import type { GuidePlan, Language, SampleHighlight, SpeakRate } from "../types/guide";
   import { formatGuideExport, type GuideExport } from "../lib/guideExport";
   import {
@@ -25,7 +26,14 @@
     onChangeSpeechRate,
     onListen,
     onAnnounce,
-    onBack
+    onBack,
+    canRequestSecondOpinion = false,
+    pastedRawText = null,
+    hasSecondOpinion = false,
+    isSecondOpinionLoading = false,
+    secondOpinionError = null,
+    onRequestSecondOpinion,
+    onClearSecondOpinionError
   }: {
     copy: UiCopy;
     plan: GuidePlan;
@@ -40,11 +48,21 @@
     onListen: (text: string) => void;
     onAnnounce: (message: string) => void;
     onBack: () => void;
+    canRequestSecondOpinion?: boolean;
+    pastedRawText?: string | null;
+    hasSecondOpinion?: boolean;
+    isSecondOpinionLoading?: boolean;
+    secondOpinionError?: string | null;
+    onRequestSecondOpinion?: (redactedText: string) => void;
+    onClearSecondOpinionError?: () => void;
   } = $props();
 
   let copyStatus = $state<"idle" | "copied" | "failed">("idle");
   let shareStatus = $state<"idle" | "shared" | "failed">("idle");
   let selectedExpectedOption = $state<ExpectedMessageOption | null>(null);
+  let showSecondOpinionForm = $state(false);
+  let redactedText = $state("");
+  let secondOpinionValidationError = $state<"empty" | "limit" | null>(null);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const guidance = $derived(exportData!);
@@ -86,7 +104,32 @@
     copyStatus = "idle";
     shareStatus = "idle";
     selectedExpectedOption = null;
+    showSecondOpinionForm = false;
+    redactedText = "";
+    secondOpinionValidationError = null;
   });
+
+  function openSecondOpinionForm() {
+    redactedText = pastedRawText ?? "";
+    secondOpinionValidationError = null;
+    onClearSecondOpinionError?.();
+    showSecondOpinionForm = true;
+  }
+
+  function submitSecondOpinion(event: SubmitEvent) {
+    event.preventDefault();
+    const trimmed = redactedText.trim();
+    if (!trimmed) {
+      secondOpinionValidationError = "empty";
+      return;
+    }
+    if (pastedTextExcess(trimmed) > 0) {
+      secondOpinionValidationError = "limit";
+      return;
+    }
+    secondOpinionValidationError = null;
+    onRequestSecondOpinion?.(trimmed);
+  }
 
   $effect(() => {
     language;
@@ -300,6 +343,85 @@
       <p class="plain-copy">{localHelp}</p>
     </div>
   </details>
+
+  {#if canRequestSecondOpinion}
+    <section class="second-opinion-box" aria-labelledby="second-opinion-heading">
+      <h2 id="second-opinion-heading">{copy.result.secondOpinion.heading}</h2>
+      {#if hasSecondOpinion}
+        <p class="copy-feedback copy-feedback--ok">{copy.result.secondOpinion.appliedNotice}</p>
+      {:else if !showSecondOpinionForm}
+        <p class="plain-copy">{copy.result.secondOpinion.intro}</p>
+        <button type="button" class="btn btn-subtle" onclick={openSecondOpinionForm}>
+          <Icon name="look" />
+          <span>{copy.result.secondOpinion.openButton}</span>
+        </button>
+      {:else}
+        <form class="second-opinion-form" onsubmit={submitSecondOpinion} novalidate>
+          <p class="plain-copy">{copy.result.secondOpinion.disclosure}</p>
+          <label for="second-opinion-input" class="field-label">
+            {copy.result.secondOpinion.textareaLabel}
+          </label>
+          <textarea
+            id="second-opinion-input"
+            autocomplete="off"
+            class="field-control"
+            value={redactedText}
+            aria-invalid={secondOpinionValidationError ? "true" : "false"}
+            aria-describedby={secondOpinionValidationError ? "second-opinion-error" : undefined}
+            oninput={(event) => {
+              redactedText = event.currentTarget.value;
+              onClearSecondOpinionError?.();
+              if (
+                (secondOpinionValidationError === "empty" && redactedText.trim()) ||
+                (secondOpinionValidationError === "limit" && pastedTextExcess(redactedText.trim()) === 0)
+              ) {
+                secondOpinionValidationError = null;
+              }
+            }}
+          ></textarea>
+          {#if secondOpinionValidationError}
+            <p id="second-opinion-error" class="field-error" role="alert">
+              <Icon name="info" />
+              <span>
+                {secondOpinionValidationError === "empty"
+                  ? copy.result.secondOpinion.emptyError
+                  : copy.result.secondOpinion.limitError(pastedTextExcess(redactedText.trim()))}
+              </span>
+            </p>
+          {/if}
+          {#if secondOpinionError}
+            <p class="copy-feedback copy-feedback--error" role="alert">{secondOpinionError}</p>
+          {/if}
+          <div class="actions-row">
+            <button
+              type="submit"
+              class="btn btn-secondary"
+              aria-busy={isSecondOpinionLoading}
+              disabled={isSecondOpinionLoading}
+            >
+              <span>
+                {isSecondOpinionLoading
+                  ? copy.result.secondOpinion.loadingButton
+                  : copy.result.secondOpinion.confirmButton}
+              </span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-subtle"
+              disabled={isSecondOpinionLoading}
+              onclick={() => {
+                showSecondOpinionForm = false;
+                secondOpinionValidationError = null;
+                onClearSecondOpinionError?.();
+              }}
+            >
+              <span>{copy.result.secondOpinion.cancelButton}</span>
+            </button>
+          </div>
+        </form>
+      {/if}
+    </section>
+  {/if}
 
   <section class="audio-actions" aria-label={copy.result.listenGuide}>
     <div class="audio-controls-row">
@@ -576,6 +698,26 @@
   }
   .result-disclaimer { margin-top: 0; }
 
+  .second-opinion-box {
+    border: 1.5px solid var(--color-hairline);
+    border-radius: 0.5rem;
+    background: var(--color-linen);
+    padding: 1rem 1.1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .second-opinion-box h2 {
+    font-size: 1.12rem;
+    margin: 0;
+  }
+  .second-opinion-box .plain-copy {
+    margin: 0;
+  }
+  .second-opinion-form {
+    display: grid;
+    gap: 0.7rem;
+  }
+
   :global(html[data-theme="high-contrast"]) .result-details {
     border: 2px solid #ffffff;
     background: #000000;
@@ -591,7 +733,8 @@
   :global(html[data-theme="high-contrast"]) .copy-feedback--error,
   :global(html[data-theme="high-contrast"]) .photo-domain-chip,
   :global(html[data-theme="high-contrast"]) .optional-question,
-  :global(html[data-theme="high-contrast"]) .optional-pill {
+  :global(html[data-theme="high-contrast"]) .optional-pill,
+  :global(html[data-theme="high-contrast"]) .second-opinion-box {
     background: #000000;
     border-width: 2px;
     border-color: #ffffff;
@@ -611,6 +754,7 @@
   @media (max-width: 640px) {
     .audio-controls-row .btn,
     .export-actions .btn,
+    .second-opinion-box .btn,
     .choice-btn,
     .back-top-btn {
       width: 100%;

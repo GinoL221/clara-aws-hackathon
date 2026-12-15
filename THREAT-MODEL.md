@@ -83,7 +83,7 @@ Deployment facts:
 - invariants:
   - I9 All strings are rendered as text through Svelte interpolation; `{@html}` is not used anywhere in `frontend/src/`. Enforced: `frontend/src/components/HomeStage.svelte`, `SignalsStage.svelte`, `RiskNotice.svelte`, `RecoveryNotice.svelte`, `PrintGuide.svelte`.
   - I10 Only accessibility preferences are stored in the browser (`clara:language`, `clara:highContrast`, `clara:fontScale`, `clara:speechRate`). Selection of the optional closed-catalog question (`expected-message`, shown only on `medium` risk) stays in component memory only. Enforced: `frontend/src/lib/preferences.ts`, `frontend/src/lib/closedQuestions.ts`, `frontend/src/components/SignalsStage.svelte`.
-  - I11 Pasted text is analysed in the browser with no network call; Polly receives only fixed guidance; PDF/copy/Web Share receive fixed guidance plus closed-catalog signal descriptions and sanitized bare hostnames without URL paths/queries, user-pasted text, OCR/model prose, or closed-question answers. Enforced: `frontend/src/lib/clientScamRules.ts` `buildPlanFromPastedText`, `frontend/src/lib/guideExport.ts` `createGuideExport`, `frontend/src/components/SignalsStage.svelte`.
+  - I11 Pasted text is analysed in the browser with no network call by default; Polly receives only fixed guidance; PDF/copy/Web Share receive fixed guidance plus closed-catalog signal descriptions and sanitized bare hostnames without URL paths/queries, user-pasted text, OCR/model prose, or closed-question answers. Only if the user explicitly opens and confirms the optional second opinion (S6) is the reviewed/redacted text sent to `POST /api/analyze-text`. Enforced: `frontend/src/lib/clientScamRules.ts` `buildPlanFromPastedText`, `frontend/src/lib/guideExport.ts` `createGuideExport`, `frontend/src/components/SignalsStage.svelte`.
 - sinks: the screen, the clipboard ("Copiar pasos"), Web Share ("Compartir guía"), the printed PDF (`PrintGuide.svelte`).
 
 ### S5 Infrastructure
@@ -91,11 +91,21 @@ Deployment facts:
 - reached by: P5
 - input: SAM parameters
 - invariants:
-  - I12 Paid routes are throttled: analyze and speak at 1 request per second with burst 3, explain at 2 with burst 5. Enforced: `template.yaml` `ClaraHttpApi`.
+  - I12 Paid routes are throttled: analyze-document, analyze-text, and speak at 1 request per second with burst 3, explain at 2 with burst 5. Enforced: `template.yaml` `ClaraHttpApi`.
   - I13 The Lambda can only call `textract:DetectDocumentText`, `polly:SynthesizeSpeech` and `bedrock:InvokeModel` on the configured model. Enforced: `template.yaml` `ClaraApiFunction`.
   - I14 The frontend bucket blocks public access and is read only by CloudFront through OAC; HTTP redirects to HTTPS. Enforced: `template.yaml` `FrontendBucket`, `CloudFrontOAC`.
   - I15 Lambda logs are kept for 7 days. Enforced: `template.yaml` `ClaraLogGroup`.
 - sinks: IAM permissions, logs, public exposure.
+
+### S6 Optional pasted-text AI second opinion (M7, local branch only)
+- paths: `backend/src/router.ts`, `backend/src/schemas.ts`, `backend/src/awsClients.ts`, `frontend/src/lib/secondOpinion.ts`, `frontend/src/components/SignalsStage.svelte`, `frontend/src/App.svelte`
+- reached by: P2 directly; P3 only after explicit two-step confirmation with editable redaction box (`autocomplete="off"`) and `RNF-25`/`RNF-28` notice; P1 through pasted text
+- input: `POST /api/analyze-text` with `text` (1–4,000 chars) and `language`
+- invariants:
+  - I16 Initial pasted-text checking remains 100% on-device with zero network calls; S6 is never automatic and never offered on presets or photo results. Enforced: `frontend/src/App.svelte`, `frontend/src/components/SignalsStage.svelte`.
+  - I17 Output is strictly closed enums (`riskLevel`, `signalCodes`, `criticalRequest`) validated with `zod`; zero model prose or generated input fields are returned or displayed, and `maxRiskLevel` preserves the deterministic floor against prompt injection (W2). Enforced: `backend/src/schemas.ts` `AnalyzeTextResponseSchema`, `backend/src/awsClients.ts` `analyzePastedTextWithBedrock`, `frontend/src/lib/secondOpinion.ts` `applyAiSecondOpinion`.
+  - I18 Nothing is persisted to `localStorage` or any database, and logs remain metadata-only (`G1`, `G2`). On network/API failure, the local verdict and steps stay intact. Enforced: `backend/src/router.ts`, `frontend/src/App.svelte`.
+- sinks: Bedrock call (A3); closed-enum risk upgrade merged into local guidance.
 
 ## Global invariants
 - G1 Logs carry only event, route, status, duration and error code; never the body, image, OCR text, question or answers. Enforced: `backend/src/router.ts` `logEvent`.

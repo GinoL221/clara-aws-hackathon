@@ -75,6 +75,20 @@ export interface UiCopy {
     sharedVisible: string;
     shareFailedVisible: string;
     shareFamilyHint: string;
+    secondOpinion: {
+      heading: string;
+      intro: string;
+      openButton: string;
+      disclosure: string;
+      textareaLabel: string;
+      confirmButton: string;
+      loadingButton: string;
+      cancelButton: string;
+      appliedNotice: string;
+      errorNotice: string;
+      emptyError: string;
+      limitError: (excess: number) => string;
+    };
     footerNote: string;
   };
   errors: {
@@ -212,6 +226,20 @@ export const COPY: Record<Language, UiCopy> = {
       shareFailedVisible: "No pudimos abrir el menú de compartir. Puedes usar «Copiar pasos».",
       shareFamilyHint:
         "Puedes copiar, guardar o compartir esta guía sin datos personales para enviarla a un familiar.",
+      secondOpinion: {
+        heading: "¿Tienes dudas sobre este mensaje?",
+        intro: "Si el análisis en tu dispositivo no encontró señales claras o quieres otra mirada, puedes pedir una segunda opinión opcional con IA.",
+        openButton: "Pedir segunda opinión con IA (AWS)",
+        disclosure: "Solo si confirmas, este texto se enviará a Amazon Bedrock (AWS) para evaluar señales de estafa; Clara no lo guarda en una base de datos ni en tu navegador. Borra antes nombres, DNI, claves o números de cuenta.",
+        textareaLabel: "Revisa o borra datos personales antes de enviar",
+        confirmButton: "Confirmar y enviar para segunda opinión",
+        loadingButton: "Consultando segunda opinión...",
+        cancelButton: "Cancelar envío",
+        appliedNotice: "Segunda opinión con IA aplicada. Se mantienen las señales y la orientación segura.",
+        errorNotice: "No pudimos obtener la segunda opinión en este momento. Se mantiene el resultado local.",
+        emptyError: "Falta texto para poder consultar la segunda opinión.",
+        limitError: (excess) => `El límite es de 4.000 caracteres. ${excess === 1 ? "Sobra 1 carácter" : `Sobran ${excess} caracteres`}.`
+      },
       footerNote: "Clara te ayuda a detectar señales. Confirma por un canal oficial antes de actuar."
     },
     errors: {
@@ -355,6 +383,20 @@ export const COPY: Record<Language, UiCopy> = {
       shareFailedVisible: "We could not open the share sheet. You can use 'Copy steps'.",
       shareFamilyHint:
         "You can copy, save, or share this guide without personal data to send to a family member.",
+      secondOpinion: {
+        heading: "Still unsure about this message?",
+        intro: "If the on-device check found no clear signs or you want another check, you can request an optional AI second opinion.",
+        openButton: "Request AI second opinion (AWS)",
+        disclosure: "Only if you confirm, this text will be sent to Amazon Bedrock (AWS) to check for scam signals; Clara does not store it in a database or in your browser. Remove names, ID numbers, passwords, or account numbers first.",
+        textareaLabel: "Review or remove personal details before sending",
+        confirmButton: "Confirm and send for second opinion",
+        loadingButton: "Checking second opinion...",
+        cancelButton: "Cancel sending",
+        appliedNotice: "AI second opinion applied. Warning signs and safe guidance have been updated.",
+        errorNotice: "We could not get the second opinion right now. Your on-device result remains intact.",
+        emptyError: "Please keep some text before requesting a second opinion.",
+        limitError: (excess) => `The limit is 4,000 characters. ${excess} ${excess === 1 ? "character" : "characters"} over the limit.`
+      },
       footerNote: "Clara points out warning signs. Confirm through an official channel before acting."
     },
     errors: {
