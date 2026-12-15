@@ -243,6 +243,18 @@ Se conservó la reserva anterior. Un agente de prueba redactó 40 mensajes sint�
 - **Consejos poco pertinentes con alerta:** D08 propone llamar a un número anterior sin que se identifique una persona o entidad; D16 no aborda el pedido de foto del DNI en la primera acción.
 - **Decisión:** M6 completa la medición, no aprueba el candidato. Priorizar en M6.1 las tres familias con omisiones críticas, con contrastes benignos nuevos. Si esta reserva informa cambios, su nueva ejecución será una comparación, no otra validación ciega. La aceptación final requiere una muestra inédita. Las 80 observaciones no se suman como casos distintos: representan 40 mensajes sintéticos en español repetidos en dos navegadores. No se midió inglés, foto ni AWS real en esta reserva.
 
+### T31: Fuentes locales Noto Sans y Noto Serif (sin peticiones externas en tiempo de ejecución)
+
+Se instalaron `@fontsource/noto-sans` y `@fontsource/noto-serif` (`5.3.1`), se importaron los subconjuntos latinos (`400`, `500`, `700`, `800` de Noto Sans y `700` / `700 italic` de Noto Serif) en `frontend/src/main.ts`, y se quitaron los enlaces a Google Fonts de `frontend/index.html`. En el flujo de texto pegado, al renderizar el resultado con peso `800`, el navegador solicita de forma diferida el archivo estático local `/assets/noto-sans-latin-800-normal-*.woff2`; se ajustó `frontend/e2e/paste-limit.spec.ts` para distinguir únicamente ese recurso estático local (`GET`, `resourceType === "font"`, mismo origen, sin cuerpo ni query/hash y ruta exacta de Noto Sans/Serif) manteniendo cero solicitudes de red externa, cero transmisiones de texto y las verificaciones de `localStorage`.
+
+- **Reproducción RED inicial:** `npx playwright test e2e/paste-limit.spec.ts --project=chromium -g "accepts 3999" --reporter=list` → `EXIT=1` (2 fallos por `GET http://127.0.0.1:4173/assets/noto-sans-latin-800-normal-Db0WpKRw.woff2`).
+- **Verificación T31 tras el ajuste:**
+  - `npm run typecheck` (`svelte-check` + `tsc --noEmit`): 0 errores, 0 advertencias, `EXIT=0`.
+  - `npm run build` (`vite build`): `EXIT=0`.
+  - `npx playwright test e2e/offline-assets.spec.ts e2e/paste-limit.spec.ts --project=chromium --project=firefox --reporter=list`: 26/26 pasaron, `EXIT=0`.
+  - `npx playwright test --project=chromium --project=firefox --reporter=list`: 66/66 locales pasaron, 8 omitidas opcionales (`Live AWS` y `DETECTION_BENCHMARK`), 0 fallos, `EXIT=0`.
+- **Nota de despliegue:** M6.4 continúa **no aprobado** y estos cambios de fuentes son locales en esta rama (`1d9b386` en CloudFront aún carga Google Fonts hasta que se autorice un nuevo despliegue).
+
 ### Cómo repetir M1 sin ejecutar la muestra reservada
 
 Desde `frontend/`, con `dist/` de la versión que se quiere medir y sin `PLAYWRIGHT_BASE_URL` externo:

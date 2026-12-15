@@ -12,7 +12,7 @@ Tests, synthetic fixtures, `design/` and `.impeccable/` do not ship.
 Deployment facts:
 - The API is reachable from the internet without authentication. `CorsOrigin` defaults to `*` in the template; the live stack is locked to the CloudFront origin by parameter. Only one origin is supported and the initial deployment requires a second deploy to lock it: this is a known gap. CORS does not stop direct calls.
 - CloudFront has no CSP or HSTS ResponseHeadersPolicy configured.
-- Google Fonts loads from Google; visitors' IP addresses reach Google. This third-party disclosure is an accepted known risk.
+- On this local branch, Noto Sans and Noto Serif Latin subsets are self-hosted (`@fontsource/noto-sans`, `@fontsource/noto-serif`) with no runtime third-party font requests. Note: the already-deployed `1d9b386` CloudFront build still loads Google Fonts (exposing visitor IP addresses to Google) until redeployed.
 - Single tenant: every visitor is anonymous and equal. Nothing links two requests.
 - Account logging check (`PRODUCT.md` P-03, verified 14/12/2026 in `us-east-2`): Bedrock model-invocation logging is disabled, API Gateway stage access logging is disabled (`AccessLogSettings: null`), and the Lambda CloudWatch log group retains metadata-only structured events for 7 days. Checking the AWS Organizations `AISERVICES_OPT_OUT_POLICY` returned `AccessDeniedException` from the member account, so `RNF-28` remains enforced (the UI makes no AWS retention or deletion promises).
 

@@ -26,5 +26,9 @@
     "typescript": "^5.8.2",
     "vite": "^6.1.0",
     "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "5.3.1",
+    "@fontsource/noto-serif": "5.3.1"
   }
 }
