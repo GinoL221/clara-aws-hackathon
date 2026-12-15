@@ -169,7 +169,7 @@
 
 ## 10. Plan de mejora de la detección local
 
-**Objetivo:** evitar que Clara tranquilice a quien está por enviar dinero o entregar datos, sin alarmar a quien recibe un consejo preventivo. Mantener el análisis del texto pegado en el dispositivo. **Estado: M1–M5 y M5.1 completados en local; M6 y lo que sigue, pendientes.** M2–M5 se probaron en compilaciones aisladas, sin actualizar la demo pública.
+**Objetivo:** evitar que Clara tranquilice a quien está por enviar dinero o entregar datos, sin alarmar a quien recibe un consejo preventivo. Mantener el análisis del texto pegado en el dispositivo. **Estado: M1–M7 completados en local en la rama `feat/clara-m5-guidance`** (fuentes locales T31, prototipo T30, medición ciega M6.5, segunda opinión opt-in M7 aprobada en reservas inéditas ES/EN, priorización de acción crítica en `guideExport.ts` y núcleo compartido M6.2 en `shared/scamCore.ts`). La demo pública `1d9b386` aún no fue actualizada y requiere autorización separada de fusión y despliegue.
 
 ### Punto de partida
 
@@ -195,8 +195,8 @@ Se considera **alerta** tanto Peligro como Cuidado. Se alertó en 9/20 D y 6/12 
 | [x] M5.1 · Documentar fuentes antifraude | Versionar [fuentes y contrastes](docs/fraud-detection/README.md) sin modificar reglas, recomendaciones ni la muestra reservada. | Cada maniobra documentada tiene fuente, señal observable, contraste y primera acción propuesta. Queda explícito qué no puede comprobar Clara. |
 | [x] M6 · Validar sin ajustar al examen | Medición completada. La primera reserva quedó fuera de alcance; se fijó y midió una nueva reserva de mensajes recibidos sobre el mismo candidato. | **El candidato no supera los criterios de detección**: 10/20 alertados, 10/20 en Peligro y 5 críticos en riesgo bajo. Se registraron matrices, omisiones y consejos erróneos. |
 | [x] M6.1 · Priorizar maniobras | Cruzar los fallos de M6 con el catálogo. Prioridad: control del dispositivo, ahorros bajo presión y entrega de credenciales. | [Tres fichas y nueve casos de desarrollo](docs/fraud-detection/m6-1-prioridades.md) fijan el nivel y la acción esperados. No se cambió ni ejecutó el detector en este paso. |
-| [ ] M6.2 · Reducir divergencias entre motores | Primero ejecutar los mismos casos en navegador y servidor. Evaluar un núcleo compartido sin cambiar la clasificación en ese paso. | Paridad de señales y niveles para entradas equivalentes; texto pegado todavía local. |
-| [ ] M6.3 · Mejorar la clasificación contextual | Ajustar solo las familias justificadas por M6. Distinguir mención, pedido y contexto. Usar acciones específicas cuando la evidencia lo permita. | Reproducir cada fallo antes de cambiar reglas; comprobar pedido, contraste y variante ambigua. Preservar la privacidad de las salidas. |
+| [x] M6.2 · Reducir divergencias entre motores | Unificado el núcleo determinista compartido en `shared/scamCore.ts` entre `frontend/src/lib/clientScamRules.ts` y `backend/src/scamRules.ts`, sin cambiar la clasificación ni transmitir el texto pegado por defecto. | Paridad exacta verificada en 180 casos (`detection-development-v2`, `detection-baseline`, `detection-m7-es`, `detection-m7-en`; `diffs: 0`); análisis local intacto. |
+| [x] M6.3 · Mejorar la clasificación contextual | Ejecutado con T30 (pedido/objeto/presión + dirección y negación), priorización de `SENSITIVE_DATA_REQUEST` + `criticalRequest` sobre `IMPERSONATION_OR_LURE` en `guideExport.ts` y el respaldo opt-in M7. | Las reglas locales solas no aprobaron M6.4 ni M6.5; el flujo híbrido opt-in M7 sí aprobó ambas reservas inéditas ES/EN con `0/24` críticos en riesgo bajo y privacidad conservada. |
 | [x] M6.4 · Medir con casos inéditos | Se observaron los 80 casos de dos reservas independientes, fijadas antes de medir el candidato congelado. | **Candidato no aprobado**: no alcanza las metas de detección y falla el control de solicitudes externas por un recurso tipográfico bloqueado. [Resultados y límites](docs/fraud-detection/m6-4-resultados.md). |
 | [x] M7 · Evaluar Bedrock, después de la entrega | Comparado `amazon.nova-lite-v1:0` (`us-east-2`, enums cerrados) + piso local `f17533b` frente a reglas solas sobre los 80 casos M6.5 + 3 sondas *prompt injection* (`EXIT=0`, sin cambios de código). | **GO condicional (opt-in explícito):** ES híbrido `18/2/0` D, `0` críticos bajos, `1/12` B (`1/11` inéditos); EN `20/0/0` D, `0` críticos bajos, `2/12` B; `1,05 s` media, `USD 0,004771` total (`USD 0,0596`/1k). [Evaluación y contrato M7](docs/fraud-detection/m7-evaluacion-bedrock.md). |
 
@@ -307,6 +307,17 @@ Con el candidato `f17533b` congelado y sin modificar código de aplicación ni h
   - **ES inéditos:** local solo D `7/1/12` (`5/12` críticos bajos) → M7 Opt-In D `15/5/0`, B `0/2/10` (`B05`, `B09`), A `0/5/3`, **`0/12` críticos en bajo** (`D04` en `Cuidado`) → **APROBADO** (`20/20` D, `15/20` Peligro, `0` críticos bajos, `2/12` B).
   - **EN inéditos:** local solo D `5/1/14` (`8/12` críticos bajos, `B11` FP) → M7 Opt-In D `17/3/0`, B `2/0/10` (`B05`, `B11`), A `0/4/4`, **`0/12` críticos en bajo** → **APROBADO** (`20/20` D, `17/20` Peligro, `0` críticos bajos, `2/12` B).
   - Informe completo y matices (p. ej. priorización de `IMPERSONATION_OR_LURE` sobre `SENSITIVE_DATA_REQUEST` en `guideExport.ts` para `D10`–`D12`): [resultados ciegos M7](docs/fraud-detection/m7-ciega-resultados.md) y [observaciones JSON](docs/fraud-detection/m7-ciega-observaciones.json).
+
+### M6.2 y ajuste de prioridad en guía (`e17ba83` y núcleo `shared/scamCore.ts`)
+
+- **Prioridad de `SENSITIVE_DATA_REQUEST` + `criticalRequest` (`e17ba83`):** en `frontend/src/lib/guideExport.ts`, cuando existe un `criticalRequest` válido en riesgo alto (`remote_control`, `pressured_transfer` o `credentials`), la acción específica de `criticalRequest` y el resguardo general de `SENSITIVE_DATA_REQUEST` pasan antes que `IMPERSONATION_OR_LURE` (corrigiendo el hallazgo cualitativo en `D10`–`D12` de M7 sin alterar el orden cuando no hay `criticalRequest`).
+- **M6.2 · Núcleo compartido (`shared/scamCore.ts`):** se extrajo la lógica determinista duplicada entre `frontend/src/lib/clientScamRules.ts` y `backend/src/scamRules.ts` a `shared/scamCore.ts` (TypeScript puro sin dependencias de Node ni DOM) **sin cambiar la clasificación**, manteniendo el análisis de texto pegado local en el dispositivo y el empaquetado autocontenido en `backend/dist/handler.js`.
+- **Verificación tras ambos cambios (códigos de salida reales):**
+  - `backend`: `npm run typecheck` (`EXIT=0`), `npm test` (5 archivos, `227/227`, `EXIT=0`), `npm run build` (`esbuild` Autocontenido sin `require` relativo a `shared/scamCore`, `EXIT=0`).
+  - `sam validate --region us-east-2`: `EXIT=0`.
+  - `frontend`: `npm run typecheck` (`svelte-check` 0 errores / 0 advertencias + `tsc --noEmit`, `EXIT=0`), `npm run build` (`vite build`, `EXIT=0`), `npm test` (10 archivos, `260/260`, `EXIT=0`).
+  - Paridad cruzada `analyzeScamSignals` vs. `buildPlanFromPastedText` sobre 180 casos (`detection-development-v2.json`, `detection-baseline.json`, `detection-m7-es.json`, `detection-m7-en.json`): `180/180` coincidentes (`diffs: 0`, `EXIT=0`).
+  - Playwright Chromium + Firefox: `npx playwright test --project=chromium --project=firefox --reporter=list` → `70 passed, 8 skipped` (`DETECTION_BENCHMARK` y `Live AWS`), `EXIT=0`.
 
 ### Cómo repetir M1 sin ejecutar la muestra reservada
 
