@@ -89,17 +89,21 @@ function buildStepsSection(
   const specific = level === "high" && criticalRequest && Object.prototype.hasOwnProperty.call(criticalSteps, criticalRequest)
     ? criticalSteps[criticalRequest]
     : undefined;
-  const extraSteps = SIGNAL_PRIORITY.filter((code) => codes.has(code)).flatMap((code) => {
+  const priority: readonly ScamSignalCode[] = specific
+    ? ["SENSITIVE_DATA_REQUEST", "IMPERSONATION_OR_LURE", "URL_SHORTENER", "SUSPICIOUS_URL", "ARTIFICIAL_URGENCY"]
+    : SIGNAL_PRIORITY;
+  const extraSteps = priority.filter((code) => codes.has(code)).flatMap((code) => {
     const general = SIGNAL_ACTION_STEPS[language][code];
     // A single refinement selects the priority action, not every request in the message.
     return code === "SENSITIVE_DATA_REQUEST" && specific ? [specific, general] : [general];
   });
+  const leadingSpecific = specific && !codes.has("SENSITIVE_DATA_REQUEST") ? [specific] : [];
   const sampleStep = presetId === "sms-cuenta-bloqueada"
     ? [language === "es"
       ? "Si necesitas avisar al banco, toma una captura sin tocar el enlace antes de borrar el SMS."
       : "If you need to report it to your bank, take a screenshot without tapping the link before deleting the SMS."]
     : [];
-  return { heading: base.heading, items: [...extraSteps, ...sampleStep, ...base.items] };
+  return { heading: base.heading, items: [...leadingSpecific, ...extraSteps, ...sampleStep, ...base.items] };
 }
 
 function buildSignalsSection(language: Language, evidence?: Pick<PhotoEvidence, "signalCodes">): Section | null {

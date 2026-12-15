@@ -81,7 +81,7 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     clipboard.mockRestore();
     vi.unstubAllGlobals();
   });
-  it("keeps known-number verification first and the same credential advice next across all mixed-signal outputs", async () => {
+  it("keeps critical credential advice first and known-number verification after it across all mixed-signal outputs", async () => {
     const user = userEvent.setup();
     const clipboard = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     const share = vi.fn().mockResolvedValue(undefined);
@@ -90,15 +90,16 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
     speechMock.playText.mockClear();
     try {
       const { container } = render(App);
-      const first = "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.";
-      const second = "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas.";
+      const first = "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas.";
+      const second = "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.";
+      const third = "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.";
       const pasted = "Cambié de número. Anotá acá la clave de ingreso de tu cuenta. PRIVATE_SENTINEL";
       await user.click(screen.getByRole("button", { name: "Pegar texto" }));
       await user.type(screen.getByLabelText(/Pega aquí el texto/i), pasted);
       await user.click(screen.getByRole("button", { name: "Revisar este texto" }));
       const actions = (selector: string) => Array.from(container.querySelectorAll(selector), (item) => item.textContent);
-      expect(actions(".plan-list .action-text").slice(0, 2)).toEqual([first, second]);
-      expect(actions("article.print-guide section ol li").slice(0, 2)).toEqual([first, second]);
+      expect(actions(".plan-list .action-text").slice(0, 3)).toEqual([first, second, third]);
+      expect(actions("article.print-guide section ol li").slice(0, 3)).toEqual([first, second, third]);
       await user.click(screen.getByRole("button", { name: "Copiar pasos" }));
       await user.click(screen.getByRole("button", { name: "Compartir guía" }));
       await user.click(screen.getByRole("button", { name: "Escuchar la guía" }));
@@ -106,11 +107,16 @@ describe("Clara accessible end-to-end flows (Svelte 5)", () => {
       expect(share).toHaveBeenCalledOnce();
       expect(speechMock.playText).toHaveBeenCalledOnce();
       for (const output of [clipboard.mock.calls[0]![0], share.mock.calls[0]![0].text as string]) {
-        expect(output.split("Qué hacer ahora\n")[1]?.split("\n").slice(0, 2)).toEqual([`- ${first}`, `- ${second}`]);
+        expect(output.split("Qué hacer ahora\n")[1]?.split("\n").slice(0, 3)).toEqual([
+          `- ${first}`,
+          `- ${second}`,
+          `- ${third}`
+        ]);
       }
       const voice = speechMock.playText.mock.calls[0]![0];
-      expect(voice).toContain(first);
+      expect(voice.indexOf(first)).toBeGreaterThanOrEqual(0);
       expect(voice.indexOf(second)).toBeGreaterThan(voice.indexOf(first));
+      expect(voice.indexOf(third)).toBeGreaterThan(voice.indexOf(second));
       for (const output of [voice, clipboard.mock.calls[0]![0], share.mock.calls[0]![0].text, container.querySelector("article.print-guide")!.textContent]) {
         expect(output).not.toContain("PRIVATE_SENTINEL");
       }

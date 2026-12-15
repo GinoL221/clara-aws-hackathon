@@ -179,4 +179,81 @@ describe("safe guide export", () => {
       printed.indexOf(data.steps.heading)
     );
   });
+
+  it.each([
+    [
+      "es",
+      "remote_control",
+      "No des control remoto de tu dispositivo. Contacta al soporte por un canal conocido.",
+      /no compartas claves ni códigos/i,
+      /llama primero a su número anterior/i
+    ],
+    [
+      "es",
+      "pressured_transfer",
+      "No transfieras dinero por este mensaje. Verifica con tu banco por un canal conocido.",
+      /no compartas claves ni códigos/i,
+      /llama primero a su número anterior/i
+    ],
+    [
+      "es",
+      "credentials",
+      "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas.",
+      /no compartas claves ni códigos/i,
+      /llama primero a su número anterior/i
+    ],
+    [
+      "en",
+      "remote_control",
+      "Do not give anyone remote control of your device. Contact support through a known channel.",
+      /do not share passwords or codes/i,
+      /call their previous trusted number first/i
+    ],
+    [
+      "en",
+      "pressured_transfer",
+      "Do not transfer money based on this message. Check with your bank through a known channel.",
+      /do not share passwords or codes/i,
+      /call their previous trusted number first/i
+    ],
+    [
+      "en",
+      "credentials",
+      "Do not share your password or code. Verify through an official channel you already know.",
+      /do not share passwords or codes/i,
+      /call their previous trusted number first/i
+    ]
+  ] as const)(
+    "prioritizes SENSITIVE_DATA_REQUEST and %s %s criticalRequest action before IMPERSONATION_OR_LURE",
+    (language, criticalRequest, expectedFirst, generalSensitiveRe, impersonationRe) => {
+      for (const signalCodes of [
+        ["IMPERSONATION_OR_LURE", "SENSITIVE_DATA_REQUEST"] as const,
+        ["SENSITIVE_DATA_REQUEST", "IMPERSONATION_OR_LURE"] as const
+      ]) {
+        const data = createGuideExport("high", language, "14/12/2026", {
+          source: "paste",
+          criticalRequest,
+          evidence: { signalCodes: [...signalCodes] }
+        });
+
+        expect(data.steps.items[0]).toBe(expectedFirst);
+        expect(data.steps.items[1]).toMatch(generalSensitiveRe);
+        expect(data.steps.items[2]).toMatch(impersonationRe);
+        expect(formatGuideExport(data)).toContain(`- ${expectedFirst}`);
+      }
+    }
+  );
+
+  it("places specific criticalRequest step first even if SENSITIVE_DATA_REQUEST is absent from signalCodes", () => {
+    const data = createGuideExport("high", "es", "14/12/2026", {
+      source: "paste",
+      criticalRequest: "remote_control",
+      evidence: { signalCodes: ["IMPERSONATION_OR_LURE"] }
+    });
+
+    expect(data.steps.items[0]).toBe(
+      "No des control remoto de tu dispositivo. Contacta al soporte por un canal conocido."
+    );
+    expect(data.steps.items[1]).toMatch(/llama primero a su número anterior/i);
+  });
 });
