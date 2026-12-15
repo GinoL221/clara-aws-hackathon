@@ -1,4 +1,5 @@
 import {
+  analyzePastedTextWithBedrock,
   buildPollyPayload,
   createAwsDependencies,
   generateGuidePlanFromOcr,
@@ -8,6 +9,7 @@ import {
 import { AppError, formatError, type ErrorCode } from "./errors.js";
 import {
   AnalyzeDocumentRequestSchema,
+  AnalyzeTextRequestSchema,
   decodeBase64Image,
   ExplainStepRequestSchema,
   LanguageSchema,
@@ -174,6 +176,17 @@ export async function handleApiRequest(
 
       const guidePlan = await generateGuidePlanFromOcr(ocrText, language, deps);
       return jsonResponse(200, guidePlan);
+    }
+
+    if (method === "POST" && path === "/api/analyze-text") {
+      const raw = parseJsonBody(req.body, languageHint);
+      const parsed = AnalyzeTextRequestSchema.safeParse(raw);
+      if (!parsed.success) {
+        throw new AppError("INVALID_REQUEST", 400, languageHint);
+      }
+
+      const result = await analyzePastedTextWithBedrock(parsed.data.text, parsed.data.language, deps);
+      return jsonResponse(200, result);
     }
 
     if (method === "POST" && path === "/api/explain-step") {

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { AnalyzedGuidePlanSchema, decodeBase64Image, GuideStepSchema } from "../schemas.js";
+import {
+  AnalyzedGuidePlanSchema,
+  AnalyzeTextRequestSchema,
+  AnalyzeTextResponseSchema,
+  decodeBase64Image,
+  GuideStepSchema
+} from "../schemas.js";
 
 describe("GuideStep & AnalyzedGuidePlan schemas", () => {
   it("requires a field definition when kind is input", () => {
@@ -92,5 +98,39 @@ describe("GuideStep & AnalyzedGuidePlan schemas", () => {
     const valid = decodeBase64Image(Buffer.from("hello-png").toString("base64"));
     expect(valid?.toString("utf8")).toBe("hello-png");
     expect(decodeBase64Image("not valid base64 !!!")).toBeNull();
+  });
+});
+
+describe("AnalyzeText schemas", () => {
+  it("accepts non-empty text up to 4000 characters and rejects empty or oversized input", () => {
+    expect(AnalyzeTextRequestSchema.safeParse({ text: "Hola", language: "es" }).success).toBe(true);
+    expect(AnalyzeTextRequestSchema.safeParse({ text: "a".repeat(4000), language: "en" }).success).toBe(true);
+    expect(AnalyzeTextRequestSchema.safeParse({ text: "   ", language: "es" }).success).toBe(false);
+    expect(AnalyzeTextRequestSchema.safeParse({ text: "a".repeat(4001), language: "en" }).success).toBe(false);
+  });
+
+  it("enforces strict closed-enum AnalyzeTextResponse without extra prose fields", () => {
+    expect(
+      AnalyzeTextResponseSchema.safeParse({
+        riskLevel: "high",
+        signalCodes: ["SENSITIVE_DATA_REQUEST"],
+        criticalRequest: "credentials"
+      }).success
+    ).toBe(true);
+    expect(
+      AnalyzeTextResponseSchema.safeParse({
+        riskLevel: "low",
+        signalCodes: [],
+        criticalRequest: "none",
+        prose: "not allowed"
+      }).success
+    ).toBe(false);
+    expect(
+      AnalyzeTextResponseSchema.safeParse({
+        riskLevel: "high",
+        signalCodes: ["UNKNOWN_CODE"],
+        criticalRequest: "none"
+      }).success
+    ).toBe(false);
   });
 });

@@ -21,6 +21,7 @@ export interface DeterministicScamAnalysis {
   detectedDomains: string[];
   flaggedDomains: string[];
   signals: ScamSignal[];
+  criticalRequest?: CriticalRequest;
 }
 
 const URL_SHORTENERS = new Set([
@@ -429,7 +430,8 @@ export function analyzeScamSignals(text: string): DeterministicScamAnalysis {
     baselineRisk,
     detectedDomains: domains,
     flaggedDomains,
-    signals
+    signals,
+    ...(criticalRequest ? { criticalRequest: criticalRequest.kind } : {})
   };
 }
 

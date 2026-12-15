@@ -2,8 +2,10 @@ import { z } from "zod";
 
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 export const MAX_OCR_CHARS = 8000;
+export const MAX_ANALYZE_TEXT_CHARS = 4000;
 export const MAX_SPEAK_CHARS = 1500;
 export const PLAN_MAX_TOKENS = 1500;
+export const ANALYZE_TEXT_MAX_TOKENS = 150;
 export const EXPLAIN_MAX_TOKENS = 400;
 
 export const LanguageSchema = z.enum(["es", "en"]);
@@ -125,6 +127,24 @@ export const AnalyzeDocumentRequestSchema = z.object({
   mimeType: z.string().min(1),
   language: LanguageSchema
 });
+
+export const CriticalRequestSchema = z.enum(["none", "remote_control", "pressured_transfer", "credentials"]);
+export type CriticalRequest = z.infer<typeof CriticalRequestSchema>;
+
+export const AnalyzeTextRequestSchema = z.object({
+  text: z.string().trim().min(1).max(MAX_ANALYZE_TEXT_CHARS),
+  language: LanguageSchema
+});
+
+export const AnalyzeTextResponseSchema = z
+  .object({
+    riskLevel: RiskLevelSchema,
+    signalCodes: z.array(ScamSignalCodeSchema).max(5).transform((codes) => [...new Set(codes)]),
+    criticalRequest: CriticalRequestSchema
+  })
+  .strict();
+
+export type AnalyzeTextResponse = z.infer<typeof AnalyzeTextResponseSchema>;
 
 export const ExplainStepRequestSchema = z.object({
   step: GuideStepSchema,

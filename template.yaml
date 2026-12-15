@@ -129,6 +129,9 @@ Resources:
         'POST /api/analyze-document':
           ThrottlingBurstLimit: 3
           ThrottlingRateLimit: 1
+        'POST /api/analyze-text':
+          ThrottlingBurstLimit: 3
+          ThrottlingRateLimit: 1
         'POST /api/explain-step':
           ThrottlingBurstLimit: 5
           ThrottlingRateLimit: 2
@@ -176,6 +179,12 @@ Resources:
           Properties:
             ApiId: !Ref ClaraHttpApi
             Path: /api/analyze-document
+            Method: POST
+        AnalyzeTextRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClaraHttpApi
+            Path: /api/analyze-text
             Method: POST
         ExplainStepRoute:
           Type: HttpApi
