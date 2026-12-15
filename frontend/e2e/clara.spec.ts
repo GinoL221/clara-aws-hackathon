@@ -121,7 +121,11 @@ test.describe("Clara accessible E2E flows", () => {
     await expect(heading).toHaveText("SMS de cuenta bloqueada");
     const resultUrl = page.url();
 
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
     await page.getByRole("link", { name: "Volver arriba" }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(heading).toHaveText("SMS de cuenta bloqueada");
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport();
