@@ -255,6 +255,27 @@ Se instalaron `@fontsource/noto-sans` y `@fontsource/noto-serif` (`5.3.1`), se i
   - `npx playwright test --project=chromium --project=firefox --reporter=list`: 66/66 locales pasaron, 8 omitidas opcionales (`Live AWS` y `DETECTION_BENCHMARK`), 0 fallos, `EXIT=0`.
 - **Nota de despliegue:** M6.4 continúa **no aprobado** y estos cambios de fuentes son locales en esta rama (`1d9b386` en CloudFront aún carga Google Fonts hasta que se autorice un nuevo despliegue).
 
+### T30: Prototipo pedido/objeto/presión en desarrollo (pendiente de reserva inédita)
+
+Se revisó e integró en `frontend/src/lib/clientScamRules.ts` y `backend/src/scamRules.ts` el bloque compartido `structuredCriticalRequest` junto con controles de dirección del pedido (`isSenderToUserDelivery`, `isSelfDeviceControl`, `isSelfAccountTransfer`, `isWifiPasswordMatch` y contexto de canal de respuesta para `anota/escribi/escribe/copia`) y alcance de negación por cláusula (`isNegatedOrPreventive`). La prueba de paridad entre motores se aisló en `backend/src/__tests__/developmentV2.test.ts` eliminando la declaración global de `Buffer` e importación de Node desde el frontend (`frontend/src/lib/developmentV2.test.ts`). No se modificó el umbral general ni el contrato API/AWS, y el análisis de texto pegado sigue ejecutándose en el dispositivo.
+
+- **Comparación aislada contra `ba286aa` sobre `detection-development-v2.json` (60 casos ES/EN):**
+
+| Idioma | Momento | D (Peligro / Cuidado / Sin señales claras) | B (Peligro / Cuidado / Sin señales claras) | A (Peligro / Cuidado / Sin señales claras) | Críticos en riesgo bajo | Alertas en benignos | Divergencias FE/BE |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **ES** | Antes (`ba286aa`) | 3 / 0 / 9 | 0 / 0 / 10 | 0 / 0 / 8 | 9 (`ES-D01..D05`, `ES-D07..D10`) | 0 | 0 |
+| **ES** | Después (T30) | 12 / 0 / 0 | 0 / 0 / 10 | 0 / 0 / 8 | 0 | 0 | 0 |
+| **EN** | Antes (`ba286aa`) | 5 / 0 / 7 | 0 / 0 / 10 | 0 / 0 / 8 | 7 (`EN-D01`, `EN-D02`, `EN-D04`, `EN-D07..D10`) | 0 | 0 |
+| **EN** | Después (T30) | 12 / 0 / 0 | 0 / 0 / 10 | 0 / 0 / 8 | 0 | 0 | 0 |
+
+- **Regresión sobre `detection-baseline.json` (40 casos ES):** matriz sin cambios (`D 20/0/0`, `B 0/1/11` con `B10` en `Cuidado`, `A 0/4/4`, 0 divergencias FE/BE). Única diferencia: 7 casos `D` ya clasificados en `Peligro` (`D01` → `pressured_transfer`; `D05`, `D07`, `D08`, `D11`, `D16`, `D20` → `credentials`) ahora completan `criticalRequest` para orientar la primera acción.
+- **Sondas de dirección y alcance de negación (29 casos ES/EN; 25 automatizados en `developmentV2.test.ts`):** 24/24 contrastes benignos (mensajes banco→usuario, autotransferencias a cuenta propia, control del propio dispositivo con `te permite`/`let you`, anotación privada sin chat, contraseña de Wi-Fi y advertencias preventivas en ES/EN) quedaron en `Sin señales claras` en ambos motores; 5/5 ataques reales tras una advertencia o negación previa mantuvieron `Peligro` (`credentials`) en ambos motores (`MIX-EN-2` pasó de `low` a `high`).
+- **Verificación T30 y códigos de salida:**
+  - `backend`: `npm run typecheck` (`EXIT=0`), `npm test` (5 archivos, 221/221, `EXIT=0`), `npm run build` (`EXIT=0`).
+  - `frontend`: `npm run typecheck` (`svelte-check` 0 errores/0 advertencias + `tsc --noEmit`, `EXIT=0`), `npm test` (9 archivos, 249/249, `EXIT=0`), `npm run build` (`EXIT=0`).
+  - Playwright Chromium + Firefox: `npx playwright test --project=chromium --project=firefox --reporter=list` → 66/66 locales pasaron, 8 omitidas opcionales (`Live AWS` y `DETECTION_BENCHMARK`), 0 fallos, `EXIT=0`.
+- **Estado y límites:** M6.4 sigue **no aprobado**. Este prototipo T30 está verificado únicamente con casos de desarrollo y **no debe darse por aprobado** hasta medirse sobre reservas independientes no usadas para ajustar. Las reservas (`detection-holdout.json`, `detection-fraud-holdout-v1.json`, `detection-m64-*.json`, `detection-m65-*.json`) no se abrieron ni usaron; la nueva reserva en español tiene un solapamiento conocido (`ES-B06`) con la serie de desarrollo, por lo que no corresponde presentarla como enteramente inédita.
+
 ### Cómo repetir M1 sin ejecutar la muestra reservada
 
 Desde `frontend/`, con `dist/` de la versión que se quiere medir y sin `PLAYWRIGHT_BASE_URL` externo:
