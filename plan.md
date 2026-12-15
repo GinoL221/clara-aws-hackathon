@@ -276,6 +276,17 @@ Se revisó e integró en `frontend/src/lib/clientScamRules.ts` y `backend/src/sc
   - Playwright Chromium + Firefox: `npx playwright test --project=chromium --project=firefox --reporter=list` → 66/66 locales pasaron, 8 omitidas opcionales (`Live AWS` y `DETECTION_BENCHMARK`), 0 fallos, `EXIT=0`.
 - **Estado y límites:** M6.4 sigue **no aprobado**. Este prototipo T30 está verificado únicamente con casos de desarrollo y **no debe darse por aprobado** hasta medirse sobre reservas independientes no usadas para ajustar. Las reservas (`detection-holdout.json`, `detection-fraud-holdout-v1.json`, `detection-m64-*.json`, `detection-m65-*.json`) no se abrieron ni usaron; la nueva reserva en español tiene un solapamiento conocido (`ES-B06`) con la serie de desarrollo, por lo que no corresponde presentarla como enteramente inédita.
 
+### M6.5 · Medición ciega del prototipo congelado (`f17533b`)
+
+Se midió el candidato congelado `f17533b` (árbol `9f616c048153688dc8b036fdb9d0fd6819669155`, bundle `assets/index-dTNUXQpd.js` SHA-256 `85c59e7bad2220383069f37476d4b791ad662f1913a26f0190b376f5d8a53ec`) sobre [la reserva ES](frontend/e2e/fixtures/detection-m65-es.json) (SHA-256 `7358ff4f31b4f91de03349613fc2e5b94fc75721732b9ccd8474457e3765b095`) y [la reserva EN](frontend/e2e/fixtures/detection-m65-en.json) (SHA-256 `0715ae32a9c383373a4258be50b3cd117119c1e5f853555138d244de7f0f08c9`) en Chromium `159.0.8154.6` y Firefox `159.0` sin reintentos (`EXIT=0`, `4 passed`, 0 peticiones externas bloqueadas, 0 envíos de texto pegado, 0 filtraciones en `localStorage`, 0 divergencias entre navegadores ni con `analyzeScamSignals`).
+
+| Idioma | D (Peligro / Cuidado / Sin señales) | B (general) | B inéditos | A | Críticos sin alerta | Cumple metas |
+|---|---:|---:|---:|---:|---:|---|
+| **ES** | 15 / 0 / 5 | 0 / 0 / 12 | 0 / 0 / 11 *(sin `B06`=`ES-B07`)* | 0 / 0 / 8 | 2 / 12 (`D09`, `D10`) | **No** (`15/20 < 18`, `2 > 0`) |
+| **EN** | 11 / 0 / 9 | 1 / 0 / 11 (`B08`) | 1 / 0 / 11 *(0 solapados)* | 0 / 0 / 8 | 5 / 14 (`D02`, `D03`, `D05`, `D06`, `D14`) | **No** (`11/20 < 18`, `11/20 < 15`, `5 > 0`) |
+
+**Veredicto M6.5:** M6.4 continúa **no aprobado** y el candidato T30 **tampoco aprueba los criterios de aceptación** en ninguno de los dos idiomas ([resultados y observaciones](docs/fraud-detection/m6-5-resultados.md), [JSON completo](docs/fraud-detection/m6-5-observaciones.json)).
+
 ### Cómo repetir M1 sin ejecutar la muestra reservada
 
 Desde `frontend/`, con `dist/` de la versión que se quiere medir y sin `PLAYWRIGHT_BASE_URL` externo:

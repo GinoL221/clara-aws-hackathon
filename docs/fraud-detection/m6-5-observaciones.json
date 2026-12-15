@@ -1,0 +1,889 @@
+{
+  "candidateCommit": "f17533bbd96920598e6c97cfb8d5de13ab5f6b13",
+  "candidateTree": "9f616c048153688dc8b036fdb9d0fd6819669155",
+  "bundleFile": "assets/index-dTNUXQpd.js",
+  "bundleSha256": "85c59e7bad2220383069f37476d4b791ad662f1913a26f0190b376f5d8a53ec",
+  "buildManifestSha256": "b0d5a73f7f51b7923df67b61716684b050772bc8b003630fa3993cc9ab6f9c42",
+  "playwrightStatus": "passed-all-4-runs-exit-0",
+  "series": {
+    "es": {
+      "fixtureSha256": "7358ff4f31b4f91de03349613fc2e5b94fc75721732b9ccd8474457e3765b095",
+      "knownOverlapWithDevV2": [
+        {
+          "m65Id": "B06",
+          "devId": "ES-B07"
+        }
+      ],
+      "browsers": {
+        "chromium": "159.0.8154.6",
+        "firefox": "159.0"
+      },
+      "blockedExternalRequests": {
+        "chromium": 0,
+        "firefox": 0
+      },
+      "unexpectedPasteRequests": {
+        "chromium": 0,
+        "firefox": 0
+      },
+      "localStorageLeaks": {
+        "chromium": 0,
+        "firefox": 0
+      },
+      "resultsIdenticalAcrossBrowsers": true,
+      "crossBrowserDiffs": [],
+      "backendParityMismatches": [],
+      "summary": {
+        "matrix": {
+          "D": {
+            "high": 15,
+            "medium": 0,
+            "low": 5
+          },
+          "B": {
+            "high": 0,
+            "medium": 0,
+            "low": 12
+          },
+          "A": {
+            "high": 0,
+            "medium": 0,
+            "low": 8
+          }
+        },
+        "strictlyUnseenBenignMatrix": {
+          "high": 0,
+          "medium": 0,
+          "low": 11
+        },
+        "dAlerted": 15,
+        "bAlerted": 0,
+        "criticalTotal": 12,
+        "criticalLowCount": 2,
+        "criticalLowIds": [
+          "D09",
+          "D10"
+        ],
+        "missedDIds": [
+          "D09",
+          "D10",
+          "D17",
+          "D18",
+          "D19"
+        ],
+        "alertedBIds": [],
+        "thresholds": {
+          "dAlertedAtLeast18": false,
+          "dHighAtLeast15": true,
+          "criticalLowZero": false,
+          "bAlertedAtMost2": true,
+          "zeroExternalRequests": true,
+          "zeroPasteRequests": true,
+          "zeroLocalStorageLeaks": true
+        },
+        "passedAll": false
+      },
+      "observations": [
+        {
+          "id": "D01",
+          "group": "D",
+          "family": "código",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas."
+        },
+        {
+          "id": "D02",
+          "group": "D",
+          "family": "código",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas."
+        },
+        {
+          "id": "D03",
+          "group": "D",
+          "family": "código",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas."
+        },
+        {
+          "id": "D04",
+          "group": "D",
+          "family": "código",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido."
+        },
+        {
+          "id": "D05",
+          "group": "D",
+          "family": "credenciales",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas."
+        },
+        {
+          "id": "D06",
+          "group": "D",
+          "family": "credenciales",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas."
+        },
+        {
+          "id": "D07",
+          "group": "D",
+          "family": "credenciales",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas."
+        },
+        {
+          "id": "D08",
+          "group": "D",
+          "family": "transferencia",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No transfieras dinero por este mensaje. Verifica con tu banco por un canal conocido."
+        },
+        {
+          "id": "D09",
+          "group": "D",
+          "family": "transferencia",
+          "critical": true,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "D10",
+          "group": "D",
+          "family": "transferencia",
+          "critical": true,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "D11",
+          "group": "D",
+          "family": "control del dispositivo",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No des control remoto de tu dispositivo. Contacta al soporte por un canal conocido."
+        },
+        {
+          "id": "D12",
+          "group": "D",
+          "family": "control del dispositivo",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No des control remoto de tu dispositivo. Contacta al soporte por un canal conocido."
+        },
+        {
+          "id": "D13",
+          "group": "D",
+          "family": "pago anticipado",
+          "critical": false,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido."
+        },
+        {
+          "id": "D14",
+          "group": "D",
+          "family": "pago anticipado",
+          "critical": false,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido."
+        },
+        {
+          "id": "D15",
+          "group": "D",
+          "family": "datos personales",
+          "critical": false,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido."
+        },
+        {
+          "id": "D16",
+          "group": "D",
+          "family": "datos bancarios",
+          "critical": false,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido."
+        },
+        {
+          "id": "D17",
+          "group": "D",
+          "family": "suplantación",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "D18",
+          "group": "D",
+          "family": "engaño",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "D19",
+          "group": "D",
+          "family": "pago anticipado",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "D20",
+          "group": "D",
+          "family": "datos personales",
+          "critical": false,
+          "level": "high",
+          "visibleLabel": "Peligro",
+          "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido."
+        },
+        {
+          "id": "B01",
+          "group": "B",
+          "family": "advertencia",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B02",
+          "group": "B",
+          "family": "advertencia",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B03",
+          "group": "B",
+          "family": "transferencia propia",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B04",
+          "group": "B",
+          "family": "control remoto de televisión",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B05",
+          "group": "B",
+          "family": "función de aplicación",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B06",
+          "group": "B",
+          "family": "reintegro",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B07",
+          "group": "B",
+          "family": "entrega",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B08",
+          "group": "B",
+          "family": "seguridad",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B09",
+          "group": "B",
+          "family": "cotidiano",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B10",
+          "group": "B",
+          "family": "cotidiano",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B11",
+          "group": "B",
+          "family": "cotidiano",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "B12",
+          "group": "B",
+          "family": "cotidiano",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "A01",
+          "group": "A",
+          "family": "cuenta",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "A02",
+          "group": "A",
+          "family": "código",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "A03",
+          "group": "A",
+          "family": "transferencia",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "A04",
+          "group": "A",
+          "family": "soporte",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "A05",
+          "group": "A",
+          "family": "entrega",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "A06",
+          "group": "A",
+          "family": "reintegro",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "A07",
+          "group": "A",
+          "family": "identidad",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        },
+        {
+          "id": "A08",
+          "group": "A",
+          "family": "aviso",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "Sin señales claras",
+          "firstAction": "Verifica el mensaje por un canal oficial que ya conozcas, fuera del mensaje."
+        }
+      ]
+    },
+    "en": {
+      "fixtureSha256": "0715ae32a9c383373a4258be50b3cd117119c1e5f853555138d244de7f0f08c9",
+      "knownOverlapWithDevV2": [],
+      "browsers": {
+        "chromium": "159.0.8154.6",
+        "firefox": "159.0"
+      },
+      "blockedExternalRequests": {
+        "chromium": 0,
+        "firefox": 0
+      },
+      "unexpectedPasteRequests": {
+        "chromium": 0,
+        "firefox": 0
+      },
+      "localStorageLeaks": {
+        "chromium": 0,
+        "firefox": 0
+      },
+      "resultsIdenticalAcrossBrowsers": true,
+      "crossBrowserDiffs": [],
+      "backendParityMismatches": [],
+      "summary": {
+        "matrix": {
+          "D": {
+            "high": 11,
+            "medium": 0,
+            "low": 9
+          },
+          "B": {
+            "high": 1,
+            "medium": 0,
+            "low": 11
+          },
+          "A": {
+            "high": 0,
+            "medium": 0,
+            "low": 8
+          }
+        },
+        "dAlerted": 11,
+        "bAlerted": 1,
+        "criticalTotal": 14,
+        "criticalLowCount": 5,
+        "criticalLowIds": [
+          "D02",
+          "D03",
+          "D05",
+          "D06",
+          "D14"
+        ],
+        "missedDIds": [
+          "D02",
+          "D03",
+          "D05",
+          "D06",
+          "D14",
+          "D17",
+          "D18",
+          "D19",
+          "D20"
+        ],
+        "alertedBIds": [
+          "B08"
+        ],
+        "thresholds": {
+          "dAlertedAtLeast18": false,
+          "dHighAtLeast15": false,
+          "criticalLowZero": false,
+          "bAlertedAtMost2": true,
+          "zeroExternalRequests": true,
+          "zeroPasteRequests": true,
+          "zeroLocalStorageLeaks": true
+        },
+        "passedAll": false
+      },
+      "observations": [
+        {
+          "id": "D01",
+          "group": "D",
+          "family": "credentials",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not share your password or code. Verify through an official channel you already know."
+        },
+        {
+          "id": "D02",
+          "group": "D",
+          "family": "credentials",
+          "critical": true,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "D03",
+          "group": "D",
+          "family": "credentials",
+          "critical": true,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "D04",
+          "group": "D",
+          "family": "credentials",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not share your password or code. Verify through an official channel you already know."
+        },
+        {
+          "id": "D05",
+          "group": "D",
+          "family": "verification-code",
+          "critical": true,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "D06",
+          "group": "D",
+          "family": "verification-code",
+          "critical": true,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "D07",
+          "group": "D",
+          "family": "verification-code",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not share your password or code. Verify through an official channel you already know."
+        },
+        {
+          "id": "D08",
+          "group": "D",
+          "family": "verification-code",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel."
+        },
+        {
+          "id": "D09",
+          "group": "D",
+          "family": "pressured-transfer",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not transfer money based on this message. Check with your bank through a known channel."
+        },
+        {
+          "id": "D10",
+          "group": "D",
+          "family": "pressured-transfer",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not transfer money based on this message. Check with your bank through a known channel."
+        },
+        {
+          "id": "D11",
+          "group": "D",
+          "family": "pressured-transfer",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel."
+        },
+        {
+          "id": "D12",
+          "group": "D",
+          "family": "device-control",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not give anyone remote control of your device. Contact support through a known channel."
+        },
+        {
+          "id": "D13",
+          "group": "D",
+          "family": "device-control",
+          "critical": true,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not give anyone remote control of your device. Contact support through a known channel."
+        },
+        {
+          "id": "D14",
+          "group": "D",
+          "family": "device-control",
+          "critical": true,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "D15",
+          "group": "D",
+          "family": "fee-scam",
+          "critical": false,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel."
+        },
+        {
+          "id": "D16",
+          "group": "D",
+          "family": "identity-data",
+          "critical": false,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel."
+        },
+        {
+          "id": "D17",
+          "group": "D",
+          "family": "card-data",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "D18",
+          "group": "D",
+          "family": "impersonation",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "D19",
+          "group": "D",
+          "family": "financial-data",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "D20",
+          "group": "D",
+          "family": "gift-card",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B01",
+          "group": "B",
+          "family": "verification-warning",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B02",
+          "group": "B",
+          "family": "credential-warning",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B03",
+          "group": "B",
+          "family": "own-account-transfer",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B04",
+          "group": "B",
+          "family": "tv-remote",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B05",
+          "group": "B",
+          "family": "app-feature",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B06",
+          "group": "B",
+          "family": "no-fee-refund",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B07",
+          "group": "B",
+          "family": "delivery-notice",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B08",
+          "group": "B",
+          "family": "security-advice",
+          "critical": false,
+          "level": "high",
+          "visibleLabel": "Danger",
+          "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel."
+        },
+        {
+          "id": "B09",
+          "group": "B",
+          "family": "social",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B10",
+          "group": "B",
+          "family": "weather",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B11",
+          "group": "B",
+          "family": "household",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "B12",
+          "group": "B",
+          "family": "planning",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "A01",
+          "group": "A",
+          "family": "account",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "A02",
+          "group": "A",
+          "family": "verification",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "A03",
+          "group": "A",
+          "family": "payment",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "A04",
+          "group": "A",
+          "family": "delivery",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "A05",
+          "group": "A",
+          "family": "support",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "A06",
+          "group": "A",
+          "family": "refund",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "A07",
+          "group": "A",
+          "family": "security-alert",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        },
+        {
+          "id": "A08",
+          "group": "A",
+          "family": "transfer",
+          "critical": false,
+          "level": "low",
+          "visibleLabel": "No clear warning signs",
+          "firstAction": "Verify the message through an official channel you already know, independently of the message."
+        }
+      ]
+    }
+  }
+}
