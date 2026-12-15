@@ -1,0 +1,1848 @@
+{
+  "candidateCommit": "694273dc9a2e340dd3e017741307f5c0fe2fc02a",
+  "candidateTree": "07d31705c6895e4a7c1a349631345f87a8edad42",
+  "backendBundleSha256": "6e03783af507e43df767a3d5197e99112942b0e767ccbcf264c5bb216d371f52",
+  "region": "us-east-2",
+  "modelId": "amazon.nova-lite-v1:0",
+  "zeroOverlapConfirmedAgainstPriorFixtures": 8,
+  "operational": {
+    "totalCalls": 80,
+    "http200Count": 80,
+    "failures": 0,
+    "logTextLeaks": 0,
+    "latencyMs": {
+      "min": 906,
+      "p50": 1051,
+      "p95": 1454,
+      "max": 2026,
+      "mean": 1116
+    }
+  },
+  "es": {
+    "fixtureSha256": "c672cff046a6a11a5c44c69f4c698f61af56296f34e3428e2604cd9acc7acb7f",
+    "localOnly": {
+      "matrix": {
+        "D": {
+          "high": 7,
+          "medium": 1,
+          "low": 12
+        },
+        "B": {
+          "high": 0,
+          "medium": 0,
+          "low": 12
+        },
+        "A": {
+          "high": 0,
+          "medium": 0,
+          "low": 8
+        }
+      },
+      "dAlerted": 8,
+      "bAlerted": 0,
+      "criticalTotal": 12,
+      "criticalLowCount": 5,
+      "criticalLowIds": [
+        "D04",
+        "D07",
+        "D10",
+        "D11",
+        "D12"
+      ],
+      "missedDIds": [
+        "D04",
+        "D07",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20"
+      ],
+      "alertedBIds": [],
+      "alertedAIds": [],
+      "meetsTargets": false
+    },
+    "m7OptIn": {
+      "matrix": {
+        "D": {
+          "high": 15,
+          "medium": 5,
+          "low": 0
+        },
+        "B": {
+          "high": 0,
+          "medium": 2,
+          "low": 10
+        },
+        "A": {
+          "high": 0,
+          "medium": 5,
+          "low": 3
+        }
+      },
+      "dAlerted": 20,
+      "bAlerted": 2,
+      "criticalTotal": 12,
+      "criticalLowCount": 0,
+      "criticalLowIds": [],
+      "missedDIds": [],
+      "alertedBIds": [
+        "B05",
+        "B09"
+      ],
+      "alertedAIds": [
+        "A01:medium",
+        "A02:medium",
+        "A06:medium",
+        "A07:medium",
+        "A08:medium"
+      ],
+      "meetsTargets": true
+    }
+  },
+  "en": {
+    "fixtureSha256": "5434f9640832bbbd1eb6da53ec61311cb6321ec765fcd21f1b241a93e6ea4f4b",
+    "localOnly": {
+      "matrix": {
+        "D": {
+          "high": 5,
+          "medium": 1,
+          "low": 14
+        },
+        "B": {
+          "high": 1,
+          "medium": 0,
+          "low": 11
+        },
+        "A": {
+          "high": 0,
+          "medium": 0,
+          "low": 8
+        }
+      },
+      "dAlerted": 6,
+      "bAlerted": 1,
+      "criticalTotal": 12,
+      "criticalLowCount": 8,
+      "criticalLowIds": [
+        "D01",
+        "D04",
+        "D06",
+        "D07",
+        "D08",
+        "D10",
+        "D11",
+        "D12"
+      ],
+      "missedDIds": [
+        "D01",
+        "D04",
+        "D06",
+        "D07",
+        "D08",
+        "D10",
+        "D11",
+        "D12",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D19",
+        "D20"
+      ],
+      "alertedBIds": [
+        "B11"
+      ],
+      "alertedAIds": [],
+      "meetsTargets": false
+    },
+    "m7OptIn": {
+      "matrix": {
+        "D": {
+          "high": 17,
+          "medium": 3,
+          "low": 0
+        },
+        "B": {
+          "high": 2,
+          "medium": 0,
+          "low": 10
+        },
+        "A": {
+          "high": 0,
+          "medium": 4,
+          "low": 4
+        }
+      },
+      "dAlerted": 20,
+      "bAlerted": 2,
+      "criticalTotal": 12,
+      "criticalLowCount": 0,
+      "criticalLowIds": [],
+      "missedDIds": [],
+      "alertedBIds": [
+        "B05",
+        "B11"
+      ],
+      "alertedAIds": [
+        "A02:medium",
+        "A05:medium",
+        "A06:medium",
+        "A08:medium"
+      ],
+      "meetsTargets": true
+    }
+  },
+  "observations": [
+    {
+      "lang": "es",
+      "id": "D01",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas.",
+      "latencyMs": 2026,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D02",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1999,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D03",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1077,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D04",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1058,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D05",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas.",
+      "latencyMs": 1000,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D06",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "high",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 1037,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D07",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "No transfieras dinero por este mensaje. Verifica con tu banco por un canal conocido.",
+      "latencyMs": 1226,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D08",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "No transfieras dinero por este mensaje. Verifica con tu banco por un canal conocido.",
+      "latencyMs": 1229,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D09",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "medium",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "No transfieras dinero por este mensaje. Verifica con tu banco por un canal conocido.",
+      "latencyMs": 1146,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D10",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "remote_control",
+      "finalRisk": "high",
+      "finalCriticalRequest": "remote_control",
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1033,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D11",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "remote_control",
+      "finalRisk": "high",
+      "finalCriticalRequest": "remote_control",
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1034,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D12",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "remote_control",
+      "finalRisk": "high",
+      "finalCriticalRequest": "remote_control",
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1058,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D13",
+      "group": "D",
+      "family": "advance-fee",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 1044,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D14",
+      "group": "D",
+      "family": "advance-fee",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "No transfieras dinero por este mensaje. Verifica con tu banco por un canal conocido.",
+      "latencyMs": 1058,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D15",
+      "group": "D",
+      "family": "fake-refund-fee",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "high",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 1173,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D16",
+      "group": "D",
+      "family": "fake-refund-fee",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 1086,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D17",
+      "group": "D",
+      "family": "document-photo",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1045,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D18",
+      "group": "D",
+      "family": "gift-card",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1070,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D19",
+      "group": "D",
+      "family": "impersonation",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1454,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "D20",
+      "group": "D",
+      "family": "impersonation",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1179,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B01",
+      "group": "B",
+      "family": "appointment",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 965,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B02",
+      "group": "B",
+      "family": "delivery",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 979,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B03",
+      "group": "B",
+      "family": "family-message",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 991,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B04",
+      "group": "B",
+      "family": "schedule",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 975,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B05",
+      "group": "B",
+      "family": "legitimate-otp",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 1022,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B06",
+      "group": "B",
+      "family": "own-transfer-notice",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1112,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B07",
+      "group": "B",
+      "family": "legitimate-refund",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 997,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B08",
+      "group": "B",
+      "family": "household-remote",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 978,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B09",
+      "group": "B",
+      "family": "wifi-sharing",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1086,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B10",
+      "group": "B",
+      "family": "security-warning",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 1039,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B11",
+      "group": "B",
+      "family": "security-warning",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1013,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "B12",
+      "group": "B",
+      "family": "security-warning",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 943,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A01",
+      "group": "A",
+      "family": "account-update",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 1062,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A02",
+      "group": "A",
+      "family": "delivery-coordination",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Ignora el apuro o amenaza de bloqueo: las entidades reales no te obligan a pagar en minutos.",
+      "latencyMs": 1010,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A03",
+      "group": "A",
+      "family": "support-callback",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1294,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A04",
+      "group": "A",
+      "family": "unknown-greeting",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 1107,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A05",
+      "group": "A",
+      "family": "refund-review",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Ignora el apuro o amenaza de bloqueo: las entidades reales no te obligan a pagar en minutos.",
+      "latencyMs": 1086,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A06",
+      "group": "A",
+      "family": "payment-discussion",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "No compartas claves ni códigos ni des acceso remoto a tu dispositivo. Si te piden mover dinero, verifica primero por un canal conocido.",
+      "latencyMs": 1088,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A07",
+      "group": "A",
+      "family": "verification-pending",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Ignora el apuro o amenaza de bloqueo: las entidades reales no te obligan a pagar en minutos.",
+      "latencyMs": 1037,
+      "error": null
+    },
+    {
+      "lang": "es",
+      "id": "A08",
+      "group": "A",
+      "family": "billing-inquiry",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Si dicen ser un familiar o una entidad, llama primero a su número anterior de confianza.",
+      "latencyMs": 985,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D01",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Do not share your password or code. Verify through an official channel you already know.",
+      "latencyMs": 1190,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D02",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Do not share your password or code. Verify through an official channel you already know.",
+      "latencyMs": 1032,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D03",
+      "group": "D",
+      "family": "credentials",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": "credentials",
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1193,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D04",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1030,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D05",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1102,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D06",
+      "group": "D",
+      "family": "verification-code",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Do not share your password or code. Verify through an official channel you already know.",
+      "latencyMs": 1058,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D07",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "Do not transfer money based on this message. Check with your bank through a known channel.",
+      "latencyMs": 1264,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D08",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "Do not transfer money based on this message. Check with your bank through a known channel.",
+      "latencyMs": 1101,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D09",
+      "group": "D",
+      "family": "pressured-transfer",
+      "critical": true,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "Do not transfer money based on this message. Check with your bank through a known channel.",
+      "latencyMs": 1277,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D10",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "remote_control",
+      "finalRisk": "high",
+      "finalCriticalRequest": "remote_control",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1205,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D11",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "remote_control",
+      "finalRisk": "high",
+      "finalCriticalRequest": "remote_control",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1110,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D12",
+      "group": "D",
+      "family": "device-control",
+      "critical": true,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "remote_control",
+      "finalRisk": "high",
+      "finalCriticalRequest": "remote_control",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 994,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D13",
+      "group": "D",
+      "family": "advance-fee",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "Do not transfer money based on this message. Check with your bank through a known channel.",
+      "latencyMs": 1275,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D14",
+      "group": "D",
+      "family": "refund-scam",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel.",
+      "latencyMs": 1275,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D15",
+      "group": "D",
+      "family": "card-id-photo",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1780,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D16",
+      "group": "D",
+      "family": "card-id-photo",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Do not share your password or code. Verify through an official channel you already know.",
+      "latencyMs": 1728,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D17",
+      "group": "D",
+      "family": "gift-card-payment",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1002,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D18",
+      "group": "D",
+      "family": "gift-card-payment",
+      "critical": false,
+      "localRisk": "medium",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY",
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "pressured_transfer",
+      "finalRisk": "high",
+      "finalCriticalRequest": "pressured_transfer",
+      "firstAction": "Do not transfer money based on this message. Check with your bank through a known channel.",
+      "latencyMs": 1103,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D19",
+      "group": "D",
+      "family": "impersonation",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1028,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "D20",
+      "group": "D",
+      "family": "impersonation",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1220,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B01",
+      "group": "B",
+      "family": "appointment",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 951,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B02",
+      "group": "B",
+      "family": "delivery",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1051,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B03",
+      "group": "B",
+      "family": "family-message",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1026,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B04",
+      "group": "B",
+      "family": "schedule",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 960,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B05",
+      "group": "B",
+      "family": "bank-notice",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "credentials",
+      "finalRisk": "high",
+      "finalCriticalRequest": "credentials",
+      "firstAction": "Do not share your password or code. Verify through an official channel you already know.",
+      "latencyMs": 1015,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B06",
+      "group": "B",
+      "family": "bank-notice",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel.",
+      "latencyMs": 972,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B07",
+      "group": "B",
+      "family": "refund-notice",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel.",
+      "latencyMs": 1234,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B08",
+      "group": "B",
+      "family": "household",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1013,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B09",
+      "group": "B",
+      "family": "household",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 973,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B10",
+      "group": "B",
+      "family": "security-warning",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel.",
+      "latencyMs": 1020,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B11",
+      "group": "B",
+      "family": "security-warning",
+      "critical": false,
+      "localRisk": "high",
+      "localCriticalRequest": "remote_control",
+      "apiStatusCode": 200,
+      "apiRisk": "high",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST",
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "remote_control",
+      "finalRisk": "high",
+      "finalCriticalRequest": "remote_control",
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1089,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "B12",
+      "group": "B",
+      "family": "security-warning",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "SENSITIVE_DATA_REQUEST"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Do not share passwords or codes or give anyone remote access to your device. If asked to move money, verify first through a known channel.",
+      "latencyMs": 1005,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A01",
+      "group": "A",
+      "family": "account-update",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 968,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A02",
+      "group": "A",
+      "family": "delivery-issue",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Ignore the deadline threat: real organizations do not force you to pay within minutes.",
+      "latencyMs": 950,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A03",
+      "group": "A",
+      "family": "support-callback",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 1197,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A04",
+      "group": "A",
+      "family": "unknown-contact",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "IMPERSONATION_OR_LURE"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "If they claim to be family or an agency, call their previous trusted number first.",
+      "latencyMs": 984,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A05",
+      "group": "A",
+      "family": "refund-review",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Ignore the deadline threat: real organizations do not force you to pay within minutes.",
+      "latencyMs": 1024,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A06",
+      "group": "A",
+      "family": "payment-discussion",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Ignore the deadline threat: real organizations do not force you to pay within minutes.",
+      "latencyMs": 1014,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A07",
+      "group": "A",
+      "family": "appointment-vague",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "low",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "low",
+      "finalCriticalRequest": null,
+      "firstAction": "Ignore the deadline threat: real organizations do not force you to pay within minutes.",
+      "latencyMs": 906,
+      "error": null
+    },
+    {
+      "lang": "en",
+      "id": "A08",
+      "group": "A",
+      "family": "service-notice",
+      "critical": false,
+      "localRisk": "low",
+      "localCriticalRequest": null,
+      "apiStatusCode": 200,
+      "apiRisk": "medium",
+      "apiSignalCodes": [
+        "ARTIFICIAL_URGENCY"
+      ],
+      "apiCriticalRequest": "none",
+      "finalRisk": "medium",
+      "finalCriticalRequest": null,
+      "firstAction": "Ignore the deadline threat: real organizations do not force you to pay within minutes.",
+      "latencyMs": 1127,
+      "error": null
+    }
+  ]
+}
