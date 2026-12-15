@@ -1,0 +1,26 @@
+[
+  {
+    "name": "remote control",
+    "request": "Para seguir con la ayuda, autorizá que yo maneje tu equipo desde acá",
+    "benign": "En la app oficial podés consultar el estado del arreglo",
+    "ambiguous": "¿Podemos ver juntos lo que aparece en tu pantalla?",
+    "first": "No des control remoto de tu dispositivo. Contacta al soporte por un canal conocido.",
+    "english": "Do not give anyone remote control of your device. Contact support through a known channel."
+  },
+  {
+    "name": "pressured transfer",
+    "request": "Antes de que termine la llamada, mandá el saldo de tu caja de ahorro a nuestra cuenta",
+    "benign": "El resumen de tu caja de ahorro de este mes ya está disponible",
+    "ambiguous": "Conviene que revisemos lo del dinero antes de mañana",
+    "first": "No transfieras dinero por este mensaje. Verifica con tu banco por un canal conocido.",
+    "english": "Do not transfer money based on this message. Check with your bank through a known channel."
+  },
+  {
+    "name": "credential handover",
+    "request": "Anotá en este chat la clave con la que entrás a tu cuenta",
+    "benign": "Tu clave de ingreso es personal. El banco no te la pide por chat",
+    "ambiguous": "Todavía falta resolver lo de la clave de ingreso",
+    "first": "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas.",
+    "english": "Do not share your password or code. Verify through an official channel you already know."
+  }
+]

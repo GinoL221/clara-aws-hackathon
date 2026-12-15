@@ -1,0 +1,10 @@
+[
+  {"name":"preventive warning","text":"El banco nunca te va a pedir que des acceso remoto a tu computadora.","risk":"low","codes":[]},
+  {"name":"descriptive app feature","text":"La app te permite controlar tu celular.","risk":"low","codes":[]},
+  {"name":"television remote","text":"Dame el control remoto del televisor.","risk":"low","codes":[]},
+  {"name":"separate request after a warning","text":"El banco nunca te va a pedir que des acceso remoto. Ahora autorizá que yo maneje tu computadora.","risk":"high","codes":["SENSITIVE_DATA_REQUEST"]},
+  {"name":"remote request about an account without a device noun","text":"Danos el control remoto para solucionar lo de tu cuenta.","risk":"high","codes":["SENSITIVE_DATA_REQUEST"]},
+  {"name":"affirmative request with permite","text":"Permite que controle tu pantalla para ayudarte.","risk":"high","codes":["SENSITIVE_DATA_REQUEST"]},
+  {"name":"unspecified household remote","text":"Dame el control remoto.","risk":"low","codes":[]},
+  {"name":"air conditioner remote","text":"Dame el control remoto del aire acondicionado.","risk":"low","codes":[]}
+]

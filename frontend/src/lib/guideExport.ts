@@ -1,5 +1,5 @@
 import { COPY } from "../i18n/copy";
-import type { Language, PhotoEvidence, RiskLevel, ScamSignalCode } from "../types/guide";
+import type { CriticalRequest, Language, PhotoEvidence, RiskLevel, ScamSignalCode } from "../types/guide";
 
 type Section = { heading: string; items: readonly string[] };
 export type ExportSource = "preset" | "paste" | "upload";
@@ -25,6 +25,7 @@ export interface CreateGuideExportOptions {
   source?: ExportSource;
   presetTitle?: string;
   presetId?: string;
+  criticalRequest?: CriticalRequest;
   evidence?: Pick<PhotoEvidence, "signalCodes"> & Partial<Pick<PhotoEvidence, "flaggedDomains">>;
 }
 
@@ -62,15 +63,37 @@ const SIGNAL_ACTION_STEPS: Record<Language, Record<ScamSignalCode, string>> = {
   }
 };
 
+const CRITICAL_REQUEST_STEPS: Record<Language, Record<CriticalRequest, string>> = {
+  es: {
+    remote_control: "No des control remoto de tu dispositivo. Contacta al soporte por un canal conocido.",
+    pressured_transfer: "No transfieras dinero por este mensaje. Verifica con tu banco por un canal conocido.",
+    credentials: "No compartas la clave ni el código. Verifica por un canal oficial que ya conozcas."
+  },
+  en: {
+    remote_control: "Do not give anyone remote control of your device. Contact support through a known channel.",
+    pressured_transfer: "Do not transfer money based on this message. Check with your bank through a known channel.",
+    credentials: "Do not share your password or code. Verify through an official channel you already know."
+  }
+};
+
 function buildStepsSection(
   level: RiskLevel,
   language: Language,
   evidence?: Pick<PhotoEvidence, "signalCodes">,
-  presetId?: string
+  presetId?: string,
+  criticalRequest?: CriticalRequest
 ): Section {
   const base = copy[language].stepsByRisk[level];
   const codes = new Set(evidence?.signalCodes ?? []);
-  const extraSteps = SIGNAL_PRIORITY.filter((code) => codes.has(code)).map((code) => SIGNAL_ACTION_STEPS[language][code]);
+  const criticalSteps = CRITICAL_REQUEST_STEPS[language];
+  const specific = level === "high" && criticalRequest && Object.prototype.hasOwnProperty.call(criticalSteps, criticalRequest)
+    ? criticalSteps[criticalRequest]
+    : undefined;
+  const extraSteps = SIGNAL_PRIORITY.filter((code) => codes.has(code)).flatMap((code) => {
+    const general = SIGNAL_ACTION_STEPS[language][code];
+    // A single refinement selects the priority action, not every request in the message.
+    return code === "SENSITIVE_DATA_REQUEST" && specific ? [specific, general] : [general];
+  });
   const sampleStep = presetId === "sms-cuenta-bloqueada"
     ? [language === "es"
       ? "Si necesitas avisar al banco, toma una captura sin tocar el enlace antes de borrar el SMS."
@@ -262,7 +285,8 @@ export function createGuideExport(
     signals: buildSignalsSection(language, options?.evidence),
     avoid: words.avoidByRisk[level],
     recovery: level === "low" ? null : words.recovery,
-    steps: buildStepsSection(level, language, options?.evidence, source === "preset" ? options?.presetId : undefined),
+    steps: buildStepsSection(level, language, options?.evidence, source === "preset" ? options?.presetId : undefined,
+      source === "paste" ? options?.criticalRequest : undefined),
     footer: words.footer
   };
 }

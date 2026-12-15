@@ -46,6 +46,7 @@
                 ? "preset"
                 : "paste",
             presetId: !isPhotoResult && activePlan.sourceType === "preset" ? activePlan.id : undefined,
+            criticalRequest: !isPhotoResult && activePlan.sourceType !== "preset" ? activePlan.criticalRequest : undefined,
             evidence: { signalCodes: (isPhotoResult ? activePlan.photoEvidence : activePlan.detectedEvidence)?.signalCodes ?? [] }
           }
         )

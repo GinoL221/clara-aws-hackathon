@@ -1,5 +1,6 @@
 export type Language = "es" | "en";
 export type RiskLevel = "low" | "medium" | "high";
+export type CriticalRequest = "remote_control" | "pressured_transfer" | "credentials";
 export type ScamSignalCode =
   | "URL_SHORTENER"
   | "SUSPICIOUS_URL"
@@ -79,4 +80,5 @@ export interface GuidePlan {
   offlineStepHelp?: Record<string, ExplainStepResponse>;
   photoEvidence?: PhotoEvidence;
   detectedEvidence?: PhotoEvidence;
+  criticalRequest?: CriticalRequest;
 }

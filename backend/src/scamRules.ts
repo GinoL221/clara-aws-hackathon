@@ -1,5 +1,7 @@
 import type { Language, RiskLevel } from "./schemas.js";
 
+type CriticalRequest = "remote_control" | "pressured_transfer" | "credentials";
+
 export type ScamSignalCode =
   | "URL_SHORTENER"
   | "SUSPICIOUS_URL"
@@ -89,6 +91,37 @@ function indirectRequests(text: string): IndirectRequest[] {
   return found;
 }
 
+// A warning about what support will never ask for is not an affirmative request.
+function isPreventiveRemoteWarning(text: string, index: number): boolean {
+  const prefix = text.slice(0, index).split(/[.!?;,:\n]/).at(-1) ?? "";
+  return /\b(?:no|nunca|jamas)\s+(?:(?:te|le|les)\s+)?(?:va\s+a\s+pedir|pedira|pedimos|pediremos)\s+(?:que\s+)?(?:(?:des|da|dar|concedas|conceder)\s+)?(?:el\s+)?$/i.test(prefix);
+}
+
+// Keep the narrowly scoped request patterns in sync with the other text engine.
+function explicitCriticalRequest(text: string): { kind: CriticalRequest; match: RegExpMatchArray } | undefined {
+  const patterns = {
+    remote_control: /\b(?:(?:autoriza|permiti|permitime|dejame|permite(?=\s+que\s+(?:yo\s+)?(?:maneje|controle)\b))\s+(?:que\s+(?:yo\s+)?(?:maneje|controle)|(?:manejar|controlar))\s+(?:tu\s+)?(?:equipo(?!\s+de\b)|pantalla|computadora|celular|telefono|dispositivo)|(?:da|dame|danos|des|concede|concedeme|concedenos)\s+(?:el\s+)?(?:acceso\s+remoto|control\s+remoto\s+(?:(?:de\s+(?:tu|su|la|el)|del)\s+(?:equipo|pantalla|computadora|celular|telefono|dispositivo)|para\b[^.!?;\n]{0,65}\b(?:tu|su|la)\s+cuenta)))\b/gi,
+    pressured_transfer: /\b(?:manda|envia|pasa|transfiere|transferi|mueve|move|deposita)\b[^.!?;\n]{0,55}\b(?:ahorros|saldo)\b[^.!?;\n]{0,45}\ba\s+(?:(?:mi|nuestra)\s+cuenta|una\s+cuenta\s+ajena)\b/gi,
+    credentials: /\b(?:anota|escribi|escribe|copia|teclea)\b[^.!?;\n]{0,48}\b(?:(?:clave|contrasena|pin)\s+(?:de\s+(?:acceso|ingreso|(?:tu|la)\s+cuenta)|con\s+l[ao]\s+que\s+(?:entras|ingresas))|codigo\s+de\s+verificacion)\b[^.!?;\n]{0,40}/gi
+  } satisfies Record<CriticalRequest, RegExp>;
+  const pressure = /\b(?:urgente|ahora|ya|hoy|de\s+inmediato|antes\s+de\s+que\s+termine\s+la\s+llamada)\b/i;
+  const reply = /\b(?:aca|aqui|en\s+(?:este|el)\s+chat|por\s+(?:chat|mensaje))\b/i;
+  for (const kind of ["remote_control", "pressured_transfer", "credentials"] as const) {
+    for (const match of text.matchAll(patterns[kind])) {
+      const index = match.index!;
+      const prefix = text.slice(0, index).split(/[.!?;,:\n]/).at(-1) ?? "";
+      const previous = prefix.match(/[a-z]+/gi) ?? [];
+      if (previous.slice(-3).some((word) => /^(?:no|nunca|jamas)$/i.test(word))) continue;
+      const sentencePrefix = text.slice(0, index).split(/[.!?;\n]/).at(-1) ?? "";
+      const sentenceTail = text.slice(index).split(/[.!?;\n]/, 1)[0] ?? "";
+      if (kind === "remote_control" && isPreventiveRemoteWarning(text, index)) continue;
+      if (kind === "pressured_transfer" && !pressure.test(sentencePrefix + sentenceTail)) continue;
+      if (kind === "credentials" && !reply.test(match[0])) continue;
+      return { kind, match };
+    }
+  }
+}
+
 // Match affirmative requests independently; a nearby negation applies only to that occurrence.
 function sensitiveRequest(text: string, indirect: IndirectRequest[]): RegExpMatchArray | null {
   const negated = (index: number): boolean => {
@@ -97,7 +130,7 @@ function sensitiveRequest(text: string, indirect: IndirectRequest[]): RegExpMatc
   };
   const control = /\b(?:dejame\s+(?:manejar|controlar|entrar)|que\s+(?:controle|maneje)\s+(?:tu|su)\s+(?:pantalla|computadora|celular|telefono|dispositivo)|(?:dar\s+)?acceso\s+remoto|remote\s+access|control\s+your\s+(?:screen|computer|phone|device)|let\s+me\s+(?:control|access)|(?:instala|instale|install)\s+(?:anydesk|teamviewer))\b/gi;
   for (const match of text.matchAll(control)) {
-    if (!negated(match.index!)) return match;
+    if (!negated(match.index!) && !isPreventiveRemoteWarning(text, match.index!)) return match;
   }
 
   const urgentIndirect = indirect.find((request) => request.severity === "high");
@@ -235,7 +268,8 @@ export function analyzeScamSignals(text: string): DeterministicScamAnalysis {
   }
 
   const indirect = indirectRequests(normalizedText);
-  const highSensitiveMatch = sensitiveRequest(normalizedText, indirect);
+  const criticalRequest = explicitCriticalRequest(normalizedText);
+  const highSensitiveMatch = criticalRequest?.match ?? sensitiveRequest(normalizedText, indirect);
   if (highSensitiveMatch || indirect.some((item) => item.severity === "medium")) {
     signals.push({
       code: "SENSITIVE_DATA_REQUEST",
